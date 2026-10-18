@@ -11,6 +11,8 @@ import UIKit
 ///
 /// interop 境界では platform のフォント型を直接渡せないため、family 名・サイズ・太字／斜体の
 /// プリミティブで表現し、Native 側で `UIFont` へ解決する (maui/ADR-0004)。
+///
+/// comment-policy:allow — bridge は MAUI binding 専用の非公開の輸送面であり、ADR 参照を設計根拠として残す。
 @objc(KsBridgeFont)
 public final class KsBridgeFont: NSObject {
 

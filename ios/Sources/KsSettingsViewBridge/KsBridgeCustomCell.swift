@@ -25,6 +25,8 @@ import KsSettingsViewUI
 /// タップは `hasTapHandler` が `true` のときだけ
 /// `KsBridgeInteractionDelegate.customCellTapped(cellID:)` で通知される。`false` の行はタップ動作を
 /// 持たず、内容の中の操作を妨げない。
+///
+/// comment-policy:allow — bridge は MAUI binding 専用の非公開の輸送面であり、ADR 参照を設計根拠として残す。
 @objc(KsBridgeCustomCell)
 public final class KsBridgeCustomCell: KsBridgeCell {
 

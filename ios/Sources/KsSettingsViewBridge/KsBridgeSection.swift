@@ -18,6 +18,8 @@ import KsSettingsViewCore
 ///
 /// DTO は 1 インスタンスが 1 つの Section identity を表す。同じインスタンスを複数箇所へ追加すると
 /// 同じ `sectionID` の Section が重複するため、Section ごとに新しいインスタンスを生成する。
+///
+/// comment-policy:allow — bridge は MAUI binding 専用の非公開の輸送面であり、ADR 参照を設計根拠として残す。
 @objc(KsBridgeSection)
 public final class KsBridgeSection: NSObject {
 
@@ -46,9 +48,13 @@ public final class KsBridgeSection: NSObject {
     /// Header の表示トグル (core/ADR-0023)。`false` のとき内容があっても Header を表示しない。
     ///
     /// 内容が無い (`nil` または空 text) Header をトグルで表示させることはできない。
+    ///
+    /// comment-policy:allow — bridge は MAUI binding 専用の非公開の輸送面であり、ADR 参照を設計根拠として残す。
     @objc public var isHeaderVisible: Bool = true
 
     /// Footer の表示トグル (core/ADR-0023)。意味論は `isHeaderVisible` と対称。
+    ///
+    /// comment-policy:allow — bridge は MAUI binding 専用の非公開の輸送面であり、ADR 参照を設計根拠として残す。
     @objc public var isFooterVisible: Bool = true
 
     /// ヘッダの固定高さ (pt、`nil` で Native 既定の自動高さ)

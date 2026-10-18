@@ -14,6 +14,8 @@ import androidx.compose.ui.unit.sp
  * interop 境界では platform のフォント型を直接渡せないため、family 名・サイズ・太字／斜体の
  * プリミティブで表現し、Native 側で `TextStyle` へ解決する（maui/ADR-0004）。
  *
+ * comment-policy:allow — bridge は MAUI binding 専用の非公開の輸送面であり、ADR 参照を設計根拠として残す。
+ *
  * @property familyName フォントファミリ名。`null` のときはフォントファミリを指定しない
  *   （解決結果の見た目は描画層のフォント解決に従う）
  * @property pointSize ポイントサイズ。`0` 以下のときはサイズ未指定として扱う

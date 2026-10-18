@@ -26,6 +26,8 @@ import KsSettingsViewUI
 /// 書き換えても表示は変化しない。
 ///
 /// 基底そのものを Store へ載せた場合は、共通フィールドだけを持つ `LabelCell` として構築される。
+///
+/// comment-policy:allow — bridge は MAUI binding 専用の非公開の輸送面であり、ADR 参照を設計根拠として残す。
 @objc(KsBridgeCell)
 open class KsBridgeCell: NSObject {
 

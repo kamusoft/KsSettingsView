@@ -25,16 +25,18 @@ cell-style-dark-appearance-parity (2026-09-06) の実装・レビューで見つ
 
 ## 決定事項
 
+- オーナーの決定 (2026-10-18): 推奨 A を採る。bridge (`android/kssettingsview-bridge`・`ios/Sources/KsSettingsViewBridge`) の DTO と API の doc は comment-policy の「公開メンバーの doc コメント」とみなさない。ADR 参照は doc に残し、doc の本文とコードの中身は変えない
+- lint の判定から外すやり方は、doc コメントごとの `comment-policy:allow` マーカーとする。パスごとの除外 (`kasane/config.yaml` の `lint.comment-policy.exclude`) は使わない — bridge でも禁止参照・禁止記述の混入の検査と書き込み時の hook を残すため。`scripts/comment-policy-lint.py` は Kasane の配布物なので書き換えない
+- 直す範囲: `python3 scripts/comment-policy-lint.py --advisory` が bridge 本体 (テストを除く) で出す「公開 doc コメント内の ADR 参照」の要確認すべて (両 platform で 27 ファイル・35 件の doc コメント) にマーカーを書き添える。lint の対象外の `maui/macios/KsSettingsView.Binding.iOS/ApiDefinition.cs` と、bridge のテスト側の要確認は触らない
+- 完了条件: `--advisory` で bridge 本体の要確認 0 件・禁止 0 件、bridge 以外の要確認の件数は変えない。コメントだけの変更でも両 platform のビルドと全件テストを通す
+- 課題 2 (Theme DTO の「1 対 1」) は調査で解決済み — 実態どおりで修正不要 (課題 / 動機の調査を参照)
+- 蒸留時に反映: handbook / kasane/handbook/cross/ に新しいプロジェクト固有の規約文書 (例: bridge-doc-comments.md、当てるパスは android/kssettingsview-bridge・ios/Sources/KsSettingsViewBridge) — bridge の公開 doc は利用者向けの公開契約ではないため comment-policy の「公開 doc の ADR 参照」の対象外とし、要確認には comment-policy:allow を独立した行で書き添える。配布物の comment-policy.md は managed-by: ksn-update で同期のたびに上書きされるため編集しない (オーナー決定 2026-10-19)
+
 ## ADR 候補 (作成済み: なし / 未起票: なし)
 
 ## 未決の論点
 
-- 判断待ち (ksn-sweep 2026-10-18): bridge の DTO と API の doc を comment-policy の「公開メンバーの doc コメント」と見なすか
-  - 推奨: A (輸送用の非公開面として ADR 参照を残し、lint の判定から外す)。理由: maui/ADR-0004 と concepts が bridge / binding を利用者向けの公開契約ではないと決めており、doc を読むのは MAUI binding を保守する開発者だけで、ADR 参照はその読者には根拠として働く。binding の型は NuGet 経由で public に見えるが、doc の文面は配られない (推定)
-  - A: 「bridge の doc は ADR 参照を残す」— コードは変わらず、lint の要確認だけが消える。規約の適用範囲の解釈を lint 設定 (または行ごとの allow) に固定するため、規約の配布元の文面とのずれをどこかに記録する必要が出る (handbook は配布物で編集しない)
-  - B: 「bridge の doc も利用者向けの書き方に揃える」— 規約の文面どおりに適合し、advisory が 0 件になる。27 ファイル・35 行 (+ `ApiDefinition.cs` 12 行) の書き換えで S 級の付随修正を超え、doc から根拠が消える分は非公開コメントへ移す手間がかかる。両 platform のビルドとテストの全件が要る
-  - 判断軸: 規約の文面への適合 (A ×・B ○) / 読者にとっての根拠の届きやすさ (A ○・B △) / 作業量 (A 小・B 中)
-- 課題 2 (Theme DTO の「1 対 1」) は調査で解決済み — 実態どおりで修正不要 (課題 / 動機の調査を参照)
+なし
 
 ## UI 素材 (ui/references/ の一覧と注釈)
 
