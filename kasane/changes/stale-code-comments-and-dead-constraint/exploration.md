@@ -22,16 +22,17 @@
 
 ## 決定事項
 
+- オーナー決定 (2026-10-18): 選択肢 A。3 件を 1 つの change で直す。直す範囲は次の 3 ファイル (公開 API・挙動は変えず、既存テストの通過で担保する)
+  1. `ios/Sources/KsSettingsViewUI/ButtonCellView.swift`: `titleAlignment` 反映部のコメントの括弧書きを「`valueText` がある行では title はコンテンツ幅で余りは value label が吸うため、alignment が見えるのは `valueText` の無い行に限る (core/ADR-0026)」の趣旨へ書き換える
+  2. `ios/Sources/KsSettingsViewUI/KsListCellBase.swift`: 未使用の private プロパティ `stackHMinHeightConstraint` とそのコメントの 3 行を削除する
+  3. `android/kssettingsview/src/main/kotlin/jp/kamusoft/kssettingsview/ui/KsWheelView.kt`: `KsWheelStyle` と `KsWheelView` の 2 か所の KDoc を「NumberPicker の単独ホイール・DatePicker の3連ホイール (android/ADR-0009)・TimePicker の時・分ホイール (android/ADR-0018) で共有する汎用部品のため」の現在形へ書き換える
+- オーナー決定 (2026-10-18、review-002 の NEEDS_DISCUSSION への回答): 書き換えた 1・2 のコメントは core/ADR-0026 どおりの今の文面で残す。iOS では値の短い行で title が残り幅を吸っており (title と value label の水平 Hugging がどちらも `.defaultLow`)、コメントと実装が合わない。このずれは本 change の前からあり、直すと見た目が変わるため、本 change では直さず簡易起票した change `ios-short-value-title-expands` で扱う。同じ理由で実装と合わない `ios/Sources/KsSettingsViewUI/CellBaseLayout.swift:143-144` のコメントもそちらで扱う
+
 ## ADR 候補 (作成済み: ADR-NNNN / 未起票: ...)
 
 ## 未決の論点
 
-- 判断待ち (ksn-sweep 2026-10-18): 3 件が別々の能力にまたがり、同梱条件 ① (単一の能力内に閉じる) を満たさない
-  - 推奨: 3 件をこの change 1 つでまとめて直す。理由: どれもコメントと未使用 private プロパティの整理で、挙動・公開 API・ADR の決定に触れず、触るファイルは 3 つに収まる。能力をまたぐことで起きるスコープの膨らみ (① が防ぎたいもの) がここでは起きない
-  - 選択肢 A (推奨): 1 つの change でまとめて直す — 次の ksn-sweep か ksn-orchestrator の S 級実装で 3 ファイルを一度に直し、iOS と Android の全件テストを 1 回ずつ回す
-  - 選択肢 B: 能力ごとに 2 つの change に分ける (iOS の 1・2 / Android の 3) — ゲートの規律どおりに進むが、起票・実装・レビューを 2 回回すことになる
-  - 選択肢 C: 見送る — 挙動には影響しないが、1 のコメントは core/ADR-0026 と逆の説明のまま残り、読み手の設計判断を誤らせ得る
-- 2 の制約の意図 (stackH の最小高さ) が別経路で満たされていることは確認済み (「課題 / 動機」の調査 2)
+なし
 
 ## UI 素材 (ui/references/ の一覧と注釈)
 
