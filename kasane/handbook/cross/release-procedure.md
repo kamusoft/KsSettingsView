@@ -161,7 +161,7 @@ git log --no-merges --reverse origin/main..origin/develop --pretty=format:'%h %s
 
 squash や rebase でマージしない。`main` の commit が `develop` の履歴につながらず、次のリリース PR が conflict する。それを解くために `main` を `develop` へ取り込むと、squash 前の `develop` の commit が次の範囲に入り、前の版の pull request の項目が次の Release 本文に重複して載る (KsDialogs の 0.1.0-beta.3 で発生)。
 
-本文は `.github/pull_request_template.md` の雛形から始める。書式と種別の一覧は雛形の「記入の仕方」が持つ (利用者向けの変更が無いときは `- none` を単独で置く)。**説明は英語で書く** — Release ページは閲覧者の言語圏を仮定しない利用者向けの公開物であり、種別の見出しと定型文言も英語で出る。**このセクションの項目が GitHub Release 本文の材料になる** — 書いた順や字面がそのまま出るのではなく、workflow が項目を種別別に再編し、種別の見出し・pull request 番号・前回の版との比較リンクを付けて整形する。
+本文は `.github/pull_request_template.md` の雛形から始め、`## Changes` と `## 概要` の中身だけを書く。書式と種別の一覧は雛形の末尾の HTML コメント「記入の仕方」が持つ (利用者向けの変更が無いときは `- none` を単独で置く)。コメントは表示されないので本文に残してよい。案内を見出しの節として本文に書き写さない — 写した節は pull request にそのまま表示される。**説明は英語で書く** — Release ページは閲覧者の言語圏を仮定しない利用者向けの公開物であり、種別の見出しと定型文言も英語で出る。**このセクションの項目が GitHub Release 本文の材料になる** — 書いた順や字面がそのまま出るのではなく、workflow が項目を種別別に再編し、種別の見出し・pull request 番号・前回の版との比較リンクを付けて整形する。
 
 `## Changes` を持たない pull request、または認識できない行を含む pull request が範囲にあると、release は publish に入る前に止まる ([cross/ADR-0030](../../decisions/cross/0030-release-notes-from-pr-body-and-handbook-as-procedure-source.md))。範囲に入るのは前回の公開済み Release 以降に `main` へマージされた pull request すべてなので、書き忘れは次のリリースのときに露見する。手元で先に確かめるなら、`main` からのリハーサル (下記) を 1 回回す。
 
