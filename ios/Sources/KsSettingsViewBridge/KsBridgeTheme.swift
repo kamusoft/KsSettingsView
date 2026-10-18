@@ -15,6 +15,8 @@ import KsSettingsViewUI
 /// (maui/ADR-0004)。未指定の項目は `Theme` 側の未指定 (既定値) として扱われる。
 ///
 /// この DTO は輸送専用であり、利用者向けの Theme 公開契約ではない。
+///
+/// comment-policy:allow — bridge は MAUI binding 専用の非公開の輸送面であり、ADR 参照を設計根拠として残す。
 @objc(KsBridgeTheme)
 public final class KsBridgeTheme: NSObject {
 

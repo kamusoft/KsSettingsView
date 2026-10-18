@@ -31,6 +31,8 @@ import KsSettingsViewUI
 ///
 /// スレッド契約: 全 API を UI スレッド (main actor) から呼ぶ。Bridge 自身は marshal しない
 /// (maui/ADR-0005)。
+///
+/// comment-policy:allow — bridge は MAUI binding 専用の非公開の輸送面であり、ADR 参照を設計根拠として残す。
 @MainActor
 @objc(KsSettingsBridge)
 public final class KsSettingsBridge: NSObject {
@@ -140,6 +142,8 @@ public final class KsSettingsBridge: NSObject {
     /// 次の Host は内容の先頭から表示する。解放した Host へはスクロール命令が届かなくなる。
     ///
     /// 冪等であり、Host 不在時 (未生成・解放済み) および破棄済みの Bridge では no-op になる。
+    ///
+    /// comment-policy:allow — bridge は MAUI binding 専用の非公開の輸送面であり、ADR 参照を設計根拠として残す。
     @objc public func releaseHost() {
         guard !isDisposed, let controller = hostController else { return }
         scrollAnchor = hostAnchorTracker?.anchorForRelease() ?? controller.captureScrollAnchor()
@@ -306,6 +310,8 @@ public final class KsSettingsBridge: NSObject {
     /// text は Store ではなく Host が持つため、`releaseHost()` 後の再生成には引き継がれない —
     /// 引き継ぐ場合は呼び出し側が値を保持して再適用する。生成済みの Host に対しては、view 階層への
     /// 取り付け前に渡した root 対象の値も失われず、最初の表示に含まれる。
+    ///
+    /// comment-policy:allow — bridge は MAUI binding 専用の非公開の輸送面であり、ADR 参照を設計根拠として残す。
     /// - Parameters:
     ///   - target: 更新対象
     ///   - sectionID: Section を対象にするときの sectionID (root 対象では参照しない)
@@ -421,6 +427,8 @@ public final class KsSettingsBridge: NSObject {
     /// スタイルは Store を経由せず Host のプロパティへ直接適用する — Native 側でもスタイルは
     /// Store の管理外にあり、この操作はスクロール命令と並んで Store 公開操作との 1 対 1
     /// (maui/ADR-0002) の枠外になる (maui/ADR-0023)。Host 未生成のときは値を控え、次の Host 生成時に適用する。
+    ///
+    /// comment-policy:allow — bridge は MAUI binding 専用の非公開の輸送面であり、ADR 参照を設計根拠として残す。
     /// - Parameter style: 見た目スタイルの序数 (classic = 0 / modern = 1)。定義域外は classic
     @objc public func setStyle(_ style: Int) {
         guard !isDisposed else { return }

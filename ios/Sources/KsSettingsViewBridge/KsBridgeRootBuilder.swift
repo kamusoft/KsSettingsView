@@ -11,6 +11,8 @@ import KsSettingsViewCore
 ///
 /// Section / Cell の ID は Bridge が採番し、追加 API の戻り値として呼び出し側へ返す
 /// (maui/ADR-0005)。呼び出し側は返された ID だけを更新 API に渡す。
+///
+/// comment-policy:allow — bridge は MAUI binding 専用の非公開の輸送面であり、ADR 参照を設計根拠として残す。
 @objc(KsBridgeRootBuilder)
 public final class KsBridgeRootBuilder: NSObject {
 

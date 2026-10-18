@@ -21,6 +21,8 @@ import KsSettingsViewUI
 /// 残るが MAUI からは設定されず、placeholder の枠はこの DTO に無い。
 ///
 /// この DTO は輸送専用であり、利用者向けのスタイル公開契約ではない。
+///
+/// comment-policy:allow — bridge は MAUI binding 専用の非公開の輸送面であり、ADR 参照を設計根拠として残す。
 @objc(KsBridgeCellStyle)
 public final class KsBridgeCellStyle: NSObject {
 

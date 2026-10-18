@@ -19,6 +19,8 @@ import jp.kamusoft.kssettingsview.ui.CustomCell
  *
  * タップは [hasTapHandler] が `true` のときだけ [KsBridgeInteractionListener.customCellTapped] で
  * 通知される。`false` の行はタップ動作を持たず、内容の中の操作を妨げない。
+ *
+ * comment-policy:allow — bridge は MAUI binding 専用の非公開の輸送面であり、ADR 参照を設計根拠として残す。
  */
 class KsBridgeCustomCell @JvmOverloads constructor(
     title: String,

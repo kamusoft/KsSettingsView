@@ -13,6 +13,8 @@ import KsSettingsViewUI
 /// 日付は壁時計値として "yyyy-MM-dd" の文字列で運ぶ (maui/ADR-0012)。値変更は
 /// `KsBridgeInteractionDelegate.datePickerCellChanged(cellID:date:)` で同じ書式で通知される。
 /// 選択面の形式は統一 enum の序数で運び、未指定のときは Native 既定を使う (maui/ADR-0013)。
+///
+/// comment-policy:allow — bridge は MAUI binding 専用の非公開の輸送面であり、ADR 参照を設計根拠として残す。
 @objc(KsBridgeDatePickerCell)
 public final class KsBridgeDatePickerCell: KsBridgeCell {
 

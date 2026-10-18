@@ -18,6 +18,8 @@ import Foundation
 ///
 /// selector は Swift の既定生成に任せず `@objc(...)` で固定する (第 1 引数ラベルの畳み込みを
 /// 避け、binding 側の宣言と 1 文字違わず合わせるため)。
+///
+/// comment-policy:allow — bridge は MAUI binding 専用の非公開の輸送面であり、ADR 参照を設計根拠として残す。
 @objc(KsBridgeInteractionDelegate)
 public protocol KsBridgeInteractionDelegate: NSObjectProtocol {
 

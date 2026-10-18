@@ -12,6 +12,8 @@ import KsSettingsViewUI
 ///
 /// 時刻は壁時計値として "HH:mm" の文字列で運ぶ (maui/ADR-0012)。値変更は
 /// `KsBridgeInteractionDelegate.timePickerCellChanged(cellID:time:)` で同じ書式で通知される。
+///
+/// comment-policy:allow — bridge は MAUI binding 専用の非公開の輸送面であり、ADR 参照を設計根拠として残す。
 @objc(KsBridgeTimePickerCell)
 public final class KsBridgeTimePickerCell: KsBridgeCell {
 
