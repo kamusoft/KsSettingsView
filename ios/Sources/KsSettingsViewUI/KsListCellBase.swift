@@ -114,10 +114,6 @@ internal class KsListCellBase: UICollectionViewListCell {
         return s
     }()
 
-    /// `stackH` の minHeight 制約（CCR 衝突を避けるため priority 999 で保持）。
-    /// 必要に応じて `applyMinHeight(_:)` で更新する。
-    private var stackHMinHeightConstraint: NSLayoutConstraint?
-
     /// `iconImageView` の正方形枠を作るサイズ制約（width / height）。
     /// 表示状態と一辺の長さは `showIcon(size:)` / `hideIcon()` からのみ更新する。
     internal private(set) var iconWidthConstraint: NSLayoutConstraint?
@@ -165,7 +161,9 @@ internal class KsListCellBase: UICollectionViewListCell {
         //     非表示のとき UIStackView が張る required の寸法 0 制約とも競合しない。
         //   - accessoryHolder: 縮みも広がりもしない（内容の自然幅を保つ）
         //   - stackV / contentStack / titleLabel / descriptionLabel:
-        //       Hugging=低（残り領域を吸って広がる）、CCR=高（縮みにくい）
+        //       Hugging=低（広がれる）、CCR=高（縮みにくい）。行内 trailing が無い行では titleLabel が
+        //       主行の全幅を使い、valueText がある行では titleLabel はコンテンツ幅に留まって残り幅は
+        //       value label が吸う（core/ADR-0026）
         iconImageView.setContentHuggingPriority(.defaultLow, for: .horizontal)
         iconImageView.setContentCompressionResistancePriority(.defaultLow, for: .horizontal)
         iconImageView.setContentHuggingPriority(.defaultLow, for: .vertical)
