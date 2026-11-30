@@ -535,27 +535,37 @@ public final class KsSettingsViewController: UIViewController {
         // 遷移で残していた押下色は、戻りのアニメーションの途中で解除する
         // （消え方は Cell 側のフェードアウトが担う）。戻り始めと同時に消え始めないよう、
         // 解除の開始だけ少し遅らせる。
-        if let coordinator = transitionCoordinator {
+        if resolveTransitionCoordinator(self) != nil {
             pendingDeselectTask?.cancel()
             pendingDeselectTask = Task { @MainActor [weak self] in
                 try? await Task.sleep(for: .seconds(Self.returnDeselectDelay))
                 guard !Task.isCancelled, let self else { return }
                 self.pendingDeselectTask = nil
-                guard coordinator.isInteractive else {
-                    // 通常の戻る操作。遷移の途中でフェードアウトを始める。
-                    self.deselectAllItems(animated: true)
-                    return
-                }
-                // エッジスワイプ中は行き先が決まらないため、完了を待って判定する。
-                // 取り消して元の画面に留まった場合は押下色を残す。
-                coordinator.animate(alongsideTransition: nil, completion: { [weak self] context in
-                    guard !context.isCancelled else { return }
-                    self?.deselectAllItems(animated: true)
-                })
+                self.deselectAfterReturnDelay()
             }
         } else {
             deselectAllItems(animated: animated)
         }
+    }
+
+    /// 遷移から戻り始めて `returnDeselectDelay` が過ぎた時点で、押下色の解除を決める。
+    ///
+    /// coordinator は待ちをまたいで持たず、ここで取り直す。coordinator は遷移の本体を保持しないため、
+    /// 待つ間に遷移が終わった coordinator へ問い合わせると、解放済みの本体に届いてクラッシュする。
+    private func deselectAfterReturnDelay() {
+        // 待つ間に画面が隠れ始めた場合 (取り消されたエッジスワイプや次の遷移) は押下色を残す。
+        guard !isDisappearing else { return }
+        guard let coordinator = resolveTransitionCoordinator(self), coordinator.isInteractive else {
+            // 通常の戻る操作の途中か、待つ間に遷移が終わっている。フェードアウトを始める。
+            deselectAllItems(animated: true)
+            return
+        }
+        // エッジスワイプ中は行き先が決まらないため、完了を待って判定する。
+        // 取り消して元の画面に留まった場合は押下色を残す。
+        coordinator.animate(alongsideTransition: nil, completion: { [weak self] context in
+            guard !context.isCancelled else { return }
+            self?.deselectAllItems(animated: true)
+        })
     }
 
     public override func viewWillDisappear(_ animated: Bool) {
@@ -569,7 +579,14 @@ public final class KsSettingsViewController: UIViewController {
     /// 遷移から戻ったあと、押下色を消し始めるまでの待ち時間（秒）。
     private static let returnDeselectDelay: TimeInterval = 0.08
 
-    /// 画面が隠れ始めたか。タップで遷移が起きたかの判定に使う。
+    /// 進行中の遷移の情報を得る口。戻り際の解除の判定がここを通して取得する。
+    ///
+    /// UIKit は親画面が override した `transitionCoordinator` を子の問い合わせに使わないため、
+    /// テストが遷移の状態を決めるにはここを差し替える。
+    internal var resolveTransitionCoordinator:
+        (KsSettingsViewController) -> (any UIViewControllerTransitionCoordinator)? = { $0.transitionCoordinator }
+
+    /// 画面が隠れ始めたか。タップで遷移が起きたかと、戻り際の待ちの間に隠れ始めたかの判定に使う。
     private var isDisappearing = false
 
     /// 解除待ちを担う Task。タップ後の猶予と戻り際の待ちで共有し、張り直しのたびに
