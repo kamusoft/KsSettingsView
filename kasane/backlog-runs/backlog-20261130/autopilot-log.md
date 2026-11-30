@@ -22,3 +22,5 @@
 - 2026-11-30 ios-transition-coordinator-use-after-free [観測] スクラッチパッドが並列の担当と共用で、ワーカーのファイルが衝突し得る (レビュアーが直下の `mut.py` を上書きした可能性がある。元の中身は未確認で復元できない) — 根拠: — / 覆すコスト: — / 記録: 完了報告
 - 2026-11-30 ios-transition-coordinator-use-after-free [観測] 「親の override で遷移情報を偽装できる」という下調べの見込みは机上の推定で、実測で外れた — 根拠: — / 覆すコスト: — / 記録: deviation.md
 - 2026-11-30 android-cellstyle-font-family-ignored [点検] 統合確認 OK ce788cb (3 分 3 秒) — 根拠: — / 覆すコスト: 低 / 記録: —
+- 2026-11-30 ios-transition-coordinator-use-after-free [点検] 統合確認 OK b8eddc0 (3 分 5 秒) — 根拠: — / 覆すコスト: 低 / 記録: —
+- 2026-11-30 ios-customcell-arrow-not-restored-after-enable [起動] 担当を起動 (レーン 1) — 根拠: — / 覆すコスト: — / 記録: —
