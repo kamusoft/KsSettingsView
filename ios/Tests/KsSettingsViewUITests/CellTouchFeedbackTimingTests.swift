@@ -389,6 +389,31 @@ final class CellTouchFeedbackTimingTests: XCTestCase {
         )
     }
 
+    func test_実際の戻る遷移では戻り始めに選択が残り_その後に解除される() {
+        // 遷移の情報を差し替えず、画面が UIKit から受け取る情報で判定されることを確かめる。
+        let (controller, collectionView, window) = host(cells: [LabelCell(title: "A")])
+        defer { window.isHidden = true }
+        let navigation = UINavigationController(rootViewController: UIViewController())
+        window.rootViewController = navigation
+        navigation.pushViewController(controller, animated: false)
+        navigation.view.layoutIfNeeded()
+        awaitInitialRender(controller)
+        let indexPath = IndexPath(item: 0, section: 0)
+        collectionView.selectItem(at: indexPath, animated: false, scrollPosition: [])
+        navigation.pushViewController(UIViewController(), animated: false)
+        navigation.view.layoutIfNeeded()
+
+        navigation.popViewController(animated: true)
+        navigation.view.layoutIfNeeded()
+
+        XCTAssertEqual(
+            collectionView.indexPathsForSelectedItems ?? [],
+            [indexPath],
+            "戻り始めと同時には選択を解除しない"
+        )
+        awaitDeselection(collectionView, "戻りの遷移で選択が解除される")
+    }
+
     /// 選択を残したまま隠れた画面へ、遷移で戻り始めた状態。
     private struct Returning {
         let controller: KsSettingsViewController

@@ -583,10 +583,10 @@ public final class KsSettingsViewController: UIViewController {
     ///
     /// UIKit は親画面が override した `transitionCoordinator` を子の問い合わせに使わないため、
     /// テストが遷移の状態を決めるにはここを差し替える。
-    var resolveTransitionCoordinator:
+    internal var resolveTransitionCoordinator:
         (KsSettingsViewController) -> (any UIViewControllerTransitionCoordinator)? = { $0.transitionCoordinator }
 
-    /// 画面が隠れ始めたか。タップで遷移が起きたかの判定に使う。
+    /// 画面が隠れ始めたか。タップで遷移が起きたかと、戻り際の待ちの間に隠れ始めたかの判定に使う。
     private var isDisappearing = false
 
     /// 解除待ちを担う Task。タップ後の猶予と戻り際の待ちで共有し、張り直しのたびに
