@@ -24,3 +24,7 @@
 - 2026-11-30 android-cellstyle-font-family-ignored [点検] 統合確認 OK ce788cb (3 分 3 秒) — 根拠: — / 覆すコスト: 低 / 記録: —
 - 2026-11-30 ios-transition-coordinator-use-after-free [点検] 統合確認 OK b8eddc0 (3 分 5 秒) — 根拠: — / 覆すコスト: 低 / 記録: —
 - 2026-11-30 ios-customcell-arrow-not-restored-after-enable [起動] 担当を起動 (レーン 1) — 根拠: — / 覆すコスト: — / 記録: —
+- 2026-11-30 android-cellstyle-font-family-ignored [起動] 蒸留担当を起動 — 根拠: — / 覆すコスト: — / 記録: —
+- 2026-11-30 android-cellstyle-font-family-ignored [見送り] ADR は起票しない (1 ファイルに閉じて後から戻せ、選別 3 基準に当たらない)。`core/styling/style-resolution.md` の分割 (既定色と外観の追随を別の概念にする) は提案のみ。MAUI の登録名の表示は未確認の留保つきで concepts に書いた — 根拠: 蒸留報告 / 覆すコスト: 低 / 記録: 蒸留コミット 8cc56e2
+- 2026-11-30 android-cellstyle-font-family-ignored [観測] 昇格待ちの教訓: `out-of-repo-config-opened-during-investigation` (code-review、critical。行き先の候補は読み取りを拒否する権限設定か hook) — 根拠: — / 覆すコスト: — / 記録: `kasane/lessons/inbox/`
+- 2026-11-30 ios-transition-coordinator-use-after-free [起動] 蒸留担当を起動 — 根拠: — / 覆すコスト: — / 記録: —
