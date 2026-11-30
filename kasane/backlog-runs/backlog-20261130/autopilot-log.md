@@ -28,3 +28,5 @@
 - 2026-11-30 android-cellstyle-font-family-ignored [見送り] ADR は起票しない (1 ファイルに閉じて後から戻せ、選別 3 基準に当たらない)。`core/styling/style-resolution.md` の分割 (既定色と外観の追随を別の概念にする) は提案のみ。MAUI の登録名の表示は未確認の留保つきで concepts に書いた — 根拠: 蒸留報告 / 覆すコスト: 低 / 記録: 蒸留コミット 8cc56e2
 - 2026-11-30 android-cellstyle-font-family-ignored [観測] 昇格待ちの教訓: `out-of-repo-config-opened-during-investigation` (code-review、critical。行き先の候補は読み取りを拒否する権限設定か hook) — 根拠: — / 覆すコスト: — / 記録: `kasane/lessons/inbox/`
 - 2026-11-30 ios-transition-coordinator-use-after-free [起動] 蒸留担当を起動 — 根拠: — / 覆すコスト: — / 記録: —
+- 2026-11-30 ios-transition-coordinator-use-after-free [見送り] ADR は起票しない (1 箇所に閉じた不具合修正)。handbook の規約 (transitionCoordinator を待ちをまたいで持たない) は、今後の定めが無いため作らない (理由はコードと concepts に残した) — 根拠: 蒸留報告 / 覆すコスト: 低 / 記録: 蒸留コミット 2ba57ba
+- 2026-11-30 ios-transition-coordinator-use-after-free [申し送り] 残る確かめ: 実機での 3 操作の押下色、ColorAnalyzer で版を上げたあとの実機での確認、MAUI の iOS での同じクラッシュの有無 (宛先 —) — 根拠: 前倒しの判断・exploration.md / 覆すコスト: 低 / 記録: 蒸留コミット 2ba57ba
