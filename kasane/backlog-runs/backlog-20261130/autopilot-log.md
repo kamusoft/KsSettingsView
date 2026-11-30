@@ -38,3 +38,5 @@
 - 2026-11-30 ios-customcell-arrow-not-restored-after-enable [観測] 既存のテストが iOS 18.6 で 3 件、17.5 で 9 件落ちる (修正の 1 行を外した写しでも同じ。統合確認の 27.0 と 26.0 では全件成功。実アプリで誤動作するかは未確認) — 根拠: — / 覆すコスト: — / 記録: 完了報告
 - 2026-11-30 ios-customcell-arrow-not-restored-after-enable [点検] 統合確認 OK 2cb3480 (3 分 15 秒) — 根拠: — / 覆すコスト: 低 / 記録: —
 - 2026-11-30 ios-customcell-arrow-not-restored-after-enable [起動] 蒸留担当を起動 — 根拠: — / 覆すコスト: — / 記録: —
+- 2026-11-30 ios-customcell-arrow-not-restored-after-enable [見送り] ADR は起票しない (OS の挙動の局所的な回避で 1 行で戻せる)。handbook の規約 (hosting に載せる View には遷移を付けない) は、今後の定めが無いため作らない — 根拠: 蒸留報告 / 覆すコスト: 低 / 記録: 蒸留コミット 694fc32
+- 2026-11-30 ios-customcell-arrow-not-restored-after-enable [申し送り] 残る確かめ: content の中の `if` の件の扱い、KsAppKMP のリファレンスアプリでの確認 (修正版を出した後)、実機での確認 (宛先 —) — 根拠: 蒸留報告 / 覆すコスト: 低 / 記録: 蒸留コミット 694fc32
