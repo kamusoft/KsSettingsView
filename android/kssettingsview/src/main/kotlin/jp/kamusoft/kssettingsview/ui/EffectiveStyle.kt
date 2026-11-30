@@ -1,6 +1,8 @@
 package jp.kamusoft.kssettingsview.ui
 
 import android.content.Context
+import android.content.ContextWrapper
+import android.content.res.Resources
 import android.graphics.Typeface
 import androidx.annotation.ColorInt
 import androidx.compose.ui.graphics.Color
@@ -8,6 +10,14 @@ import androidx.compose.ui.graphics.isSpecified
 import androidx.compose.ui.graphics.takeOrElse
 import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.font.FontFamily
+import androidx.compose.ui.text.font.FontStyle
+import androidx.compose.ui.text.font.FontSynthesis
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.font.GenericFontFamily
+import androidx.compose.ui.text.font.LoadedFontFamily
+import androidx.compose.ui.text.font.createFontFamilyResolver
+import androidx.compose.ui.text.font.resolveAsTypeface
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.TextUnitType
@@ -520,19 +530,83 @@ internal fun Color.toArgbOrElse(@ColorInt fallbackArgb: Int): Int =
     if (isSpecified) toArgb() else fallbackArgb
 
 /**
- * Compose `TextStyle` から Android `Typeface` を解決する。
+ * Compose `TextStyle` の書体・太さ・斜体を Android `Typeface` へ写す。
  *
- * フォントファミリの解決は `TextStyle.fontFamily` に直接アクセスせず、
- * `fontWeight` を CSS 数値ウェイトとして取り扱う方式で `Typeface.DEFAULT` をベースに合成する。
- * Compose の `FontFamily` は `Resources` 経由のフォント解決を必要とするため、UI 層の
- * `EffectiveStyle.from` 経路では「フォントファミリ未指定 = システムフォント」として扱う
- * シンプルな実装に留める。
+ * 写す書体は、汎用の書体（`FontFamily.SansSerif` / `Serif` / `Monospace` / `Cursive`）と
+ * `Typeface` から作った `FontFamily` に限る。書体の未指定と、写せない書体（フォントリソースなどの
+ * `Font` から作った `FontFamily`）は既定の書体とする。`Font` の読み込みは `Context` を要し非同期にも
+ * なり得るため、bind のたびに同期で値を求める本経路では扱わない。
+ *
+ * 太さと斜体はどの書体にも重ねる。指定の無い側は、`Typeface` から作った `FontFamily` では元の
+ * `Typeface` の値を残し、それ以外では標準の太さ・立体とする。`fontSynthesis` は読まない。
  */
 internal fun TextStyle.toTypeface(): Typeface {
-    val numericWeight = fontWeight?.weight ?: 400
+    val base: Typeface
+    val baseWeight: Int
+    val baseItalic: Boolean
+    val loaded = (fontFamily as? LoadedFontFamily)?.toNativeTypefaceOrNull(fontWeight, fontStyle)
+    if (loaded != null) {
+        if (fontWeight == null && fontStyle == null) return loaded
+        base = loaded
+        baseWeight = loaded.weight
+        baseItalic = loaded.isItalic
+    } else {
+        base = (fontFamily as? GenericFontFamily)
+            ?.let { Typeface.create(it.name, Typeface.NORMAL) }
+            ?: Typeface.DEFAULT
+        baseWeight = FontWeight.Normal.weight
+        baseItalic = false
+    }
     // API 28+ で利用可能な numericWeight オーバーロードを使用（minSdk 29 のため常に可）。
-    return Typeface.create(Typeface.DEFAULT, numericWeight, /* italic = */ false)
+    return Typeface.create(
+        base,
+        fontWeight?.weight ?: baseWeight,
+        fontStyle?.let { it == FontStyle.Italic } ?: baseItalic,
+    )
 }
+
+/**
+ * `Typeface` から作った `FontFamily` の中身を取り出す。取り出せないときは `null` を返す。
+ *
+ * 中身の型は Compose の内部型で名前を参照できないため、公開 API の resolver に求める。
+ * Compose の `Typeface` を独自に実装したものは resolver が解決できず例外を投げるので、
+ * 写せない書体として扱う。
+ */
+private fun LoadedFontFamily.toNativeTypefaceOrNull(weight: FontWeight?, style: FontStyle?): Typeface? =
+    try {
+        loadedFontFamilyResolver.resolveAsTypeface(
+            fontFamily = this,
+            fontWeight = weight ?: FontWeight.Normal,
+            fontStyle = style ?: FontStyle.Normal,
+            fontSynthesis = FontSynthesis.None,
+        ).value
+    } catch (_: IllegalStateException) {
+        null
+    }
+
+/**
+ * `LoadedFontFamily` の中身を取り出すためだけの resolver。
+ *
+ * `Context` を使うのは `Font` の読み込みだけで、読み込み済みの `Typeface` の取り出しは使わない。
+ * 実効スタイルの解決は `Context` を受け取らないため、システムの `Resources` だけを返す空の
+ * `Context` で組み立てる。`Font` から作った `FontFamily` をこの resolver に渡してはいけない。
+ */
+private val loadedFontFamilyResolver: FontFamily.Resolver by lazy(LazyThreadSafetyMode.PUBLICATION) {
+    createFontFamilyResolver(
+        object : ContextWrapper(null) {
+            override fun getApplicationContext(): Context = this
+            override fun getResources(): Resources = Resources.getSystem()
+        },
+    )
+}
+
+/**
+ * 斜体を保ったまま太字にした `Typeface` を返す。
+ *
+ * `Typeface.create(base, Typeface.BOLD)` は元の斜体を落とすため、斜体なら太字斜体を指定する。
+ */
+internal fun Typeface.toBold(): Typeface =
+    Typeface.create(this, if (style and Typeface.ITALIC != 0) Typeface.BOLD_ITALIC else Typeface.BOLD)
 
 /**
  * `TextUnit` を sp 単位の `Float` に変換するヘルパ。

@@ -17,6 +17,13 @@ import androidx.compose.ui.unit.Dp
  * スタイルは Core ではなく UI 層に属し、Native 型（Compose の `Color` / `TextStyle` / `Dp`）で
  * 表現する。
  *
+ * フォントの `TextStyle` のうち行の文字に効くのは、書体（`fontFamily`）・太さ（`fontWeight`）・
+ * 斜体（`fontStyle`）・大きさ（`fontSize`）である。書体は、汎用の書体（`FontFamily.SansSerif` /
+ * `Serif` / `Monospace` / `Cursive`）と、`android.graphics.Typeface` から作った `FontFamily` が
+ * 効く。フォントリソースなどの `Font` から作った `FontFamily` は既定の書体になる（太さ・斜体・
+ * 大きさは効く）。`Typeface` から作った `FontFamily` で太さ・斜体を指定しないときは、元の
+ * `Typeface` の太さ・斜体のまま描く。`EntryCell` の入力欄の文字には効かない。
+ *
  * @property titleColor タイトル文字色
  * @property titleFont タイトルフォント
  * @property descriptionColor 説明文色

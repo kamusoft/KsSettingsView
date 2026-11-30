@@ -41,6 +41,9 @@ import androidx.compose.ui.unit.Dp
  * Theme は Core ではなく UI 層に属し、色・フォント・サイズを Compose の Native 型
  * （`Color` / `TextStyle` / `Dp`）で保持する。
  *
+ * フォントの `TextStyle` のうち文字に効くのは、書体（`fontFamily`）・太さ（`fontWeight`）・
+ * 斜体（`fontStyle`）・大きさ（`fontSize`）である。効く書体の範囲は [CellStyle] のフォントと同じ。
+ *
  * @property separatorColor セパレータ色（`Color.Unspecified` は未指定 → 外観の既定セット。以降の色フィールドも同じ）
  * @property backgroundColor SettingsView（`RecyclerView`）自身の背景色。`cellBackgroundColor` とは独立
  * @property cellBackgroundColor Cell 既定背景色
