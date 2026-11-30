@@ -110,7 +110,7 @@ internal class KsWheelView(
     private val wheelHeightPx: Int = rowHeightPx * VISIBLE_ROW_COUNT
 
     /** 選択中行に使う太字 Typeface。 */
-    private val selectedTypeface: Typeface = Typeface.create(wheelStyle.itemTypeface, Typeface.BOLD)
+    private val selectedTypeface: Typeface = wheelStyle.itemTypeface.toBold()
 
     private val wheelLayoutManager = WheelLayoutManager(context)
 

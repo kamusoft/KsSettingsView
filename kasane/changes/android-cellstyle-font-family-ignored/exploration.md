@@ -38,6 +38,7 @@
 - 自律決定 (ksn-autopilot、根拠: 優先順の 4): `FontFamily(Typeface)` の中身は、`EffectiveStyle.kt` の中に閉じた公開 API の resolver で取り出す (上の選択肢)。内部型に依存せず、触るファイルが 1 つで済むため
 - 自律決定 (ksn-autopilot、根拠: 優先順の 1「写せない書体は既定の書体に落とす」): Compose の `Typeface` を利用者が独自に実装したものは resolver が例外を投げるので、写せない書体として既定の書体に落とす
 - 自律決定 (ksn-autopilot、根拠: 優先順の 4): 見た目の確認は、Sample を一時的に変えてエミュレータで前後の画面を撮り、`evidence/` に置いて戻す
+- 照合結果: `evidence/` の before / after を照合し 2026-11-30 自動照合 (ksn-autopilot、オーナー未確認)。指定した書体・太さ・斜体が効き、何も指定していない行は前後で画素が一致した (`evidence/verification.txt`)
 - 蒸留時に反映: concepts・`core/styling/style-resolution.md` (Android の font の写し) — 効く書体の範囲 (汎用の 4 種と `FontFamily(Typeface)`)、太さと斜体の重ね方 (指定の無い側は元の値を残す)、写せない書体は既定の書体になること
 - 蒸留時に反映: concepts・`maui/api/maui-styling.md` — Android では、端末が知っている書体名だけが効き、知らない名前 (MAUI の登録名を含む) は既定の書体になること
 
