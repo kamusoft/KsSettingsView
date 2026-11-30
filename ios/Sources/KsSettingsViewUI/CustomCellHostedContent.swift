@@ -36,8 +36,13 @@ internal struct CustomCellHostedContent: View {
                     .frame(maxWidth: .infinity, alignment: .leading)
                     .opacity(isEnabled ? 1 : Self.disabledContentOpacity)
 
+                // 出し入れは遷移なし（即時）にする。SwiftUI の `updateUIViewController` の中から
+                // `UIHostingConfiguration` を更新すると、既定の遷移（フェード）を伴って挿入された
+                // View は遷移の出発点（不透明度 0）のまま進まず、場所だけを取って描かれない。
+                // アニメーションを無効にしても挿入の遷移自体は残るため、遷移を無くして避ける。
                 if showArrow {
                     chevron
+                        .transition(.identity)
                 }
             }
         }
