@@ -15,6 +15,7 @@ import androidx.compose.ui.unit.sp
 import androidx.recyclerview.widget.RecyclerView
 import androidx.test.core.app.ApplicationProvider
 import com.google.android.material.R as MaterialR
+import jp.kamusoft.kssettingsview.core.RootAccessory
 import jp.kamusoft.kssettingsview.core.SectionAccessory
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -246,12 +247,16 @@ class TextStyleTypefaceTest {
             footerFont = TextStyle(fontFamily = FontFamily.Monospace),
         )
         listOf(true, false).forEach { isHeader ->
-            val holder = SectionTextAccessoryViewHolder.create(RecyclerView(ctx))
-            holder.bind(SectionAccessory.Text("text"), theme, isHeader = isHeader)
-            assertTrue(
-                "isHeader=$isHeader が等幅でない",
-                isMonospace((holder.itemView as TextView).typeface),
-            )
+            val section = SectionTextAccessoryViewHolder.create(RecyclerView(ctx))
+            section.bind(SectionAccessory.Text("text"), theme, isHeader = isHeader)
+            val root = RootTextAccessoryViewHolder.create(RecyclerView(ctx))
+            root.bind(RootAccessory.Text("text"), theme, isHeader = isHeader)
+            listOf("Section" to section, "Root" to root).forEach { (label, holder) ->
+                assertTrue(
+                    "$label (isHeader=$isHeader) が等幅でない",
+                    isMonospace((holder.itemView as TextView).typeface),
+                )
+            }
         }
     }
 

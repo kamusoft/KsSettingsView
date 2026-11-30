@@ -18,4 +18,9 @@ date-sheet-serif-italic-before.png / date-sheet-serif-italic-after.png
   無指定でも作り直す / 独自実装の Typeface の例外を受けない / fontStyle を読まない
   のどれでも 1 件以上のテストが落ちる。
 
-Android 全件: ./gradlew test --rerun-tasks → 3230 tests / 0 failures (debug + release)、2 分 33 秒
+画像の範囲: 撮影の後に toBold() の書き方を lint に合わせて直した (review-001 の指摘 1)。
+  Typeface.style が取り得る 4 つの値のどれでも、Typeface.create に渡る値は撮影時と同じなので撮り直していない。
+  Root の Header / Footer のテストを足し、適用を外す改変で落ちることを確かめた (指摘 2)。
+
+Android lint: ./gradlew lint → error 0 (指摘の修正後)
+Android 全件:./gradlew test --rerun-tasks → 3230 tests / 0 failures (debug + release)、2 分 33 秒

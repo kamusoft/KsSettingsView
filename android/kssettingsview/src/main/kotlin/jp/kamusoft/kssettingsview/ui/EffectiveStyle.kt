@@ -603,9 +603,10 @@ private val loadedFontFamilyResolver: FontFamily.Resolver by lazy(LazyThreadSafe
 /**
  * 斜体を保ったまま太字にした `Typeface` を返す。
  *
- * `Typeface.create(base, Typeface.BOLD)` は元の斜体を落とすため、元のスタイルに太字を足す。
+ * `Typeface.create(base, Typeface.BOLD)` は元の斜体を落とすため、斜体なら太字斜体を指定する。
  */
-internal fun Typeface.toBold(): Typeface = Typeface.create(this, style or Typeface.BOLD)
+internal fun Typeface.toBold(): Typeface =
+    Typeface.create(this, if (style and Typeface.ITALIC != 0) Typeface.BOLD_ITALIC else Typeface.BOLD)
 
 /**
  * `TextUnit` を sp 単位の `Float` に変換するヘルパ。
