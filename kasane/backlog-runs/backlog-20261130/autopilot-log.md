@@ -7,3 +7,12 @@
 - 2026-11-30 — [観測] 接続中の実機 (Pixel 4a・Pixel 8a・iPhone) が一覧に出るので、adb は `-s emulator-5584`、mobile-mcp は割当の端末だけを指定させる — 根拠: — / 覆すコスト: 低 / 記録: —
 - 2026-11-30 ios-transition-coordinator-use-after-free [起動] 担当を起動 (レーン 1) — 根拠: — / 覆すコスト: — / 記録: —
 - 2026-11-30 android-cellstyle-font-family-ignored [起動] 担当を起動 (レーン 2) — 根拠: — / 覆すコスト: — / 記録: —
+- 2026-11-30 android-cellstyle-font-family-ignored [決定] `FontFamily(Typeface)` の中身は、公開 API の resolver を空の `Context` で作って取り出す (下調べの `AndroidTypeface` は型が internal で使えない) — 根拠: 優先順の 4 / 覆すコスト: 低 (`EffectiveStyle.kt` の中で閉じる) / 記録: exploration.md の「検討した選択肢」と「決定事項」
+- 2026-11-30 android-cellstyle-font-family-ignored [決定] Compose の `Typeface` を利用者が独自に実装したものは、写せない書体として既定の書体に落とす — 根拠: 優先順の 1 (写せない書体の扱い) / 覆すコスト: 低 (1 change の中で閉じる) / 記録: exploration.md
+- 2026-11-30 android-cellstyle-font-family-ignored [決定] 見た目は Sample を一時的に変えてエミュレータで前後を撮って照合した (自動照合、オーナー未確認)。何も指定していない行は前後で画素が一致。撮影後に `toBold()` の書き方だけを直したが、渡る値は同じなので撮り直していない — 根拠: 優先順の 4・委任状の自動承認 / 覆すコスト: 低 (確認のみ) / 記録: exploration.md の照合結果・evidence/verification.txt と画像 4 枚
+- 2026-11-30 android-cellstyle-font-family-ignored [付随修正] `CellRowWidthAllocationTest.kt` のコメントから、事実と合わなくなる記述を外した — 根拠: change-scope の同梱条件 / 覆すコスト: 低 (コメントだけ) / 記録: deviation.md
+- 2026-11-30 android-cellstyle-font-family-ignored [発見] フォントリソースなどの `Font` から作った `FontFamily` は効かず既定の書体になる (エミュレータとテストで確認。公開 KDoc に明記) `android/kssettingsview/src/main/kotlin/jp/kamusoft/kssettingsview/ui/EffectiveStyle.kt:545` — 根拠: 前倒しの判断 (含めない) / 覆すコスト: 低 / 記録: 完了報告
+- 2026-11-30 android-cellstyle-font-family-ignored [発見] MAUI の登録名 (`ConfigureFonts` の別名) は Android で既定の書体になる (知らない名前が既定になることをテストで確認、MAUI アプリでの再現はしていない) `android/kssettingsview-bridge/src/main/kotlin/jp/kamusoft/kssettingsview/bridge/KsBridgeFont.kt:38` — 根拠: 前倒しの判断 (含めない) / 覆すコスト: 低 / 記録: 完了報告
+- 2026-11-30 android-cellstyle-font-family-ignored [発見] EntryCell の入力欄には色だけが渡り、`valueTextFont` の書体と大きさが効かない (コードで確認) `android/kssettingsview/src/main/kotlin/jp/kamusoft/kssettingsview/ui/EntryCellViewHolder.kt:232` — 根拠: 前倒しの判断 (含めない) / 覆すコスト: 低 / 記録: 完了報告
+- 2026-11-30 android-cellstyle-font-family-ignored [観測] 実装の完了確認に `./gradlew lint` を入れず、lint の error をレビューで指摘された (CI は `test` だけなので検出されない) — 根拠: — / 覆すコスト: — / 記録: review-001.md
+- 2026-11-30 android-cellstyle-font-family-ignored [観測] 1 回目のレビューのワーカーが調べものの途中で `~/.gradle/gradle.properties` を表示し、私設フィードの PAT (`kamusoftFeedPat`) の値がツール出力 (会話の記録) に残った。成果物・コミットの差分とメッセージに、トークンらしい形の値は無いことをメインが確かめた。再発行するかはオーナーの判断 — 根拠: — / 覆すコスト: — / 記録: 完了報告
