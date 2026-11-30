@@ -1,0 +1,134 @@
+// KsSettingsViewSampleApp.swift
+// KsSettingsViewSample
+//
+// SwiftUI App ライフサイクルのエントリポイント。
+// `@main` で起動し、`WindowGroup` から `ContentView` を表示する。
+
+import SwiftUI
+
+/// KsSettingsView Sample アプリのエントリポイント。
+///
+/// `KsSettingsViewController.init` のデフォルトで `registerBasicCells()` が
+/// 自動呼び出しされるため、Sample 側で明示的な Cell 登録は不要。
+@main
+struct KsSettingsViewSampleApp: App {
+    var body: some Scene {
+        WindowGroup {
+            if let spec = ProcessInfo.processInfo.environment["KS_REPRO"] { ReproRoot(spec: spec) } else { ContentView() }
+        }
+    }
+}
+
+import KsSettingsViewCore
+import KsSettingsViewUI
+import KsSettingsViewSwiftUI
+import ObjectiveC
+
+func rlog(_ m: String) {
+    let t = String(format: "%.3f", CACurrentMediaTime() - reproStart)
+    print("KSR \(t) \(m)"); fflush(stdout)
+}
+let reproDump = ProcessInfo.processInfo.environment["KS_DUMP"] != nil
+let reproStart = CACurrentMediaTime()
+final class WeakBox { weak var o: AnyObject?; init(_ o: AnyObject?) { self.o = o } }
+
+@MainActor func installProbe() {
+    let sel = #selector(UIViewController.viewWillAppear(_:))
+    guard let m = class_getInstanceMethod(KsSettingsViewController.self, sel) else { return }
+    typealias Fn = @convention(c) (UIViewController, Selector, Bool) -> Void
+    let orig = unsafeBitCast(method_getImplementation(m), to: Fn.self)
+    let block: @convention(block) (UIViewController, Bool) -> Void = { vc, animated in
+        orig(vc, sel, animated)
+        guard let c = vc.transitionCoordinator else { rlog("willAppear coordinator=nil"); return }
+        var box: WeakBox?
+        autoreleasepool {
+            let obj = c as AnyObject
+            if box == nil, reproDump {
+                var n: UInt32 = 0
+                let l = class_copyIvarList(object_getClass(obj), &n)
+                for i in 0..<Int(n) { rlog("ivar \(object_getClass(obj)!) \(String(cString: ivar_getName(l![i])!)) +\(ivar_getOffset(l![i]))") }
+            }
+            if let iv = class_getInstanceVariable(type(of: obj), "__mainContext") {
+                let p = Unmanaged.passUnretained(obj).toOpaque().advanced(by: ivar_getOffset(iv))
+                    .load(as: UnsafeRawPointer?.self)
+                if let p { box = WeakBox(Unmanaged<AnyObject>.fromOpaque(p).takeUnretainedValue()) }
+            }
+        }
+        rlog("willAppear coordinator=yes interactive=\(c.isInteractive) mainContext=\(box?.o != nil)")
+        // 本体の待ち (0.08 秒) が明ける直前までに解放されたかを見る
+        DispatchQueue.main.asyncAfter(deadline: .now() + 0.075) {
+            rlog("t+75ms mainContext=\(box?.o != nil ? "alive" : "FREED")")
+        }
+    }
+    method_setImplementation(m, imp_implementationWithBlock(block))
+}
+
+@MainActor func findCollection(_ v: UIView) -> UICollectionView? {
+    if let c = v as? UICollectionView, String(describing: type(of: c)).contains("Immediate") { return c }
+    for s in v.subviews { if let c = findCollection(s) { return c } }
+    return nil
+}
+@MainActor final class Watcher: NSObject {
+    static let shared = Watcher()
+    var last = ""
+    func start() { let l = CADisplayLink(target: self, selector: #selector(tick)); l.add(to: .main, forMode: .common) }
+    weak var cv: UICollectionView?
+    @objc func tick() {
+        if cv == nil, let w = UIApplication.shared.connectedScenes.compactMap({ ($0 as? UIWindowScene)?.windows.first }).first { cv = findCollection(w) }
+        guard let cv else { return }
+        var r: UIResponder? = cv
+        while let x = r, !(x is UIViewController) { r = x.next }
+        let vc = r as? UIViewController
+        let c = vc?.transitionCoordinator
+        let bg = cv.cellForItem(at: IndexPath(item: 0, section: 0))?.backgroundConfiguration?.backgroundColor
+        var red: CGFloat = 0, g: CGFloat = 0
+        bg?.getRed(&red, green: &g, blue: nil, alpha: nil)
+        let m = "selected=\(cv.indexPathsForSelectedItems?.count ?? 0) pressedColor=\(red > 0.9 && g < 0.3) transition=\(c == nil ? "none" : (c!.isInteractive ? "interactive" : "running")) cancelled=\(c?.isCancelled ?? false) inWindow=\(cv.window != nil)"
+        if m != last { last = m; rlog(m) }
+    }
+}
+
+struct ReproRoot: View {
+    let spec: String
+    @State private var path: [Int]
+    @State private var gen = 0
+    @State private var show: Bool
+    init(spec: String) {
+        self.spec = spec
+        _path = State(initialValue: spec.hasPrefix("late") ? [1] : [])
+        _show = State(initialValue: !spec.contains("create") || spec.contains("recreate"))
+    }
+    var body: some View {
+        NavigationStack(path: $path) {
+            Group {
+                if show {
+                    KsSettingsView {
+                        Section("Repro") {
+                            CommandCell(title: "Go", onTap: { @Sendable in Task { @MainActor in path = [1] } })
+                            LabelCell(title: "B")
+                        }
+                    }
+                    .theme(Theme(selectedColor: .red))
+                    .id(gen)
+                } else { Text("empty") }
+            }
+            .navigationTitle("Home")
+            .navigationDestination(for: Int.self) { _ in Color.white.overlay(Text("Detail")).navigationTitle("Detail") }
+        }
+        .task {
+            installProbe()
+            let p = spec.split(separator: ":")
+            guard p[0] == "late" else { Watcher.shared.start(); rlog("manual ready"); return }
+            try? await Task.sleep(for: .seconds(2))
+            let ms = Double(p[1])!
+            let t0 = CACurrentMediaTime()
+            rlog("pop start")
+            path.removeAll()
+            while CACurrentMediaTime() - t0 < ms / 1000 { try? await Task.sleep(for: .milliseconds(2)) }
+            rlog("rebuild at +\(Int((CACurrentMediaTime() - t0) * 1000))ms")
+            show = true; gen += 1
+            try? await Task.sleep(for: .seconds(1.5))
+            rlog("SURVIVED"); exit(0)
+        }
+    }
+}

@@ -40,7 +40,7 @@ KsSettingsView そのものではなく、`viewWillAppear` の同じ処理だけ
 - 箇所は起点でも変わっていない。`ios/Sources/KsSettingsViewUI/KsSettingsViewController.swift:538` で取った coordinator を Task が捕捉し、0.08 秒の待ちの後に `:544` の `isInteractive` と `:551` の `animate(alongsideTransition:completion:)` で使う
 - 遷移情報を取って後で使う箇所は、`ios/Sources/` (SwiftUI・Bridge を含む)・`maui/` を `transitionCoordinator` で検索した範囲で、ここだけ
 - `isDisappearing` は `viewWillAppear` で false、`viewWillDisappear` で true になる (`:534`・`:563`) ので、待つ間に隠れ始めたかの判定にそのまま使える
-- `KsSettingsViewController` は final だが、`transitionCoordinator` は既定で親に尋ねるため、テスト用の親が偽の遷移情報を返せる
+- `KsSettingsViewController` は final。親の `transitionCoordinator` の override が子の問い合わせに使われないことは、実装中に分かった (`deviation.md`)
 
 ## 検討した選択肢 (却下案と理由を含む)
 
