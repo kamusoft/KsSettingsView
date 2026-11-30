@@ -1,0 +1,75 @@
+使い捨ての最小アプリでの実測 (2026-11-30、Xcode 27.0、シミュレータ)
+
+アプリ: KsSettingsView (DSL、.style(.modern)、既定の Theme = 可変高) に CustomCell 3 行 (A・B・C)。
+行を押すと、押した行は content が変わって showArrow: false、ほかの行は showArrow: false (disable=true なら
+isEnabled: false も) になり、hold 秒後に戻す。split=true は content を戻してから gap 秒後に showArrow を戻す。
+alert=true は UIAlertController を出して閉じる。mode=1 は withAnimation で更新する。extra=false は
+ほかの Cell の更新を伴わない。content の背景は水色なので、行の右端が水色でないのに矢印の画素が無ければ
+「場所は取っているが描かれていない」= 透明。戻して 1.2 秒後の画面の画素で判定。
+"組み込み" は同じ状態で hideArrow を往復させた CommandCell (UIKit の矢印)。
+修正前と修正後のアプリの違いは CustomCellHostedContent.swift だけ。
+
+1. 自動の手順 72 (24 条件 × 3 回)。「透明」= 透明の行が 1 つ以上ある手順の数
+
+   iOS 17.5: 修正前 透明 54 / 72 (組み込みの矢印なし 0)、修正後 透明 0 / 72 (組み込みの矢印なし 0)
+   iOS 18.6: 修正前 透明 54 / 72 (組み込みの矢印なし 0)、修正後 透明 0 / 72 (組み込みの矢印なし 0)
+   iOS 26.0: 修正前 透明 54 / 72 (組み込みの矢印なし 0)、修正後 透明 0 / 72 (組み込みの矢印なし 0)
+   iOS 27.0: 修正前 透明 54 / 72 (組み込みの矢印なし 0)、修正後 透明 0 / 72 (組み込みの矢印なし 0)
+
+   iOS 26.0 修正前の抜粋 (hold=1.5、alert なし)
+   split=false disable=true alert=false extra=true hold=1.5 gap=0.05 mode=0 #0 押:A → 矢印あり | 透明(g0 c28 w588) | 透明(g0 c28 w588) | 組み込み=矢印あり
+   split=false disable=true alert=false extra=true hold=1.5 gap=0.05 mode=0 #1 押:B → 透明(g0 c28 w588) | 矢印あり | 透明(g0 c28 w588) | 組み込み=矢印あり
+   split=false disable=true alert=false extra=true hold=1.5 gap=0.05 mode=0 #2 押:A → 矢印あり | 透明(g0 c28 w588) | 透明(g0 c28 w588) | 組み込み=矢印あり
+   split=false disable=false alert=false extra=true hold=1.5 gap=0.05 mode=0 #0 押:A → 矢印あり | 透明(g0 c28 w588) | 透明(g0 c28 w588) | 組み込み=矢印あり
+   split=false disable=false alert=false extra=true hold=1.5 gap=0.05 mode=0 #1 押:B → 透明(g0 c28 w588) | 矢印あり | 透明(g0 c28 w588) | 組み込み=矢印あり
+   split=false disable=false alert=false extra=true hold=1.5 gap=0.05 mode=0 #2 押:A → 矢印あり | 透明(g0 c28 w588) | 透明(g0 c28 w588) | 組み込み=矢印あり
+   split=true disable=true alert=false extra=true hold=1.5 gap=0.05 mode=0 #0 押:A → 透明(g0 c28 w588) | 透明(g0 c28 w588) | 透明(g0 c28 w588) | 組み込み=矢印あり
+   split=true disable=true alert=false extra=true hold=1.5 gap=0.05 mode=0 #1 押:B → 透明(g0 c28 w588) | 透明(g0 c28 w588) | 透明(g0 c28 w588) | 組み込み=矢印あり
+   split=true disable=true alert=false extra=true hold=1.5 gap=0.05 mode=0 #2 押:A → 透明(g0 c28 w588) | 透明(g0 c28 w588) | 透明(g0 c28 w588) | 組み込み=矢印あり
+   split=true disable=false alert=false extra=true hold=1.5 gap=0.05 mode=0 #0 押:A → 透明(g0 c28 w588) | 透明(g0 c28 w588) | 透明(g0 c28 w588) | 組み込み=矢印あり
+   split=true disable=false alert=false extra=true hold=1.5 gap=0.05 mode=0 #1 押:B → 透明(g0 c28 w588) | 透明(g0 c28 w588) | 透明(g0 c28 w588) | 組み込み=矢印あり
+   split=true disable=false alert=false extra=true hold=1.5 gap=0.05 mode=0 #2 押:A → 透明(g0 c28 w588) | 透明(g0 c28 w588) | 透明(g0 c28 w588) | 組み込み=矢印あり
+
+2. 実際に行 A を押した操作 (画像は plans-*.png)
+   iOS 27.0 修正前: A 矢印あり | B 透明 | C 透明 | 組み込み 矢印あり
+   iOS 26.0 修正前: A 矢印あり | B 透明 | C 透明 | 組み込み 矢印あり
+   iOS 27.0 修正後: A 矢印あり | B 矢印あり | C 矢印あり | 組み込み 矢印あり
+   iOS 26.0 修正後: A 矢印あり | B 矢印あり | C 矢印あり | 組み込み 矢印あり
+   iOS 18.6 修正後: A 矢印あり | B 矢印あり | C 矢印あり | 組み込み 矢印あり
+   iOS 17.5 修正後: A 矢印あり | B 矢印あり | C 矢印あり | 組み込み 矢印あり
+
+3. ライブラリを使わない最小の一覧 (UICollectionView + UIHostingConfiguration { HStack { Text; if on { 矢印 } } })
+   更新元 = UIKit は snapshot を直接 apply、SwiftUI は UIViewControllerRepresentable の updateUIViewController から apply。
+   列は矢印に付けた遷移 (既定 / .identity / 既定 + 行全体を独自 Layout で包む / .offset(x: -80) / 出発点が不透明度 0.3 の modifier)。
+   OS の版を除く 17 行が iOS 17.5・18.6・26.0・27.0 で一致した。以下は iOS 27.0
+
+   初期 → 既定=矢印あり(x右端から21 不透明度1.0) | identity=矢印あり(x右端から21 不透明度1.0) | 独自Layout=矢印あり(x右端から21 不透明度1.0) | offset-80=矢印あり(x右端から21 不透明度1.0) | opacity0.3=矢印あり(x右端から21 不透明度1.0)
+   更新元=UIKit animated=false #0 showArrow=false → 既定=矢印なし | identity=矢印なし | 独自Layout=矢印なし | offset-80=矢印なし | opacity0.3=矢印なし
+   更新元=UIKit animated=false #0 showArrow=true → 既定=矢印あり(x右端から21 不透明度1.0) | identity=矢印あり(x右端から21 不透明度1.0) | 独自Layout=矢印あり(x右端から21 不透明度1.0) | offset-80=矢印あり(x右端から21 不透明度1.0) | opacity0.3=矢印あり(x右端から21 不透明度1.0)
+   更新元=UIKit animated=false #1 showArrow=false → 既定=矢印なし | identity=矢印なし | 独自Layout=矢印なし | offset-80=矢印なし | opacity0.3=矢印なし
+   更新元=UIKit animated=false #1 showArrow=true → 既定=矢印あり(x右端から21 不透明度1.0) | identity=矢印あり(x右端から21 不透明度1.0) | 独自Layout=矢印あり(x右端から21 不透明度1.0) | offset-80=矢印あり(x右端から21 不透明度1.0) | opacity0.3=矢印あり(x右端から21 不透明度1.0)
+   更新元=UIKit animated=true #0 showArrow=false → 既定=矢印なし | identity=矢印なし | 独自Layout=矢印なし | offset-80=矢印なし | opacity0.3=矢印なし
+   更新元=UIKit animated=true #0 showArrow=true → 既定=矢印あり(x右端から21 不透明度1.0) | identity=矢印あり(x右端から21 不透明度1.0) | 独自Layout=矢印あり(x右端から21 不透明度1.0) | offset-80=矢印あり(x右端から21 不透明度1.0) | opacity0.3=矢印あり(x右端から21 不透明度1.0)
+   更新元=UIKit animated=true #1 showArrow=false → 既定=矢印なし | identity=矢印なし | 独自Layout=矢印なし | offset-80=矢印なし | opacity0.3=矢印なし
+   更新元=UIKit animated=true #1 showArrow=true → 既定=矢印あり(x右端から21 不透明度1.0) | identity=矢印あり(x右端から21 不透明度1.0) | 独自Layout=矢印あり(x右端から21 不透明度1.0) | offset-80=矢印あり(x右端から21 不透明度1.0) | opacity0.3=矢印あり(x右端から21 不透明度1.0)
+   更新元=SwiftUI animated=false #0 showArrow=false → 既定=矢印なし | identity=矢印なし | 独自Layout=矢印なし | offset-80=矢印なし | opacity0.3=矢印なし
+   更新元=SwiftUI animated=false #0 showArrow=true → 既定=矢印なし | identity=矢印あり(x右端から21 不透明度1.0) | 独自Layout=矢印なし | offset-80=矢印あり(x右端から101 不透明度1.0) | opacity0.3=矢印あり(x右端から21 不透明度1.0)
+   更新元=SwiftUI animated=false #1 showArrow=false → 既定=矢印なし | identity=矢印なし | 独自Layout=矢印なし | offset-80=矢印なし | opacity0.3=矢印なし
+   更新元=SwiftUI animated=false #1 showArrow=true → 既定=矢印なし | identity=矢印あり(x右端から21 不透明度1.0) | 独自Layout=矢印なし | offset-80=矢印あり(x右端から101 不透明度1.0) | opacity0.3=矢印あり(x右端から21 不透明度1.0)
+   更新元=SwiftUI animated=true #0 showArrow=false → 既定=矢印なし | identity=矢印なし | 独自Layout=矢印なし | offset-80=矢印なし | opacity0.3=矢印なし
+   更新元=SwiftUI animated=true #0 showArrow=true → 既定=矢印なし | identity=矢印あり(x右端から21 不透明度1.0) | 独自Layout=矢印なし | offset-80=矢印あり(x右端から101 不透明度1.0) | opacity0.3=矢印あり(x右端から21 不透明度0.3)
+   更新元=SwiftUI animated=true #1 showArrow=false → 既定=矢印なし | identity=矢印なし | 独自Layout=矢印なし | offset-80=矢印なし | opacity0.3=矢印なし
+   更新元=SwiftUI animated=true #1 showArrow=true → 既定=矢印なし | identity=矢印あり(x右端から21 不透明度1.0) | 独自Layout=矢印なし | offset-80=矢印あり(x右端から101 不透明度1.0) | opacity0.3=矢印あり(x右端から21 不透明度0.3)
+
+   読み方: 更新元が SwiftUI のときだけ、挿入した矢印が遷移の出発点 (既定は不透明度 0、offset は -80pt、modifier は 0.3) に
+   留まる。遷移の無い .identity は留まらない。出発点が 0.3 の modifier は animated=true のときだけ留まった。
+
+4. 採らなかった案の実測 (修正前のライブラリの写しを 1 か所変えて 18 手順、iOS 26.0。★は 27.0 でも同じ)
+   変更なし 15 / 18、矢印に .transition(.identity) 0 / 18、常に置いて不透明度と幅で隠す 0 / 18、
+   矢印に transaction の animation = nil 15 / 18、disablesAnimations 15 / 18、hosting のルートに animation = nil 15 / 18 ★、
+   performWithoutAnimation で代入 15 / 18、applyReplaceCell を animatingDifferences: false 15 / 18 ★、
+   矢印を Image でなく Text にする 15 / 18
+
+5. 回帰テスト (CustomCellDSLTests の 10 件) を 17.5・18.6・26.0・27.0 で実行
+   修正前: 4 つの OS とも、足した 2 件が「showArrow = true の矢印 (期待値: true) 実測: false」で失敗、ほか 8 件成功
+   修正後: 4 つの OS とも 10 件成功

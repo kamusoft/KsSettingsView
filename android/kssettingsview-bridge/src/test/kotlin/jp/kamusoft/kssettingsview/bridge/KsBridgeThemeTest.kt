@@ -1,5 +1,7 @@
 package jp.kamusoft.kssettingsview.bridge
 
+import android.graphics.Paint
+import android.graphics.Typeface
 import android.view.View
 import android.view.ViewGroup
 import android.widget.TextView
@@ -20,6 +22,7 @@ import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
+import org.robolectric.annotation.GraphicsMode
 
 /**
  * 輸送 DTO の Theme が Store の `applyTheme` へ変換されることを検証する。
@@ -293,11 +296,54 @@ class KsBridgeThemeTest {
         observer.detach(host)
     }
 
+    /** family 名の書体に、別の項目で渡る太字・斜体が重なって描かれる。 */
+    @Test
+    @GraphicsMode(GraphicsMode.Mode.NATIVE)
+    fun `cellTitleFont の family 名の書体に太字と斜体が重なって描かれる`() {
+        val typeface = renderedTitleTypeface(
+            KsBridgeFont(familyName = "monospace", isBold = true, isItalic = true),
+        )
+
+        assertEquals("等幅の書体で描かれる", widthOf(typeface, "iiii"), widthOf(typeface, "WWWW"))
+        assertEquals(700, typeface.weight)
+        assertTrue(typeface.isItalic)
+    }
+
+    /** Android が知らない family 名は既定の書体になり、太字は効く。 */
+    @Test
+    @GraphicsMode(GraphicsMode.Mode.NATIVE)
+    fun `cellTitleFont の未知の family 名は既定の書体の太字で描かれる`() {
+        val typeface = renderedTitleTypeface(
+            KsBridgeFont(familyName = "no-such-family", isBold = true),
+        )
+
+        assertEquals(Typeface.create(Typeface.DEFAULT, 700, false), typeface)
+    }
+
+    /** [font] を Theme のタイトルのフォントに渡し、実描画された Cell 行のタイトルの書体を返す。 */
+    private fun renderedTitleTypeface(font: KsBridgeFont): Typeface {
+        val fixture = KsBridgeFixture.standard()
+        val host = KsBridgeTestHost.attach(fixture.bridge).also { attachment = it }
+        fixture.bridge.setTheme(KsBridgeTheme().apply { cellTitleFont = font })
+        KsBridgeTestHost.pump(host)
+        return titleViewOf(host, CELL_A_POSITION).typeface
+    }
+
+    private fun widthOf(typeface: Typeface, text: String): Float =
+        Paint().apply {
+            this.typeface = typeface
+            textSize = 100f
+        }.measureText(text)
+
     /** 指定 position の Cell 行に描画されたタイトルの文字色を返す。 */
-    private fun titleColorOf(attachment: KsBridgeTestHost.Attachment, position: Int): Int {
+    private fun titleColorOf(attachment: KsBridgeTestHost.Attachment, position: Int): Int =
+        titleViewOf(attachment, position).currentTextColor
+
+    /** 指定 position の Cell 行に描画されたタイトルの `TextView` を返す。 */
+    private fun titleViewOf(attachment: KsBridgeTestHost.Attachment, position: Int): TextView {
         val itemView = attachment.recyclerView.findViewHolderForAdapterPosition(position)?.itemView
             ?: error("position $position の行が実描画されていない")
-        return firstTextView(itemView)?.currentTextColor ?: error("タイトルの TextView が見つからない")
+        return firstTextView(itemView) ?: error("タイトルの TextView が見つからない")
     }
 
     private fun firstTextView(view: View): TextView? = when (view) {

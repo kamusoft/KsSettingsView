@@ -49,7 +49,7 @@ def _load_sibling():
 LP = _load_sibling()
 
 DEFAULT_SCOPE = ["kasane"]
-CHANGES_ONLY_PREFIXES = ("kasane/changes/", "kasane/roadmaps/")
+CHANGES_ONLY_PREFIXES = ("kasane/changes/", "kasane/roadmaps/", "kasane/backlog-runs/")
 
 # kind → (群, プレースホルダ)
 PLACEHOLDERS: dict[str, tuple[str, str]] = {

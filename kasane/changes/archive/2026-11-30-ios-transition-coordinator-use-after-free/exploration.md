@@ -35,6 +35,13 @@ KsSettingsView そのものではなく、`viewWillAppear` の同じ処理だけ
 
 `../ColorAnalyzer/kmp/iosApp/iosApp/Account/AccountView.swift` のアカウントの画面は、ログインの状態で KsSettingsView の画面へ差し替わり、メールアドレスか補足の文が変わると `.id(...)` で画面ごと作り直す (同 :81)。ログインの完了で戻る遷移の終わり際にこれが重なると、上の条件に当たる。
 
+調査 (ksn-autopilot 2026-11-30、起点 606becf):
+
+- 箇所は起点でも変わっていない。`ios/Sources/KsSettingsViewUI/KsSettingsViewController.swift:538` で取った coordinator を Task が捕捉し、0.08 秒の待ちの後に `:544` の `isInteractive` と `:551` の `animate(alongsideTransition:completion:)` で使う
+- 遷移情報を取って後で使う箇所は、`ios/Sources/` (SwiftUI・Bridge を含む)・`maui/` を `transitionCoordinator` で検索した範囲で、ここだけ
+- `isDisappearing` は `viewWillAppear` で false、`viewWillDisappear` で true になる (`:534`・`:563`) ので、待つ間に隠れ始めたかの判定にそのまま使える
+- `KsSettingsViewController` は final。親の `transitionCoordinator` の override が子の問い合わせに使われないことは、実装中に分かった (`deviation.md`)
+
 ## 検討した選択肢 (却下案と理由を含む)
 
 - A. 待ちの後に `self.transitionCoordinator` を取り直す (採用): 保持した coordinator に触らない。遷移が終わっていれば nil になる。実機の体感で決めた押下色の消え方をほぼ保てる
@@ -55,6 +62,7 @@ KsSettingsView そのものではなく、`viewWillAppear` の同じ処理だけ
 - `returnDeselectDelay` の秒数と公開 API は変えない
 - 待ちの間に遷移が終わったときに、落ちずに押下色が解除されることをテストで確かめる。置き場所は `ios/Tests/KsSettingsViewUITests/CellTouchFeedbackTimingTests.swift`
 - 通常の戻る・エッジスワイプの完了・エッジスワイプの取り消しでの押下色の消え方を、実機で確かめる
+- 自律決定 (ksn-autopilot、根拠: 優先順の 1・「対象」の表の前倒しの判断): 実機の 3 操作 (通常の戻る・エッジスワイプの完了・取り消し) はシミュレータの証跡で代え、実機での確認は報告の「確かめてほしいこと」に残す。テストは、テスト用の親画面が偽の遷移情報を返す形で 4 分岐と取り消しを固定する。クラッシュは Sample に一時的に足した画面で、修正前後をシミュレータで比べる (画面は確認後に戻す)
 
 ## ADR 候補 (作成済み: ADR-NNNN / 未起票: ...)
 
@@ -62,7 +70,6 @@ KsSettingsView そのものではなく、`viewWillAppear` の同じ処理だけ
 
 ## 未決の論点
 
-- 待ちの間に遷移が終わる状況を、単体のテストで安定して作れるか。作れなければ、確かめ方を実装の中で決める
 - 直した版を出した後、ColorAnalyzer で版を上げ、実機でログイン → アカウントの画面 → その他へ戻る流れを確かめる (ColorAnalyzer 側の作業)
 - ほかの利用側 (MAUI 版の iOS など) で同じクラッシュが出ているかは確かめていない
 

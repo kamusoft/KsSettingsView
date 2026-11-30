@@ -33,11 +33,12 @@ class KsWheelViewTest {
     private fun wheelStyle(
         accentColor: Int = ACCENT,
         itemTextColor: Int = ITEM_TEXT,
+        itemTypeface: Typeface = Typeface.DEFAULT,
     ): KsWheelStyle = KsWheelStyle(
         accentColor = accentColor,
         surfaceColor = Color.WHITE,
         itemTextColor = itemTextColor,
-        itemTypeface = Typeface.DEFAULT,
+        itemTypeface = itemTypeface,
         itemTextSizeSp = 17f,
     )
 
@@ -134,6 +135,15 @@ class KsWheelViewTest {
             assertEquals("index=$index の色が既定でない", ITEM_TEXT, row.currentTextColor)
             assertEquals("index=$index が太字になっている", Typeface.NORMAL, row.typeface.style)
         }
+    }
+
+    @Test
+    fun `斜体の書体では選択中行が斜体のまま太字になる`() {
+        val italic = Typeface.create(Typeface.DEFAULT, Typeface.ITALIC)
+        val wheel = buildWheel(initialIndex = 2, style = wheelStyle(itemTypeface = italic))
+
+        assertEquals(Typeface.BOLD_ITALIC, wheel.rowViewAt(2)!!.typeface.style)
+        assertEquals(Typeface.ITALIC, wheel.rowViewAt(1)!!.typeface.style)
     }
 
     @Test

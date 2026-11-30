@@ -3,7 +3,6 @@ package jp.kamusoft.kssettingsview.ui
 import android.content.Context
 import android.content.res.ColorStateList
 import android.graphics.Rect
-import android.graphics.Typeface
 import android.graphics.drawable.GradientDrawable
 import android.graphics.drawable.RippleDrawable
 import android.text.TextUtils
@@ -216,7 +215,7 @@ internal class SheetHeaderView(
         titleView.apply {
             text = title
             setTextColor(style.itemTextColor)
-            typeface = Typeface.create(style.itemTypeface, Typeface.BOLD)
+            typeface = style.itemTypeface.toBold()
             textSize = style.headerTitleTextSizeSp
             isSingleLine = true
             ellipsize = TextUtils.TruncateAt.END
@@ -226,7 +225,7 @@ internal class SheetHeaderView(
         confirmView.apply {
             text = context.getString(android.R.string.ok)
             setTextColor(style.onAccentTextColor)
-            typeface = Typeface.create(style.itemTypeface, Typeface.BOLD)
+            typeface = style.itemTypeface.toBold()
             textSize = style.headerActionTextSizeSp
             isSingleLine = true
             gravity = Gravity.CENTER

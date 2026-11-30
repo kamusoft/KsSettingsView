@@ -1,7 +1,7 @@
 ---
 type: concept
 title: スタイルの MAUI 表現 (Theme / CellStyle / ListStyle)
-description: native の Theme / CellStyle / style 切替が KsSettingsView.Maui でどう公開されるか — 個別プロパティへの展開・未設定の色と外観・Cell の色を外観ごとに変える手段とマルチウィンドウでの制約・Style が当たる範囲・ListStyle・Section 装飾 4 属性・プロパティ一覧
+description: native の Theme / CellStyle / style 切替が KsSettingsView.Maui でどう公開されるか — 個別プロパティへの展開・Android で効く書体名・未設定の色と外観・Cell の色を外観ごとに変える手段とマルチウィンドウでの制約・Style が当たる範囲・ListStyle・Section 装飾 4 属性・プロパティ一覧
 tags: [maui, facade, styling, theme]
 timestamp: 2026-09-17
 ---
@@ -13,6 +13,10 @@ timestamp: 2026-09-17
 ## 公開の形
 
 画面全体の既定値 (native の `Theme` に対応) は SettingsView の個別プロパティとして展開して公開する。Cell 単位の上書き (native の `CellStyle` に対応) は CellBase / 各 Cell のプロパティと Cell 固有の `AccentColor` (対話型 Cell — Switch / Checkbox / SimpleCheck / Radio / Entry / Picker / NumberPicker / TimePicker / DatePicker — が持つ。画面全体の既定は `CellAccentColor`)。フォントは FontFamily / FontSize / FontAttributes に分けて公開し facade が合成する (maui/ADR-0008)。プロパティの全一覧は下の「プロパティ一覧」。
+
+### Android で効く書体名
+
+`FontFamily` に渡した名前は、facade が変換せずに Native へ渡す。Android では端末が知っている書体名 (`monospace` / `serif` など) だけが効き、知らない名前は既定の書体になる。MAUI の `ConfigureFonts` で付けた登録名も、Android は知らないため既定の書体になる (知らない名前の扱いは bridge のテストで確認済み。登録名を使う MAUI アプリでの表示は未確認)。`FontAttributes` の太字・斜体と `FontSize` はどの書体にも重なる ([スタイル解決](../../core/styling/style-resolution.md) の「Android の font の写し」)。
 
 ## 未設定の色と外観 (ライト / ダーク)
 

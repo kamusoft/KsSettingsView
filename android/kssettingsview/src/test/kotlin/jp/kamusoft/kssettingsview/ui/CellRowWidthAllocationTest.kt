@@ -31,7 +31,7 @@ import org.robolectric.annotation.GraphicsMode
  * `Layout.getEllipsisCount` が常に 0 になるため、末尾省略を実レンダリングで検証できるよう
  * native graphics を使う。**legacy に戻すと [assertTruncatedAtEnd] が必ず落ちる。**
  * native graphics は Robolectric の nativeruntime アーティファクトを取得して実 Skia を動かすため、
- * legacy より起動コストとプラットフォーム依存が大きい（本リポジトリではこのクラスが唯一の使用箇所）。
+ * legacy より起動コストとプラットフォーム依存が大きい。
  */
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [33])

@@ -1,0 +1,99 @@
+== before-27.0 late:380:create CRASH alive
+== before-27.0 late:380:recreate SURVIVED alive
+== before-27.0 late:410:create CRASH FREED
+== before-27.0 late:410:recreate CRASH FREED
+== before-27.0 late:430:create CRASH FREED
+== before-27.0 late:430:recreate CRASH FREED
+== before-27.0 late:445:create CRASH FREED
+== before-27.0 late:445:recreate CRASH FREED
+== before-27.0 late:460:create CRASH FREED
+== before-27.0 late:460:recreate CRASH FREED
+== before-26.0 late:380:create CRASH alive
+== before-26.0 late:380:recreate SURVIVED alive
+== before-26.0 late:410:create CRASH FREED
+== before-26.0 late:410:recreate SURVIVED alive
+== before-26.0 late:430:create CRASH FREED
+== before-26.0 late:430:recreate CRASH FREED
+== before-26.0 late:445:create CRASH FREED
+== before-26.0 late:445:recreate CRASH FREED
+== before-26.0 late:460:create CRASH FREED
+== before-26.0 late:460:recreate CRASH FREED
+== before-18.6 late:380:create SURVIVED alive
+== before-18.6 late:380:recreate SURVIVED alive
+== before-18.6 late:410:create CRASH alive
+== before-18.6 late:410:recreate SURVIVED alive
+== before-18.6 late:430:create CRASH FREED
+== before-18.6 late:430:recreate SURVIVED alive
+== before-18.6 late:445:create CRASH FREED
+== before-18.6 late:445:recreate CRASH alive
+== before-18.6 late:460:create CRASH FREED
+== before-18.6 late:460:recreate CRASH FREED
+== before-17.5 late:380:create SURVIVED alive
+== before-17.5 late:380:recreate SURVIVED alive
+== before-17.5 late:410:create SURVIVED alive
+== before-17.5 late:410:recreate SURVIVED alive
+== before-17.5 late:430:create CRASH FREED
+== before-17.5 late:430:recreate SURVIVED alive
+== before-17.5 late:445:create CRASH FREED
+== before-17.5 late:445:recreate CRASH alive
+== before-17.5 late:460:create CRASH FREED
+== before-17.5 late:460:recreate CRASH FREED
+== after-27.0 late:380:create SURVIVED alive
+== after-27.0 late:380:recreate SURVIVED alive
+== after-27.0 late:410:create SURVIVED FREED
+== after-27.0 late:410:recreate SURVIVED alive
+== after-27.0 late:430:create SURVIVED FREED
+== after-27.0 late:430:recreate SURVIVED FREED
+== after-27.0 late:445:create SURVIVED FREED
+== after-27.0 late:445:recreate SURVIVED FREED
+== after-27.0 late:460:create SURVIVED FREED
+== after-27.0 late:460:recreate SURVIVED FREED
+== after-26.0 late:380:create SURVIVED alive
+== after-26.0 late:380:recreate SURVIVED alive
+== after-26.0 late:410:create SURVIVED FREED
+== after-26.0 late:410:recreate SURVIVED alive
+== after-26.0 late:430:create SURVIVED FREED
+== after-26.0 late:430:recreate SURVIVED FREED
+== after-26.0 late:445:create SURVIVED FREED
+== after-26.0 late:445:recreate SURVIVED FREED
+== after-26.0 late:460:create SURVIVED FREED
+== after-26.0 late:460:recreate SURVIVED FREED
+== after-18.6 late:380:create SURVIVED alive
+== after-18.6 late:380:recreate SURVIVED alive
+== after-18.6 late:410:create SURVIVED alive
+== after-18.6 late:410:recreate SURVIVED alive
+== after-18.6 late:430:create SURVIVED FREED
+== after-18.6 late:430:recreate SURVIVED alive
+== after-18.6 late:445:create SURVIVED FREED
+== after-18.6 late:445:recreate SURVIVED FREED
+== after-18.6 late:460:create SURVIVED FREED
+== after-18.6 late:460:recreate SURVIVED FREED
+== after-17.5 late:380:create SURVIVED alive
+== after-17.5 late:380:recreate SURVIVED alive
+== after-17.5 late:410:create SURVIVED alive
+== after-17.5 late:410:recreate SURVIVED alive
+== after-17.5 late:430:create SURVIVED alive
+== after-17.5 late:430:recreate SURVIVED alive
+== after-17.5 late:445:create SURVIVED FREED
+== after-17.5 late:445:recreate SURVIVED FREED
+== after-17.5 late:460:create SURVIVED FREED
+== after-17.5 late:460:recreate SURVIVED FREED
+
+--- crash stack (before, 1 件) ---
+KsSettingsViewSample-2026-11-30-191900.ips EXC_BAD_ACCESS KERN_INVALID_ADDRESS at 0x0000000000000010 macOS 27.0.1
+libobjc.A.dylib objc_msgSend None None
+KsSettingsViewSample.debug.dylib closure #1 in KsSettingsViewController.viewWillAppear(_:) KsSettingsViewController.swift 544
+KsSettingsViewSample.debug.dylib partial apply for closure #1 in KsSettingsViewController.viewWillAppear(_:) /<compiler-generated> None
+KsSettingsViewSample.debug.dylib thunk for @escaping @isolated(any) @callee_guaranteed @async () -> (@out A) /<compiler-generated> None
+KsSettingsViewSample.debug.dylib partial apply for thunk for @escaping @isolated(any) @callee_guaranteed @async () -> (@out A) /<compiler-generated> None
+libswift_Concurrency.dylib completeTaskWithClosure(swift::AsyncContext*, swift::SwiftError*) None None
+
+--- 26.0 で待ちの間に本体が解放された回 (before: late:430:recreate) ---
+== before-26.0 late:430:recreate CRASH FREED
+KSR -0.000 pop start
+KSR 0.031 willAppear coordinator=yes interactive=false mainContext=true
+KSR 0.109 t+75ms mainContext=alive
+KSR 0.432 rebuild at +432ms
+KSR 0.455 willAppear coordinator=yes interactive=false mainContext=true
+KSR 0.533 t+75ms mainContext=FREED
+== before-26.0 late:445:create CRASH FREED

@@ -1,5 +1,6 @@
 package jp.kamusoft.kssettingsview.ui
 
+import android.graphics.Typeface
 import android.os.Looper
 import android.os.SystemClock
 import android.util.TypedValue
@@ -13,6 +14,7 @@ import android.widget.FrameLayout
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.ui.unit.sp
 import androidx.core.view.ViewCompat
 import androidx.recyclerview.widget.LinearLayoutManager
@@ -28,6 +30,7 @@ import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.Shadows.shadowOf
 import org.robolectric.annotation.Config
+import org.robolectric.annotation.GraphicsMode
 import org.robolectric.shadows.ShadowDialog
 import java.time.Duration
 
@@ -132,6 +135,23 @@ class PickerSelectionSheetTest {
         )
         assertEquals(ctx.getString(android.R.string.cancel), sheet.cancelView.text?.toString())
         assertEquals(ctx.getString(android.R.string.ok), sheet.confirmView.text?.toString())
+    }
+
+    // legacy graphics の `Typeface.create(family, weight, italic)` は斜体を反映しないため native で検証する。
+    @Test
+    @GraphicsMode(GraphicsMode.Mode.NATIVE)
+    fun `斜体の titleFont ではヘッダーのタイトルと確定が斜体のまま太字になる`() {
+        val sheet = openSheet(
+            PickerCell(
+                title = "言語",
+                items = listOf("A", "B"),
+                selectedIndices = emptySet(),
+                style = CellStyle(titleFont = TextStyle(fontStyle = FontStyle.Italic)),
+            ),
+        )
+        assertEquals(Typeface.BOLD_ITALIC, sheet.titleView.typeface.style)
+        assertEquals(Typeface.BOLD_ITALIC, sheet.confirmView.typeface.style)
+        assertEquals(Typeface.ITALIC, sheet.cancelView.typeface.style)
     }
 
     @Test
