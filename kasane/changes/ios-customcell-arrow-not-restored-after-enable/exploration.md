@@ -16,20 +16,45 @@
 - 利用側の扱い: KsAppKMP はアプリの側で回避せず (上の淡色の回避は取り下げた)、この修正を待つ。リファレンスアプリの既知の不具合として残している
 - 提案する対応 (判断は KsSettingsView に委ねる): 再現テスト (`isEnabled`・`showArrow` を同時に false → true) を足して原因を特定し、iOS の CustomCell の描き直しで矢印が戻るようにする
 
+調査 (ksn-autopilot 2026-11-30、起点 fe9ec18):
+
+- 再現: 使い捨ての最小アプリ (DSL・`.style(.modern)`・可変高の CustomCell 3 行) で、iOS 17.5・18.6・26.0・27.0 のすべてで再現した。戻しを 1 回の更新にまとめると押していない行だけ、content → `showArrow` の 2 回に分けると押した行も矢印が消えたままになる。`isEnabled` を変えなくても、戻すまでの時間が 0.1 秒でも 1.5 秒でも起きる。同じ更新で content の見た目も変わった行だけが戻る
+- 症状の中身: 矢印は場所を取っているのに描かれない (content の幅は矢印の分だけ狭まり、矢印の layer が hosting の階層に無い)。待っても現れない
+- 原因: SwiftUI の `updateUIViewController` (`ios/Sources/KsSettingsViewSwiftUI/KsSettingsView.swift:422`) の中から差分が届いて `UIHostingConfiguration` を更新すると (`ios/Sources/KsSettingsViewUI/CustomCellView.swift:75`)、`if showArrow` (`ios/Sources/KsSettingsViewUI/CustomCellHostedContent.swift:39`) で挿入された矢印が、既定の遷移 (フェード) の出発点 (不透明度 0) のまま進まない。更新元が UIKit (SwiftUI の更新の外) なら起きない
+- 区分: OS (SwiftUI) 側の挙動。ライブラリを使わない `UICollectionView` + `UIHostingConfiguration` + `updateUIViewController` だけのアプリでも、17.5・18.6・26.0・27.0 で同じになった。UIKit から同じ更新をすると 4 つの OS とも起きない。挿入する View に `.transition(.identity)` を付けると、更新元によらず 4 つの OS とも起きない
+- 起票時と下調べの見立ての判定: `animatingDifferences: true` (全 Cell の更新の仕組み) は原因でない (false にしても同じだけ再現)。`isEnabled`・`.disabled`・`isUserInteractionEnabled`・選択状態・更新の分割も、必要な条件ではない
+- 組み込みの Cell の矢印 (`ios/Sources/KsSettingsViewUI/CellBaseLayout.swift:195` の `makeChevronView()`) は UIKit の `UIImageView` で、SwiftUI の遷移を通らない (実測は evidence/repro-matrix.txt)
+
 ## 検討した選択肢 (却下案と理由を含む)
+
+最小アプリで、ライブラリの写しを 1 か所ずつ変えて 18 手順 (6 条件 × 3 回) を流した結果 (修正前は 15 手順で再現):
+
+| 案 | 結果 | 採否 |
+|---|---|---|
+| 矢印に `.transition(.identity)` を付ける | 再現 0 / 18 | 採用。矢印の出し入れだけに閉じ、1 行で済む |
+| 矢印を常に置き、不透明度と幅 0 で隠す | 再現 0 / 18 | 却下。矢印を出さない行にも矢印の View が残り、隠すための指定 (不透明度・幅・切り取り) が増える |
+| 矢印に `.transaction { $0.animation = nil }` / `disablesAnimations` | 15 / 18 | 却下。遷移そのものが残る |
+| hosting のルートに `.transaction { $0.animation = nil }` | 15 / 18 | 却下。同上 |
+| `contentConfiguration` の代入を `UIView.performWithoutAnimation` で囲む | 15 / 18 | 却下。効かない |
+| `applyReplaceCell` の `animatingDifferences` を false にする | 15 / 18 | 却下。効かない (委任状でも対象外) |
+| 差分の適用を SwiftUI の更新の外へ遅らせる | 試していない | 却下。全 Cell の更新の仕組みを変えることになり、委任状の範囲を外れる |
 
 ## 決定事項
 
+- 自律決定 (ksn-autopilot、根拠: 優先順 1 — 委任状の前倒しの判断「矢印の出し入れに閉じて直し、矢印の出入りは即時でよい・OS 側の不具合ならライブラリの中で回避」): `ios/Sources/KsSettingsViewUI/CustomCellHostedContent.swift` の矢印に `.transition(.identity)` を付け、理由をコメントに書く。他の本体コードは変えない
+- 自律決定 (ksn-autopilot、根拠: 優先順 2 — handbook の実行時挙動の検証規約): 回帰テストは `ios/Tests/KsSettingsViewSwiftUITests/CustomCellDSLTests.swift` に足す。`KsSettingsView` を `UIHostingController` + `UIWindow` に載せて `@Published` の状態を往復させ、行の矢印の位置の画素で判定する (矢印だけ、`isEnabled` と同時、の 2 件)。シミュレータの前後の比較は 26.0・27.0 で再現と解消、17.5・18.6 で解消 (再現も取れた) を `evidence/` に残す
+- 蒸留時に反映: concepts・core/cells/custom-cell.md — iOS では `showArrow` の切り替えに遷移 (フェード) が付かず即時に切り替わる。理由は、SwiftUI の `updateUIViewController` の中から `UIHostingConfiguration` を更新すると、既定の遷移を伴って挿入された View が描かれないまま残る OS 側の挙動 (17.5・18.6・26.0・27.0 で確認) を避けるため
+
 ## ADR 候補 (作成済み: ADR-NNNN / 未起票: ...)
+
+なし (OS の挙動の局所的な回避で、設計の選択を拘束しない)
 
 ## 未決の論点
 
-- 未探索 (簡易起票)
-- 原因は `UIHostingConfiguration` の更新と `isUserInteractionEnabled`・`.disabled` の同時の変化か、reconfigure のアニメーションか (未確認)
-- 同じ組み合わせで、組み込みの Cell (`LabelCell` など) の矢印・アクセサリにも同じことが起きるか
+なし (起票時の 2 点は「課題 / 動機」の調査で答えが出た)
 
 ## UI 素材 (ui/references/ の一覧と注釈)
 
 ## 変更級の推奨: S / M / L (理由)
 
-未判定 (暫定 S: iOS の CustomCell の描き直しの不具合修正で、公開 API は変わらない見込み)
+S (決定: ksn-autopilot)。本体は 1 ファイルの 1 行 (と理由のコメント)、公開 API・データ形式・ADR の決定に触れず、戻すのも 1 行で済む
