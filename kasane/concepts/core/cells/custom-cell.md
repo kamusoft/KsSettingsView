@@ -31,11 +31,24 @@ timestamp: 2026-09-26
 | プロパティ | 既定 | 挙動 |
 |---|---|---|
 | `onTap` | nil (行タップ非対応) | 非 nil かつ有効時、行のタップで発火する。content 内の操作可能要素がタップを消費した場合は発火しない (二重発火は起きない)。nil のときは content 内部の操作 (ボタン・スライダー等) を妨げない |
-| `showArrow` | false | true で [基本 Cell](basic-cells.md) の CommandCell と同一の Disclosure Indicator (chevron) を trailing に表示し、content の占有領域は indicator 領域を除いた範囲になる。`onTap` と独立に指定できる |
+| `showArrow` | false | true で [基本 Cell](basic-cells.md) の CommandCell と同一の Disclosure Indicator (chevron) を trailing に表示し、content の占有領域は indicator 領域を除いた範囲になる。`onTap` と独立に指定できる。iOS では矢印の出入りに遷移 (フェード) が付かない (下の「更新で現れる View の描画 (iOS)」) |
 | `isEnabled` | true | false のとき行タップと content 内部の操作の両方を抑止し、**content 全体を淡色化する** (alpha 0.38) |
 | `isVisible` | true | false のとき、表示対象として列挙される Cell 集合 (visible projection — [設定ツリー](../core-model/settings-tree.md) で定義) から除外され、行として出力されない。Cell 値は model に保持されたまま残る |
 
 無効時の淡色化は [Cell の視覚状態](../styling/cell-visual-states.md) の例外である。標準 Cell は text 色を無効時用の色 (`Theme.disabledTextColor`) へ差し替えて無効を表すが、任意ビューにはその差し替え先が特定できないため、content 全体の淡色化を代替表現にしている。追加の描き分けは利用者の自由。無効時、Android は content が TalkBack の読み上げ対象から外れる (iOS の VoiceOver は読み上げが残る。意図的な非対称 — [core/ADR-0017](../../../decisions/core/0017-customcell-disabled-suppression-over-a11y-symmetry.md))。
+
+### 更新で現れる View の描画 (iOS)
+
+SwiftUI の `updateUIViewController` の中から `UIHostingConfiguration` を更新すると、その更新で新しく現れた View が、既定の遷移 (フェード) の出発点である不透明度 0 のまま進まず、場所だけを取って描かれないまま残ることがある。SwiftUI の DSL (`KsSettingsView`) で状態を変えて行を更新すると、この経路になる。
+
+これは OS (SwiftUI) 側の挙動で、ライブラリを使わない `UICollectionView` の最小アプリでも、iOS 17.5・18.6・26.0・27.0 のシミュレータで同じになった。同じ最小アプリで、SwiftUI の更新の外 (UIKit) から更新したときは起きなかった。組み込みの Cell の矢印は UIKit の View なので、この影響を受けない。
+
+| 現れる View | いまの挙動 |
+|---|---|
+| `showArrow` を false から true に変えたときの矢印 | `CustomCellHostedContent` が矢印に `.transition(.identity)` を付けて遷移を無くしているため、描かれる (DSL を使う最小アプリで 4 つの OS で確認) |
+| content の中の `if` などで後から現れる、既定の遷移のままの View | 描かれずに残ることがある (DSL を使う最小アプリで 4 つの OS で再現)。ライブラリは手当てしていない |
+
+content の側で、現れる View に `.transition(.identity)` を付けると避けられる見込みだが、CustomCell の content では確かめていない。
 
 ## 高さと style
 
