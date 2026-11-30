@@ -2,7 +2,6 @@ package jp.kamusoft.kssettingsview.ui
 
 import android.content.Context
 import android.content.res.ColorStateList
-import android.graphics.Typeface
 import android.graphics.drawable.GradientDrawable
 import android.graphics.drawable.RippleDrawable
 import android.icu.text.DateTimePatternGenerator
@@ -538,7 +537,7 @@ internal class DateSelectionSheet(
     private fun buildTodayChip(label: String): TextView = TextView(context).apply {
         text = label
         setTextColor(sheetStyle.accentColor)
-        typeface = Typeface.create(sheetStyle.itemTypeface, Typeface.BOLD)
+        typeface = sheetStyle.itemTypeface.toBold()
         textSize = sheetStyle.headerActionTextSizeSp
         isSingleLine = true
         gravity = Gravity.CENTER

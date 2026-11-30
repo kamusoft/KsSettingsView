@@ -22,6 +22,8 @@ import jp.kamusoft.kssettingsview.ui.KsImage
  * DTO の内容は Bridge の API を呼んだ時点で Store へ写し取られる。呼び出し後に DTO のプロパティを
  * 書き換えても表示は変化しない。
  *
+ * comment-policy:allow — bridge は MAUI binding 専用の非公開の輸送面であり、ADR 参照を設計根拠として残す。
+ *
  * @property title タイトル（必須）
  * @property descriptionText 説明文（未指定は `null`）
  * @property valueText 右側に表示する値文字列（未指定は `null`）

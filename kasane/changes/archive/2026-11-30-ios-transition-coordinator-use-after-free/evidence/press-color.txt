@@ -1,0 +1,121 @@
+== m27-before
+KSR 0.000 manual ready
+KSR 0.024 willAppear coordinator=nil
+KSR 0.091 selected=0 pressedColor=false transition=none cancelled=false inWindow=true
+KSR 2.505 selected=1 pressedColor=true transition=none cancelled=false inWindow=true
+KSR 2.521 selected=1 pressedColor=true transition=running cancelled=false inWindow=true
+KSR 3.054 selected=1 pressedColor=true transition=none cancelled=false inWindow=false
+KSR 5.140 selected=1 pressedColor=true transition=running cancelled=false inWindow=false
+KSR 5.141 willAppear coordinator=yes interactive=false mainContext=true
+KSR 5.171 selected=1 pressedColor=true transition=running cancelled=false inWindow=true
+KSR 5.219 t+75ms mainContext=alive
+KSR 5.254 selected=0 pressedColor=false transition=running cancelled=false inWindow=true
+KSR 5.637 selected=0 pressedColor=false transition=none cancelled=false inWindow=true
+KSR 8.239 selected=1 pressedColor=true transition=none cancelled=false inWindow=true
+KSR 8.254 selected=1 pressedColor=true transition=running cancelled=false inWindow=true
+KSR 8.754 selected=1 pressedColor=true transition=none cancelled=false inWindow=false
+KSR 10.788 selected=1 pressedColor=true transition=interactive cancelled=false inWindow=false
+KSR 10.789 willAppear coordinator=yes interactive=true mainContext=true
+KSR 10.804 selected=1 pressedColor=true transition=interactive cancelled=false inWindow=true
+KSR 10.865 t+75ms mainContext=alive
+KSR 11.560 selected=1 pressedColor=true transition=running cancelled=false inWindow=true
+KSR 11.904 selected=0 pressedColor=false transition=none cancelled=false inWindow=true
+KSR 14.672 selected=1 pressedColor=true transition=none cancelled=false inWindow=true
+KSR 14.687 selected=1 pressedColor=true transition=running cancelled=false inWindow=true
+KSR 15.187 selected=1 pressedColor=true transition=none cancelled=false inWindow=false
+KSR 17.605 selected=1 pressedColor=true transition=interactive cancelled=false inWindow=false
+KSR 17.605 willAppear coordinator=yes interactive=true mainContext=true
+KSR 17.621 selected=1 pressedColor=true transition=interactive cancelled=false inWindow=true
+KSR 17.680 t+75ms mainContext=alive
+KSR 18.044 selected=1 pressedColor=true transition=running cancelled=true inWindow=true
+KSR 18.321 selected=1 pressedColor=true transition=none cancelled=false inWindow=false
+KSR 21.222 selected=1 pressedColor=true transition=running cancelled=false inWindow=false
+KSR 21.222 willAppear coordinator=yes interactive=false mainContext=true
+KSR 21.254 selected=1 pressedColor=true transition=running cancelled=false inWindow=true
+KSR 21.298 t+75ms mainContext=alive
+KSR 21.321 selected=0 pressedColor=false transition=running cancelled=false inWindow=true
+KSR 21.721 selected=0 pressedColor=false transition=none cancelled=false inWindow=true
+
+== m27-after
+KSR -0.000 manual ready
+KSR 0.026 willAppear coordinator=nil
+KSR 0.111 selected=0 pressedColor=false transition=none cancelled=false inWindow=true
+KSR 2.802 selected=1 pressedColor=true transition=none cancelled=false inWindow=true
+KSR 2.817 selected=1 pressedColor=true transition=running cancelled=false inWindow=true
+KSR 3.350 selected=1 pressedColor=true transition=none cancelled=false inWindow=false
+KSR 5.435 selected=1 pressedColor=true transition=running cancelled=false inWindow=false
+KSR 5.436 willAppear coordinator=yes interactive=false mainContext=true
+KSR 5.467 selected=1 pressedColor=true transition=running cancelled=false inWindow=true
+KSR 5.512 t+75ms mainContext=alive
+KSR 5.550 selected=0 pressedColor=false transition=running cancelled=false inWindow=true
+KSR 5.934 selected=0 pressedColor=false transition=none cancelled=false inWindow=true
+KSR 8.619 selected=1 pressedColor=true transition=none cancelled=false inWindow=true
+KSR 8.634 selected=1 pressedColor=true transition=running cancelled=false inWindow=true
+KSR 9.134 selected=1 pressedColor=true transition=none cancelled=false inWindow=false
+KSR 11.235 selected=1 pressedColor=true transition=interactive cancelled=false inWindow=false
+KSR 11.236 willAppear coordinator=yes interactive=true mainContext=true
+KSR 11.250 selected=1 pressedColor=true transition=interactive cancelled=false inWindow=true
+KSR 11.312 t+75ms mainContext=alive
+KSR 12.009 selected=1 pressedColor=true transition=running cancelled=false inWindow=true
+KSR 12.350 selected=0 pressedColor=false transition=none cancelled=false inWindow=true
+KSR 15.085 selected=1 pressedColor=true transition=none cancelled=false inWindow=true
+KSR 15.100 selected=1 pressedColor=true transition=running cancelled=false inWindow=true
+KSR 15.600 selected=1 pressedColor=true transition=none cancelled=false inWindow=false
+KSR 18.001 selected=1 pressedColor=true transition=interactive cancelled=false inWindow=false
+KSR 18.002 willAppear coordinator=yes interactive=true mainContext=true
+KSR 18.017 selected=1 pressedColor=true transition=interactive cancelled=false inWindow=true
+KSR 18.078 t+75ms mainContext=alive
+KSR 18.457 selected=1 pressedColor=true transition=running cancelled=true inWindow=true
+KSR 18.734 selected=1 pressedColor=true transition=none cancelled=false inWindow=false
+KSR 21.635 selected=1 pressedColor=true transition=running cancelled=false inWindow=false
+KSR 21.636 willAppear coordinator=yes interactive=false mainContext=true
+KSR 21.667 selected=1 pressedColor=true transition=running cancelled=false inWindow=true
+KSR 21.712 t+75ms mainContext=alive
+KSR 21.750 selected=0 pressedColor=false transition=running cancelled=false inWindow=true
+KSR 22.134 selected=0 pressedColor=false transition=none cancelled=false inWindow=true
+
+== m26-after
+KSR -0.000 manual ready
+KSR 0.028 selected=0 pressedColor=false transition=none cancelled=false inWindow=true
+KSR 20.762 selected=1 pressedColor=true transition=none cancelled=false inWindow=true
+KSR 20.776 selected=1 pressedColor=true transition=running cancelled=false inWindow=true
+KSR 21.310 selected=1 pressedColor=true transition=none cancelled=false inWindow=false
+KSR 23.450 selected=1 pressedColor=true transition=running cancelled=false inWindow=false
+KSR 23.451 willAppear coordinator=yes interactive=false mainContext=true
+KSR 23.476 selected=1 pressedColor=true transition=running cancelled=false inWindow=true
+KSR 23.528 t+75ms mainContext=alive
+KSR 23.560 selected=0 pressedColor=false transition=running cancelled=false inWindow=true
+KSR 23.943 selected=0 pressedColor=false transition=none cancelled=false inWindow=true
+KSR 26.710 selected=1 pressedColor=true transition=none cancelled=false inWindow=true
+KSR 26.726 selected=1 pressedColor=true transition=running cancelled=false inWindow=true
+KSR 27.226 selected=1 pressedColor=true transition=none cancelled=false inWindow=false
+KSR 29.332 selected=1 pressedColor=true transition=interactive cancelled=false inWindow=false
+KSR 29.333 willAppear coordinator=yes interactive=true mainContext=true
+KSR 29.359 selected=1 pressedColor=true transition=interactive cancelled=false inWindow=true
+KSR 29.411 t+75ms mainContext=alive
+KSR 30.112 selected=1 pressedColor=true transition=running cancelled=false inWindow=true
+KSR 30.393 selected=0 pressedColor=false transition=none cancelled=false inWindow=true
+KSR 33.343 selected=0 pressedColor=true transition=none cancelled=false inWindow=true
+KSR 33.360 selected=1 pressedColor=true transition=none cancelled=false inWindow=true
+KSR 33.376 selected=1 pressedColor=true transition=running cancelled=false inWindow=true
+KSR 33.876 selected=1 pressedColor=true transition=none cancelled=false inWindow=false
+KSR 36.348 selected=1 pressedColor=true transition=interactive cancelled=false inWindow=false
+KSR 36.349 willAppear coordinator=yes interactive=true mainContext=true
+KSR 36.376 selected=1 pressedColor=true transition=interactive cancelled=false inWindow=true
+KSR 36.429 t+75ms mainContext=alive
+KSR 36.778 selected=1 pressedColor=true transition=running cancelled=true inWindow=true
+KSR 37.060 selected=1 pressedColor=true transition=none cancelled=false inWindow=false
+
+== m17-after
+KSR -0.000 manual ready
+KSR 0.017 selected=0 pressedColor=false transition=none cancelled=false inWindow=true
+KSR 39.860 selected=1 pressedColor=true transition=running cancelled=false inWindow=true
+KSR 40.367 selected=1 pressedColor=true transition=none cancelled=false inWindow=false
+KSR 42.505 willAppear coordinator=yes interactive=false mainContext=true
+KSR 42.517 selected=1 pressedColor=true transition=running cancelled=false inWindow=true
+KSR 42.583 t+75ms mainContext=alive
+KSR 42.599 selected=0 pressedColor=false transition=running cancelled=false inWindow=true
+KSR 43.020 selected=0 pressedColor=false transition=none cancelled=false inWindow=true
+KSR 45.730 selected=1 pressedColor=true transition=running cancelled=false inWindow=true
+KSR 46.233 selected=1 pressedColor=true transition=none cancelled=false inWindow=false
+

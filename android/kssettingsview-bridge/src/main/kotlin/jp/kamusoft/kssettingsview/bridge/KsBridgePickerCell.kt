@@ -15,6 +15,8 @@ import jp.kamusoft.kssettingsview.ui.PickerSelectionMode
  * [KsBridgeInteractionListener.pickerCellMultiSelectionChanged] で通知され、確定した選択 UI が
  * 閉じ切ると続けて [KsBridgeInteractionListener.pickerCellSelectionCompleted] または
  * [KsBridgeInteractionListener.pickerCellMultiSelectionCompleted] が同じ値で通知される。
+ *
+ * comment-policy:allow — bridge は MAUI binding 専用の非公開の輸送面であり、ADR 参照を設計根拠として残す。
  */
 class KsBridgePickerCell @JvmOverloads constructor(
     title: String,

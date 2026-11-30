@@ -26,8 +26,8 @@ import kotlin.math.floor
  * [KsWheelView] の描画に必要な解決済みスタイル値。
  *
  * ホイールは選択面（シート）の一部品だが、シート固有の値（区切り線・Ripple など）には依存しない。
- * 将来 DatePicker のホイール版（3連ホイール）へ再利用するため、必要最小限の値だけを受け取る
- * （android/ADR-0007）。
+ * NumberPicker の単独ホイール・DatePicker の3連ホイール（android/ADR-0009）・TimePicker の時・分ホイール
+ * （android/ADR-0018）で共有する汎用部品のため、必要最小限の値だけを受け取る（android/ADR-0007）。
  *
  * @property accentColor 選択中候補の強調色（中央ハイライト帯と選択中行の文字色）
  * @property surfaceColor ホイールが載る面の色（上下端のフェード先の色）
@@ -72,8 +72,9 @@ internal data class KsWheelStyle(
  * 選択中候補の表示文字列を [android.view.View.setContentDescription] として公開し、
  * 前候補 / 次候補への変更を `ACTION_SCROLL_BACKWARD` / `ACTION_SCROLL_FORWARD` で提供する。
  *
- * 汎用部品として候補の件数と「index → 表示文字列」の関数だけを受け取り、値の型やフォーマット規則は
- * 関知しない（android/ADR-0007: 将来 DatePicker ホイール版へ展開する前提）。候補列を実体化せず
+ * NumberPicker の単独ホイール・DatePicker の3連ホイール（android/ADR-0009）・TimePicker の時・分ホイール
+ * （android/ADR-0018）で共有する汎用部品のため、候補の件数と「index → 表示文字列」の関数だけを受け取り、
+ * 値の型やフォーマット規則は関知しない（android/ADR-0007）。候補列を実体化せず
  * index 単位で解決するため、`Int` の表現上限に近い件数でも表示中の行の分しか文字列を作らない。
  *
  * 候補そのものは表示中に差し替えられる（[setCandidates]）。DatePicker の3連ホイール
@@ -109,7 +110,7 @@ internal class KsWheelView(
     private val wheelHeightPx: Int = rowHeightPx * VISIBLE_ROW_COUNT
 
     /** 選択中行に使う太字 Typeface。 */
-    private val selectedTypeface: Typeface = Typeface.create(wheelStyle.itemTypeface, Typeface.BOLD)
+    private val selectedTypeface: Typeface = wheelStyle.itemTypeface.toBold()
 
     private val wheelLayoutManager = WheelLayoutManager(context)
 

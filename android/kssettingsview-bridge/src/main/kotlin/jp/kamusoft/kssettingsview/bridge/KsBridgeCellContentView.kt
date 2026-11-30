@@ -47,6 +47,8 @@ internal object KsBridgeCellContentView {
      * 検出そのものは [onRowTap] の有無によらず常に置き、通知先の有無だけを差し替える。タップ購読の
      * 切り替えで modifier の構成が変わると埋め込みが作り直され、内容 View が付け替わってしまうため。
      *
+     * comment-policy:allow — bridge は MAUI binding 専用の非公開の輸送面であり、ADR 参照を設計根拠として残す。
+     *
      * @param view 行の内容として表示する View（`null` で内容なし）
      * @param token 内容として埋め込む View の世代
      * @param onRowTap 内容の上でのタップで呼ぶ行タップ（`null` で行タップ動作を持たない）

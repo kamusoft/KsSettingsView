@@ -18,6 +18,8 @@ import KsSettingsViewUI
 /// `pickerCellMultiSelectionChanged(cellID:indices:)` で通知され、確定した選択面が閉じ切ると
 /// 続けて `pickerCellSelectionCompleted(cellID:index:)` または
 /// `pickerCellMultiSelectionCompleted(cellID:indices:)` が同じ値で通知される。
+///
+/// comment-policy:allow — bridge は MAUI binding 専用の非公開の輸送面であり、ADR 参照を設計根拠として残す。
 @objc(KsBridgePickerCell)
 public final class KsBridgePickerCell: KsBridgeCell {
 

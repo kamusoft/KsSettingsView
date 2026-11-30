@@ -52,7 +52,8 @@ internal final class ButtonCellView: KsListCellBase, @MainActor KsCellRenderer {
 
         // `titleAlignment` を `titleLabel.textAlignment` に反映する。
         // `icon` / `valueText` / `hintText` のいずれかが指定された場合でも、title 列内の揃え位置のみを制御する
-        // （`titleLabel` 自体は title 列で残り領域を吸って広がるため、内側で alignment が効く）。
+        // （`valueText` がある行では title はコンテンツ幅に留まり、余りは value label が吸うため、
+        // alignment が視覚に出るのは `valueText` の無い行に限る。core/ADR-0026）。
         self.titleLabel.textAlignment = Self.textAlignment(for: btn.titleAlignment)
 
         self.tapHandler = btn.isEnabled ? btn.onTap : nil

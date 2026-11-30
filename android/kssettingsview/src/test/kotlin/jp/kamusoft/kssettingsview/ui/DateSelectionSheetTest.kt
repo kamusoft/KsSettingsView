@@ -1,6 +1,7 @@
 package jp.kamusoft.kssettingsview.ui
 
 import android.content.pm.ApplicationInfo
+import android.graphics.Typeface
 import android.graphics.drawable.GradientDrawable
 import android.graphics.drawable.RippleDrawable
 import android.os.Looper
@@ -14,6 +15,8 @@ import android.view.accessibility.AccessibilityNodeInfo
 import android.widget.FrameLayout
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.toArgb
+import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.font.FontStyle
 import androidx.test.core.app.ApplicationProvider
 import com.google.android.material.R as MaterialR
 import com.google.android.material.bottomsheet.BottomSheetBehavior
@@ -27,6 +30,7 @@ import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.Shadows.shadowOf
 import org.robolectric.annotation.Config
+import org.robolectric.annotation.GraphicsMode
 import org.robolectric.shadows.ShadowDialog
 import org.robolectric.shadows.ShadowLog
 import java.time.Duration
@@ -406,6 +410,19 @@ class DateSelectionSheetTest {
         assertEquals("2026年", sheet.yearWheel.selectedDisplayText())
         assertEquals("8月", sheet.monthWheel.selectedDisplayText())
         assertEquals("2日", sheet.dayWheel.selectedDisplayText())
+    }
+
+    // legacy graphics の `Typeface.create(family, weight, italic)` は斜体を反映しないため native で検証する。
+    @Test
+    @GraphicsMode(GraphicsMode.Mode.NATIVE)
+    fun `斜体の titleFont では今日へジャンプする操作が斜体のまま太字になる`() {
+        val sheet = openSheet(
+            spinnerCell(
+                todayText = "今日",
+                style = CellStyle(titleFont = TextStyle(fontStyle = FontStyle.Italic)),
+            ),
+        )
+        assertEquals(Typeface.BOLD_ITALIC, sheet.todayView!!.typeface.style)
     }
 
     @Test

@@ -104,6 +104,8 @@ internal enum KsBridgeValueTransport {
     ///
     /// 序数は `0 = Calendar / 1 = Wheels` (maui/ADR-0013)。`nil` と未知の序数は「未指定」を表す
     /// `nil` を返し、呼び出し側が Native 既定を適用する。
+    ///
+    /// comment-policy:allow — bridge は MAUI binding 専用の非公開の輸送面であり、ADR 参照を設計根拠として残す。
     /// - Parameter ordinal: UI スタイルの序数 (未指定は `nil`)
     static func datePickerUIStyle(from ordinal: NSNumber?) -> DatePickerUIStyle? {
         guard let ordinal else { return nil }

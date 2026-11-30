@@ -10,6 +10,8 @@ package jp.kamusoft.kssettingsview.bridge
  *
  * 通知は Native の UI スレッド上で同期に呼ばれる。Bridge は listener を強参照で保持するため、
  * 不要になったら `KsSettingsBridge.interactionListener` へ `null` を設定して解除する。
+ *
+ * comment-policy:allow — bridge は MAUI binding 専用の非公開の輸送面であり、ADR 参照を設計根拠として残す。
  */
 interface KsBridgeInteractionListener {
 

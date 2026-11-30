@@ -27,18 +27,8 @@ skills:
 
 # ドメイン別スキルオーバーレイ (用途キー解決時に共通 skills へ結合される)
 domain-skills:
-  ios:
-    impl: [swift-ui-impl-skill]
-    ui-impl: [swift-ui-impl-skill]
-  android:
-    impl: [kotlin-impl-skill, jetpack-compose-impl-skill]
-    ui-impl: [jetpack-compose-impl-skill]
-    code-review: [kotlin-impl-skill]
-    # test: Android 専用のテストスキルは存在しない。テスト規約は
-    #       kasane/handbook/cross/test-execution.md に従う (キーは定義しない)
   maui:
-    impl: [csharp-impl-skill, maui-skill, maui-native-binding-skill]
-    ui-impl: [maui-skill]
+    impl: [maui-native-binding-skill]
     test: [dotnet-test-skill]
 
 # クロスモデル・セカンドオピニオン (ksn-second-opinion / ksn-counterpart が参照)
@@ -112,7 +102,6 @@ evolve:
   skill-repos:
     - ../Kasane    # ksn-* ハーネス本体
     - ../KsSkills  # 汎用スキル群 (csharp-impl / dotnet-test 等)
-    - ../KsApp     # ksapi-ksdb-impl-skill の実体
   promote-projects: 2            # スキル反映の閾値 (昇格済みプロジェクト数)
 
 # 関連リポジトリ (ksn-core references/relations.md)。相手は ../<リポジトリ名>/ で解決する

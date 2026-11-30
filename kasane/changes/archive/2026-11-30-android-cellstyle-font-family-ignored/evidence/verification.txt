@@ -1,0 +1,26 @@
+エミュレータ (API 36) での前後の比較。Sample の起動画面を一時的に書体の一覧へ差し替え、
+本体だけを起点 606becf のソースと入れ替えて撮った。Sample の変更は撮影後に戻した。
+
+cell-rows-fonts-before.png / cell-rows-fonts-after.png
+  - 行ごとに titleFont / descriptionFont / valueTextFont へ同じ TextStyle を渡している
+  - 変更前は全行が既定の書体で、太さだけが効く。斜体と Header / Footer の書体も効かない
+  - 変更後は汎用の 4 種・Typeface から作った FontFamily・斜体が、行の 3 か所と Header / Footer に効く
+  - Typeface から作った FontFamily に太さだけ重ねた行は、書体を保って太くなる
+  - Font(resId) の行は既定の書体のまま、太さと斜体が効く
+  - 何も指定していない "Default" の行は、前後で画素が一致する (行の範囲を切り出して比較)
+
+date-sheet-serif-italic-before.png / date-sheet-serif-italic-after.png
+  - titleFont に Serif の斜体を渡した DatePickerCell (Spinner) の選択面
+  - 変更後はタイトル・確定・選択中の行・Today が斜体のまま太字になる
+
+テストの検出力 (EffectiveStyle.kt を 1 か所ずつ改変して確認し、復元済み):
+  太字化で斜体を落とす / 汎用の書体を写さない / 元の斜体を残さない / 元の太さを残さない /
+  無指定でも作り直す / 独自実装の Typeface の例外を受けない / fontStyle を読まない
+  のどれでも 1 件以上のテストが落ちる。
+
+画像の範囲: 撮影の後に toBold() の書き方を lint に合わせて直した (review-001 の指摘 1)。
+  Typeface.style が取り得る 4 つの値のどれでも、Typeface.create に渡る値は撮影時と同じなので撮り直していない。
+  Root の Header / Footer のテストを足し、適用を外す改変で落ちることを確かめた (指摘 2)。
+
+Android lint: ./gradlew lint → error 0 (指摘の修正後)
+Android 全件:./gradlew test --rerun-tasks → 3230 tests / 0 failures (debug + release)、2 分 33 秒

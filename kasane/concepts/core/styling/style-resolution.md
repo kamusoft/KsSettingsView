@@ -1,7 +1,7 @@
 ---
 type: concept
 title: スタイルの所有と実効値解決
-description: UI 層が Theme と CellStyle を所有し、platform の描画値へ段階的に解決する共通規則。ライブラリ所有の light / dark 既定色と未指定色の外観解決、明示した CellStyle 色 / Cell 固有色の外観契約と platform 別の切替手段、ライブラリ既定色を中立に保ち AiForms 互換色は利用側が設定する方針を含む
+description: UI 層が Theme と CellStyle を所有し、platform の描画値へ段階的に解決する共通規則。ライブラリ所有の light / dark 既定色と未指定色の外観解決、Android で効く書体の範囲、明示した CellStyle 色 / Cell 固有色の外観契約と platform 別の切替手段、ライブラリ既定色を中立に保ち AiForms 互換色は利用側が設定する方針を含む
 tags: [styling, theme, cell-style, native-types, dark-appearance]
 timestamp: 2026-09-17
 ---
@@ -55,6 +55,18 @@ ButtonCell の title 色や Switch / Checkbox の accent など、Cell 固有の
 ### Section 装飾4属性
 
 `sectionMargin` / `sectionCornerRadius` / `sectionBorderWidth` / `sectionBorderColor` は Section 単位の属性のため `CellStyle` 段を持たず、Theme → **platform default** の2段で解決する。margin の既定は style 間・platform 間とも同値の既定寸法で、Classic は水平成分を無視する (core/ADR-0027)。Theme へフラットに直置きし、集約用の中間型 (`SectionStyle` 等) を作らない。装飾の意味論は [設定 list の外観と補助領域](list-appearance.md) を参照する。
+
+## Android の font の写し
+
+Android の行の文字は View で描くため、`EffectiveStyle` が Compose の `TextStyle` を `Typeface` と sp へ写す。`TextStyle` のうち効くのは `fontFamily`・`fontWeight`・`fontStyle`・`fontSize` で、`fontSynthesis` は読まない。写した書体は、行の title / description / valueText / hintText、text 形式の Root / Section Header / Footer、行の実効値を引き継ぐ選択面に効く。選択面が太字にする文字 (タイトル・確定・選択中の行・Today) も、渡した書体と斜体を保つ。
+
+| `fontFamily` | 描く書体 | 太さ・斜体を指定しない側 |
+|---|---|---|
+| 汎用の 4 種 (`FontFamily.SansSerif` / `Serif` / `Monospace` / `Cursive`) | 対応する端末の書体 | 標準の太さ・立体 |
+| `android.graphics.Typeface` から作った `FontFamily` | その `Typeface` | 元の `Typeface` の値を残す |
+| それ以外 (未指定、`FontFamily.Default`、フォントリソースなどの `Font` から作ったもの、Compose の `Typeface` を独自に実装したもの) | 既定の書体 | 標準の太さ・立体 |
+
+指定した太さと斜体はどの書体にも重なり、写せない書体でも効く。写せない書体はログを出さずに既定の書体になる。`Font` から作った `FontFamily` を写さないのは、読み込みに `Context` を要し非同期にもなり得て、bind のたびに同期で値を求める実効値の解決に乗らないためである。`EntryCell` の入力欄には色だけが渡り、valueText の font は効かない。
 
 ## 表示領域
 

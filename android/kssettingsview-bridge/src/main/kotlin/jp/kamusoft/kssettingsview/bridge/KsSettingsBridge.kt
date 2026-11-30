@@ -40,6 +40,8 @@ import jp.kamusoft.kssettingsview.ui.SettingsRootStore
  * ため、不要になったら `null` を設定して解除する。未設定・解除後の通知は破棄される。
  *
  * スレッド契約: 全 API を UI スレッドから呼ぶ。Bridge 自身は marshal しない（maui/ADR-0005）。
+ *
+ * comment-policy:allow — bridge は MAUI binding 専用の非公開の輸送面であり、ADR 参照を設計根拠として残す。
  */
 class KsSettingsBridge {
 
@@ -175,6 +177,8 @@ class KsSettingsBridge {
      * 次の Host は内容の先頭から表示する。解放した Host へはスクロール命令が届かなくなる。
      *
      * 冪等であり、Host 不在時（未生成・解放済み）および破棄済みの Bridge では no-op になる。
+     *
+     * comment-policy:allow — bridge は MAUI binding 専用の非公開の輸送面であり、ADR 参照を設計根拠として残す。
      */
     fun releaseHost() {
         if (isDisposed) return
@@ -375,6 +379,8 @@ class KsSettingsBridge {
      * 引き継ぐ場合は呼び出し側が値を保持して再適用する。生成済みの Host に対しては、view 階層への
      * 取り付け前に渡した root 対象の値も失われず、最初の表示に含まれる。
      *
+     * comment-policy:allow — bridge は MAUI binding 専用の非公開の輸送面であり、ADR 参照を設計根拠として残す。
+     *
      * @param target 更新対象
      * @param sectionID Section を対象にするときの sectionID（root 対象では参照しない）
      * @param text 表示する text（`null` で解除）
@@ -506,6 +512,8 @@ class KsSettingsBridge {
      * スタイルは Store を経由せず Host のプロパティへ直接適用する — Native 側でもスタイルは
      * Store の管理外にあり、この操作はスクロール命令と並んで Store 公開操作との 1 対 1
      * （maui/ADR-0002）の枠外になる（maui/ADR-0023）。Host 未生成のときは値を控え、次の Host 生成時に適用する。
+     *
+     * comment-policy:allow — bridge は MAUI binding 専用の非公開の輸送面であり、ADR 参照を設計根拠として残す。
      *
      * @param style 見た目スタイルの序数（Classic = 0 / Modern = 1）。定義域外は Classic
      */

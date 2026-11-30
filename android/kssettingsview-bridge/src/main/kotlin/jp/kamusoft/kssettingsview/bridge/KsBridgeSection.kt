@@ -15,6 +15,8 @@ import jp.kamusoft.kssettingsview.core.Section
  * DTO は 1 インスタンスが 1 つの Section identity を表す。同じインスタンスを複数箇所へ追加すると
  * 同じ [sectionID] の Section が重複するため、Section ごとに新しいインスタンスを生成する。
  *
+ * comment-policy:allow — bridge は MAUI binding 専用の非公開の輸送面であり、ADR 参照を設計根拠として残す。
+ *
  * @property headerText ヘッダテキスト（`null` でヘッダなし）
  * @property footerText フッタテキスト（`null` でフッタなし）
  */
@@ -48,10 +50,16 @@ class KsBridgeSection @JvmOverloads constructor(
      * Header の表示トグル（core/ADR-0023）。`false` のとき内容があっても Header を表示しない。
      *
      * 内容が無い（`null` または空文字列）Header をトグルで表示させることはできない。
+     *
+     * comment-policy:allow — bridge は MAUI binding 専用の非公開の輸送面であり、ADR 参照を設計根拠として残す。
      */
     var isHeaderVisible: Boolean = true
 
-    /** Footer の表示トグル（core/ADR-0023）。意味論は [isHeaderVisible] と対称。 */
+    /**
+     * Footer の表示トグル（core/ADR-0023）。意味論は [isHeaderVisible] と対称。
+     *
+     * comment-policy:allow — bridge は MAUI binding 専用の非公開の輸送面であり、ADR 参照を設計根拠として残す。
+     */
     var isFooterVisible: Boolean = true
 
     /** ヘッダの固定高さ（論理単位、`null` で Native 既定の自動高さ）。 */
