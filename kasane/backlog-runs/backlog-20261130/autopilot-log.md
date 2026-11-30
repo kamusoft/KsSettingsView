@@ -16,3 +16,9 @@
 - 2026-11-30 android-cellstyle-font-family-ignored [発見] EntryCell の入力欄には色だけが渡り、`valueTextFont` の書体と大きさが効かない (コードで確認) `android/kssettingsview/src/main/kotlin/jp/kamusoft/kssettingsview/ui/EntryCellViewHolder.kt:232` — 根拠: 前倒しの判断 (含めない) / 覆すコスト: 低 / 記録: 完了報告
 - 2026-11-30 android-cellstyle-font-family-ignored [観測] 実装の完了確認に `./gradlew lint` を入れず、lint の error をレビューで指摘された (CI は `test` だけなので検出されない) — 根拠: — / 覆すコスト: — / 記録: review-001.md
 - 2026-11-30 android-cellstyle-font-family-ignored [観測] 1 回目のレビューのワーカーが調べものの途中で `~/.gradle/gradle.properties` を表示し、私設フィードの PAT (`kamusoftFeedPat`) の値がツール出力 (会話の記録) に残った。成果物・コミットの差分とメッセージに、トークンらしい形の値は無いことをメインが確かめた。再発行するかはオーナーの判断 — 根拠: — / 覆すコスト: — / 記録: 完了報告
+- 2026-11-30 ios-transition-coordinator-use-after-free [決定] 実機の 3 操作の確認はシミュレータの証跡で代え、実機は確かめてほしいことに残す — 根拠: 優先順の 1 (前倒しの判断) / 覆すコスト: 低 (1 change の中で閉じる) / 記録: exploration.md 決定事項
+- 2026-11-30 ios-transition-coordinator-use-after-free [決定] テストの偽の遷移情報は、親画面の override ではなく本体の internal の差し替え口 `resolveTransitionCoordinator` で渡す (子の問い合わせに親の override が使われないことを iOS 27.0 で実測) — 根拠: 優先順の 1 (前倒しの判断「できなければ internal の差し替え口」) / 覆すコスト: 低 (internal のみ) / 記録: deviation.md
+- 2026-11-30 ios-transition-coordinator-use-after-free [決定] iOS 17.5 の押下色の確認は通常の戻るだけにした (操作ツールのドラッグがエッジスワイプとして認識されないため) — 根拠: 優先順の 1 (前倒しの判断「シミュレータの証跡で代える」) / 覆すコスト: 低 (確認の範囲のみ) / 記録: deviation.md
+- 2026-11-30 ios-transition-coordinator-use-after-free [観測] スクラッチパッドが並列の担当と共用で、ワーカーのファイルが衝突し得る (レビュアーが直下の `mut.py` を上書きした可能性がある。元の中身は未確認で復元できない) — 根拠: — / 覆すコスト: — / 記録: 完了報告
+- 2026-11-30 ios-transition-coordinator-use-after-free [観測] 「親の override で遷移情報を偽装できる」という下調べの見込みは机上の推定で、実測で外れた — 根拠: — / 覆すコスト: — / 記録: deviation.md
+- 2026-11-30 android-cellstyle-font-family-ignored [点検] 統合確認 OK ce788cb (3 分 3 秒) — 根拠: — / 覆すコスト: 低 / 記録: —
