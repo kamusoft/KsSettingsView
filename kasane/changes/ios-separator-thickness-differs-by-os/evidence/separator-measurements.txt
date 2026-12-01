@@ -1,0 +1,126 @@
+区切り線の太さの実測 (修正前 → 修正後)
+
+## 条件
+
+- Sample (KsSettingsViewSample、Debug、Xcode 27.0 / iOS SDK 27.0 でビルド) を、この確認専用に作った Simulator で動かした。3x は iPhone 16、2x は iPhone 11
+- ios26 は iOS 26.0、ios27 は iOS 27.0。前後とも同じ画面・同じ操作で測った。dylib を起動時に注入して UIKit の線の view の frame を読んだ (本体・Sample には入れていない)
+- 行タップ・スイッチ・スクロールは注入した dylib から delegate / control event / setContentOffset を呼んで起こした (指のタッチではない)
+- 「画素の行数」はスクリーンショットで、線の端の画素から上下に同じ色が続く行数。ナビゲーションバーの下とホームインジケータ付近の線、ハイライトの背景に覆われて見えない線は数えない
+- 「線の端」は下端の線なら下端、上端の線なら上端の y。「なし」は全部の線・行で前後の差が 0.02pt 未満 (行は小数 3 桁まで一致)
+- 提出コードとの差: 撮影後に SectionBoxLayout.separatorThinned の private を外し (テストから呼ぶため)、コメントを足した。処理は同じ
+
+## 静止状態
+
+| 画面 | OS と scale | 線の本数 (前→後) | 線の高さ pt (前→後) | 画素の行数 (前→後) | 線の端の位置・x・幅の差 | 行の位置・高さの差 |
+|---|---|---|---|---|---|---|
+| Modern 設定 list | ios18.6-3x | 5→5 | 0.333→0.333 | 1→1 | なし | なし |
+| Modern 設定 list | ios18.6-2x | 5→5 | 0.5→0.5 | 1→1 | なし | なし |
+| Modern 設定 list | ios26-3x | 5→5 | 1.0→0.333 | 3→1 | なし | なし |
+| Modern 設定 list | ios26-2x | 5→5 | 1.0→0.5 | 2→1 | なし | なし |
+| Modern 設定 list | ios27-3x | 5→5 | 1.0→0.333 | 3→1 | なし | なし |
+| Modern 設定 list | ios27-2x | 5→5 | 1.0→0.5 | 2→1 | なし | なし |
+| Modern スクロール往復後 | ios18.6-3x | 5→5 | 0.333→0.333 | 1→1 | なし | なし |
+| Modern スクロール往復後 | ios18.6-2x | 5→5 | 0.5→0.5 | 1→1 | なし | なし |
+| Modern スクロール往復後 | ios26-3x | 5→5 | 1.0→0.333 | 3→1 | なし | なし |
+| Modern スクロール往復後 | ios26-2x | 5→5 | 1.0→0.5 | 2→1 | なし | なし |
+| Modern スクロール往復後 | ios27-3x | 5→5 | 1.0→0.333 | 3→1 | なし | なし |
+| Modern スクロール往復後 | ios27-2x | 5→5 | 1.0→0.5 | 2→1 | なし | なし |
+| Classic 設定 list | ios18.6-3x | 14→14 | 0.333→0.333 | 1→1 | なし | なし |
+| Classic 設定 list | ios18.6-2x | 15→15 | 0.5→0.5 | 1→1 | なし | なし |
+| Classic 設定 list | ios26-3x | 14→14 | 1.0→0.333 | 3→1 | なし | なし |
+| Classic 設定 list | ios26-2x | 15→15 | 1.0→0.5 | 2→1 | なし | なし |
+| Classic 設定 list | ios27-3x | 14→14 | 1.0→0.333 | 3→1 | なし | なし |
+| Classic 設定 list | ios27-2x | 15→15 | 1.0→0.5 | 2→1 | なし | なし |
+| Classic スクロール往復後 | ios18.6-3x | 14→14 | 0.333→0.333 | 1→1 | なし | なし |
+| Classic スクロール往復後 | ios18.6-2x | 15→15 | 0.5→0.5 | 1→1 | なし | なし |
+| Classic スクロール往復後 | ios26-3x | 15→15 | 1.0→0.333 | 3→1 | なし | なし |
+| Classic スクロール往復後 | ios26-2x | 15→15 | 1.0→0.5 | 2→1 | なし | なし |
+| Classic スクロール往復後 | ios27-3x | 15→15 | 1.0→0.333 | 3→1 | なし | なし |
+| Classic スクロール往復後 | ios27-2x | 15→15 | 1.0→0.5 | 2→1 | なし | なし |
+| Picker 選択面 (1 行の候補) | ios18.6-3x | 5→5 | 0.333→0.333 | 1→1 | なし | なし |
+| Picker 選択面 (1 行の候補) | ios18.6-2x | 5→5 | 0.5→0.5 | 1→1 | なし | なし |
+| Picker 選択面 (1 行の候補) | ios26-3x | 5→5 | 1.0→0.333 | 3→1 | なし | なし |
+| Picker 選択面 (1 行の候補) | ios26-2x | 5→5 | 1.0→0.5 | 2→1 | なし | なし |
+| Picker 選択面 (1 行の候補) | ios27-3x | 5→5 | 1.0→0.333 | 3→1 | なし | なし |
+| Picker 選択面 (1 行の候補) | ios27-2x | 5→5 | 1.0→0.5 | 2→1 | なし | なし |
+| Picker 行のハイライト中 | ios18.6-3x | 5→5 | 0.333→0.333 | 1→1 | なし | なし |
+| Picker 行のハイライト中 | ios18.6-2x | 5→5 | 0.5→0.5 | 1→1 | なし | なし |
+| Picker 行のハイライト中 | ios26-3x | 5→5 | 1.0→0.333 | 3→1 | なし | なし |
+| Picker 行のハイライト中 | ios26-2x | 5→5 | 1.0→0.5 | 2→1 | なし | なし |
+| Picker 行のハイライト中 | ios27-3x | 5→5 | 1.0→0.333 | 3→1 | なし | なし |
+| Picker 行のハイライト中 | ios27-2x | 5→5 | 1.0→0.5 | 2→1 | なし | なし |
+| Picker 副表示つき | ios18.6-3x | 6→6 | 0.333→0.333 | 1→1 | なし | なし |
+| Picker 副表示つき | ios18.6-2x | 6→6 | 0.5→0.5 | 1→1 | なし | なし |
+| Picker 副表示つき | ios26-3x | 6→6 | 1.0→0.333 | 3→1 | なし | なし |
+| Picker 副表示つき | ios26-2x | 6→6 | 1.0→0.5 | 2→1 | なし | なし |
+| Picker 副表示つき | ios27-3x | 6→6 | 1.0→0.333 | 3→1 | なし | なし |
+| Picker 副表示つき | ios27-2x | 6→6 | 1.0→0.5 | 2→1 | なし | なし |
+| Picker 複数選択の切替後 | ios18.6-3x | 6→6 | 0.333→0.333 | 1→1 | なし | なし |
+| Picker 複数選択の切替後 | ios18.6-2x | 6→6 | 0.5→0.5 | 1→1 | なし | なし |
+| Picker 複数選択の切替後 | ios26-3x | 6→6 | 1.0→0.333 | 3→1 | なし | なし |
+| Picker 複数選択の切替後 | ios26-2x | 6→6 | 1.0→0.5 | 2→1 | なし | なし |
+| Picker 複数選択の切替後 | ios27-3x | 6→6 | 1.0→0.333 | 3→1 | なし | なし |
+| Picker 複数選択の切替後 | ios27-2x | 6→6 | 1.0→0.5 | 2→1 | なし | なし |
+| Picker 47 候補・初期スクロール | ios18.6-3x | 23→23 | 0.333→0.333 | 1→1 | なし | なし |
+| Picker 47 候補・初期スクロール | ios18.6-2x | 23→23 | 0.5→0.5 | 1→1 | なし | なし |
+| Picker 47 候補・初期スクロール | ios26-3x | 21→21 | 1.0→0.333 | 3→1 | なし | なし |
+| Picker 47 候補・初期スクロール | ios26-2x | 22→22 | 1.0→0.5 | 2→1 | なし | なし |
+| Picker 47 候補・初期スクロール | ios27-3x | 21→21 | 1.0→0.333 | 3→1 | なし | なし |
+| Picker 47 候補・初期スクロール | ios27-2x | 22→22 | 1.0→0.5 | 2→1 | なし | なし |
+| Picker 47 候補・スクロール往復後 | ios18.6-3x | 18→18 | 0.333→0.333 | 1→1 | なし | なし |
+| Picker 47 候補・スクロール往復後 | ios18.6-2x | 19→19 | 0.5→0.5 | 1→1 | なし | なし |
+| Picker 47 候補・スクロール往復後 | ios26-3x | 15→15 | 1.0→0.333 | 3→1 | なし | なし |
+| Picker 47 候補・スクロール往復後 | ios26-2x | 16→16 | 1.0→0.5 | 2→1 | なし | なし |
+| Picker 47 候補・スクロール往復後 | ios27-3x | 15→15 | 1.0→0.333 | 3→1 | なし | なし |
+| Picker 47 候補・スクロール往復後 | ios27-2x | 16→16 | 1.0→0.5 | 2→1 | なし | なし |
+| VisibilityDemo 出し入れ後 (Classic) | ios18.6-3x | 15→15 | 0.333→0.333 | 1→1 | なし | なし |
+| VisibilityDemo 出し入れ後 (Classic) | ios18.6-2x | 16→16 | 0.5→0.5 | 1→1 | なし | なし |
+| VisibilityDemo 出し入れ後 (Classic) | ios26-3x | 15→15 | 1.0→0.333 | 3→1 | なし | なし |
+| VisibilityDemo 出し入れ後 (Classic) | ios26-2x | 16→16 | 1.0→0.5 | 2→1 | なし | なし |
+| VisibilityDemo 出し入れ後 (Classic) | ios27-3x | 15→15 | 1.0→0.333 | 3→1 | なし | なし |
+| VisibilityDemo 出し入れ後 (Classic) | ios27-2x | 16→16 | 1.0→0.5 | 2→1 | なし | なし |
+
+## 操作の最中
+
+毎フレーム (CADisplayLink) 画面に出ている線の presentation layer の高さ (pt) を読んだ最小・最大。animated は線または線を載せた view にアニメーションが付いていた標本の数。
+VisibilityDemo は、中間セル・末尾セル・中間セクション・末尾セクションを 0.5 秒おきに隠して戻した。
+
+| 操作の最中 | OS と scale | 前 | 後 |
+|---|---|---|---|
+| Modern スクロール | ios18.6-3x | frames=149 samples=745 animated=0 min=0.333 max=0.333 | frames=149 samples=745 animated=0 min=0.333 max=0.333 |
+| Modern スクロール | ios18.6-2x | frames=150 samples=750 animated=0 min=0.500 max=0.500 | frames=150 samples=750 animated=0 min=0.500 max=0.500 |
+| Modern スクロール | ios26-3x | frames=155 samples=775 animated=0 min=1.000 max=1.000 | frames=149 samples=745 animated=0 min=0.333 max=0.333 |
+| Modern スクロール | ios26-2x | frames=149 samples=745 animated=0 min=1.000 max=1.000 | frames=155 samples=775 animated=0 min=0.500 max=0.500 |
+| Modern スクロール | ios27-3x | frames=149 samples=745 animated=0 min=1.000 max=1.000 | frames=155 samples=775 animated=0 min=0.333 max=0.333 |
+| Modern スクロール | ios27-2x | frames=149 samples=745 animated=0 min=1.000 max=1.000 | frames=149 samples=745 animated=0 min=0.500 max=0.500 |
+| Classic スクロール | ios18.6-3x | frames=149 samples=2158 animated=0 min=0.333 max=0.333 | frames=155 samples=2248 animated=0 min=0.333 max=0.333 |
+| Classic スクロール | ios18.6-2x | frames=150 samples=2250 animated=0 min=0.500 max=0.500 | frames=150 samples=2250 animated=0 min=0.500 max=0.500 |
+| Classic スクロール | ios26-3x | frames=149 samples=2221 animated=0 min=1.000 max=1.000 | frames=155 samples=2311 animated=0 min=0.333 max=0.333 |
+| Classic スクロール | ios26-2x | frames=149 samples=2235 animated=0 min=1.000 max=1.000 | frames=149 samples=2235 animated=0 min=0.500 max=0.500 |
+| Classic スクロール | ios27-3x | frames=149 samples=2221 animated=0 min=1.000 max=1.000 | frames=149 samples=2221 animated=0 min=0.333 max=0.333 |
+| Classic スクロール | ios27-2x | frames=149 samples=2235 animated=0 min=1.000 max=1.000 | frames=155 samples=2325 animated=0 min=0.500 max=0.500 |
+| Picker スクロール | ios18.6-3x | frames=161 samples=4889 animated=0 min=0.333 max=0.333 | frames=167 samples=5065 animated=0 min=0.333 max=0.333 |
+| Picker スクロール | ios18.6-2x | frames=161 samples=5212 animated=0 min=0.500 max=0.500 | frames=161 samples=5210 animated=0 min=0.500 max=0.500 |
+| Picker スクロール | ios26-3x | frames=161 samples=4416 animated=0 min=1.000 max=1.000 | frames=166 samples=4550 animated=0 min=0.333 max=0.333 |
+| Picker スクロール | ios26-2x | frames=160 samples=4708 animated=0 min=1.000 max=1.000 | frames=161 samples=4738 animated=0 min=0.500 max=0.500 |
+| Picker スクロール | ios27-3x | frames=161 samples=4413 animated=0 min=1.000 max=1.000 | frames=161 samples=4416 animated=0 min=0.333 max=0.333 |
+| Picker スクロール | ios27-2x | frames=173 samples=5086 animated=0 min=1.000 max=1.000 | frames=161 samples=4738 animated=0 min=0.500 max=0.500 |
+| VisibilityDemo 行・Section の出し入れ | ios18.6-3x | frames=299 samples=4580 animated=709 min=0.333 max=0.333 | frames=299 samples=4580 animated=709 min=0.333 max=0.333 |
+| VisibilityDemo 行・Section の出し入れ | ios18.6-2x | frames=297 samples=4856 animated=807 min=0.500 max=0.500 | frames=293 samples=4802 animated=847 min=0.500 max=0.500 |
+| VisibilityDemo 行・Section の出し入れ | ios26-3x | frames=299 samples=4725 animated=1058 min=1.000 max=1.000 | frames=299 samples=4624 animated=1001 min=0.333 max=0.333 |
+| VisibilityDemo 行・Section の出し入れ | ios26-2x | frames=299 samples=4947 animated=1198 min=1.000 max=1.000 | frames=299 samples=4952 animated=1197 min=0.500 max=0.500 |
+| VisibilityDemo 行・Section の出し入れ | ios27-3x | frames=290 samples=4584 animated=1048 min=1.000 max=1.000 | frames=293 samples=4535 animated=1002 min=0.333 max=0.333 |
+| VisibilityDemo 行・Section の出し入れ | ios27-2x | frames=291 samples=4817 animated=1171 min=1.000 max=1.000 | frames=290 samples=4797 animated=1176 min=0.500 max=0.500 |
+
+## 出現・消滅の属性の補正の効き (A/B)
+
+出現・消滅の属性の補正だけを外したビルドで同じ VisibilityDemo の操作をすると、途中のフレームで線が 1pt 近くまで太くなった。補正を入れると出ない。
+
+| OS と scale | 補正を外したビルド | 提出コード |
+|---|---|---|
+| ios27-3x | max=0.984 | max=0.333 |
+| ios26-2x | max=0.975 | max=0.500 |
+
+## 画像
+
+<画面>-<OS と scale>-before.png / -after.png。画面は settings-modern / settings-classic / picker、OS と scale は ios27-3x / ios27-2x / ios18.6-3x。デモデータのみで、18 枚を開いて個人情報が写っていないことを確認した。

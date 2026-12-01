@@ -1262,6 +1262,217 @@ final class SectionBoxDecorationTests: XCTestCase {
         XCTAssertEqual(last.bottomSeparatorInsets.leading, 0)
     }
 
+    // MARK: - 区切り線の太さ
+
+    /// 画面に載っている区切り線の属性。
+    private func separatorAttributes(_ cv: UICollectionView) -> [UICollectionViewLayoutAttributes] {
+        let attributes = cv.collectionViewLayout.layoutAttributesForElements(
+            in: CGRect(origin: .zero, size: cv.contentSize)
+        ) ?? []
+        return attributes.filter {
+            // 描かない側の線も、隠した属性として返ってくる。
+            !$0.isHidden && $0.alpha > 0
+                && $0.representedElementCategory == .decorationView
+                && $0.representedElementKind.flatMap(SectionBoxLayout.separatorEdge(ofKind:)) != nil
+        }
+    }
+
+    /// `cv` に実際に載っている、行の幅に近く 1pt 以下の高さを持つ view（区切り線の実体）の矩形。
+    private func liveSeparatorFrames(_ cv: UICollectionView) -> [CGRect] {
+        return cv.subviews
+            .filter { !$0.isHidden && $0.frame.height > 0 && $0.frame.height <= 1.01 && $0.frame.width > 200 }
+            .map(\.frame)
+            .sorted { $0.minY < $1.minY }
+    }
+
+    /// 区切り線が期待する本数だけあり、すべて 1 物理 px で、行の端に接していることを確かめる。
+    private func assertHairlines(
+        _ cv: UICollectionView,
+        expectedBottoms: [IndexPath],
+        expectedTops: [IndexPath] = [],
+        _ context: String,
+        file: StaticString = #filePath,
+        line: UInt = #line
+    ) {
+        let hairline = 1 / cv.traitCollection.displayScale
+        // 線の実体の矩形は、行の下端・上端から決まる期待値と 1 対 1 に対応する。
+        var expected: [CGFloat] = []
+        for indexPath in expectedBottoms {
+            guard let row = itemFrame(cv, section: indexPath.section, item: indexPath.item) else {
+                return XCTFail("\(context): 行 \(indexPath) が無い", file: file, line: line)
+            }
+            expected.append(row.maxY - hairline)
+        }
+        for indexPath in expectedTops {
+            guard let row = itemFrame(cv, section: indexPath.section, item: indexPath.item) else {
+                return XCTFail("\(context): 行 \(indexPath) が無い", file: file, line: line)
+            }
+            expected.append(row.minY)
+        }
+        expected.sort()
+
+        let attributes = separatorAttributes(cv).sorted { $0.frame.minY < $1.frame.minY }
+        let live = liveSeparatorFrames(cv)
+        for (label, frames) in [("属性", attributes.map(\.frame)), ("実体", live)] {
+            XCTAssertEqual(frames.count, expected.count, "\(context): \(label)の本数", file: file, line: line)
+            for (frame, top) in zip(frames, expected) {
+                XCTAssertEqual(
+                    frame.height, hairline, accuracy: 0.01, "\(context): \(label)の太さ", file: file, line: line
+                )
+                XCTAssertEqual(
+                    frame.minY, top, accuracy: 0.01, "\(context): \(label)の上端", file: file, line: line
+                )
+            }
+        }
+        for attribute in attributes {
+            let single = cv.collectionViewLayout.layoutAttributesForDecorationView(
+                ofKind: attribute.representedElementKind ?? "", at: attribute.indexPath
+            )
+            XCTAssertEqual(
+                single?.frame, attribute.frame, "\(context): 個別に取った属性も同じ矩形になる", file: file, line: line
+            )
+        }
+    }
+
+    private static func path(_ section: Int, _ item: Int) -> IndexPath {
+        return IndexPath(item: item, section: section)
+    }
+
+    func test_Modernの区切り線は1物理pxで行の下端に接する() {
+        let section = KsSettingsViewCore.Section(cells: [
+            LabelCell(title: "A"), LabelCell(title: "B"), LabelCell(title: "C")
+        ])
+        let (_, cv, window) = host(root: SettingsRoot(sections: [section]), style: .modern)
+        defer { window.isHidden = true }
+
+        assertHairlines(cv, expectedBottoms: [Self.path(0, 0), Self.path(0, 1)], "Modern")
+        XCTAssertNotNil(boxAttributes(cv, section: 0), "箱の decoration は縮めない")
+        XCTAssertGreaterThan(boxAttributes(cv, section: 0)?.frame.height ?? 0, 100)
+    }
+
+    func test_Classicの区切り線は1物理pxでSection先頭は上端を保つ() {
+        let section = KsSettingsViewCore.Section(cells: [
+            LabelCell(title: "A"), LabelCell(title: "B"), LabelCell(title: "C")
+        ])
+        let (_, cv, window) = host(root: SettingsRoot(sections: [section]), style: .classic)
+        defer { window.isHidden = true }
+
+        assertHairlines(
+            cv,
+            expectedBottoms: [Self.path(0, 0), Self.path(0, 1), Self.path(0, 2)],
+            expectedTops: [Self.path(0, 0)],
+            "Classic"
+        )
+    }
+
+    func test_行を挿入削除した後も区切り線は1物理px() {
+        let a = LabelCell(title: "A")
+        let b = LabelCell(title: "B")
+        let section = KsSettingsViewCore.Section(cells: [a, b])
+        let inserted = LabelCell(title: "C")
+        let (controller, cv, window) = host(root: SettingsRoot(sections: [section]), style: .classic)
+        defer { window.isHidden = true }
+
+        controller.applyDiff(.insertCell(sectionID: section.id, at: 1, cell: inserted))
+        awaitCondition("挿入の反映", in: cv, actual: { "\(self.liveSeparatorFrames(cv))" }) {
+            cv.numberOfItems(inSection: 0) == 3 && self.liveSeparatorFrames(cv).count == 4
+        }
+        assertHairlines(
+            cv,
+            expectedBottoms: [Self.path(0, 0), Self.path(0, 1), Self.path(0, 2)],
+            expectedTops: [Self.path(0, 0)],
+            "挿入後"
+        )
+
+        controller.applyDiff(.removeCell(cellID: KsCellID(cell: inserted)))
+        awaitCondition("削除の反映", in: cv, actual: { "\(self.liveSeparatorFrames(cv))" }) {
+            cv.numberOfItems(inSection: 0) == 2 && self.liveSeparatorFrames(cv).count == 3
+        }
+        assertHairlines(
+            cv,
+            expectedBottoms: [Self.path(0, 0), Self.path(0, 1)],
+            expectedTops: [Self.path(0, 0)],
+            "削除後"
+        )
+    }
+
+    func test_区切り線の出現と消滅の属性も1物理px() {
+        let section = KsSettingsViewCore.Section(cells: [LabelCell(title: "A"), LabelCell(title: "B")])
+        let (_, cv, window) = host(root: SettingsRoot(sections: [section]), style: .classic)
+        defer { window.isHidden = true }
+
+        let hairline = 1 / cv.traitCollection.displayScale
+        let layout = cv.collectionViewLayout
+        let attributes = separatorAttributes(cv)
+        XCTAssertEqual(attributes.count, 3)
+        var checked = 0
+        for attribute in attributes {
+            let kind = attribute.representedElementKind ?? ""
+            let transitions = [
+                layout.initialLayoutAttributesForAppearingDecorationElement(ofKind: kind, at: attribute.indexPath),
+                layout.finalLayoutAttributesForDisappearingDecorationElement(ofKind: kind, at: attribute.indexPath)
+            ]
+            for transition in transitions.compactMap({ $0 }) {
+                XCTAssertEqual(transition.frame.height, hairline, accuracy: 0.01)
+                checked += 1
+            }
+        }
+        XCTAssertGreaterThan(checked, 0, "出現・消滅の属性を 1 つも検証できていない")
+    }
+
+    func test_区切り線の補正は渡された属性を書き換えず複製を直す() throws {
+        let section = KsSettingsViewCore.Section(cells: [LabelCell(title: "A")])
+        let (_, cv, window) = host(root: SettingsRoot(sections: [section]), style: .classic)
+        defer { window.isHidden = true }
+        let layout = try XCTUnwrap(cv.collectionViewLayout as? SectionBoxLayout)
+
+        // UIKit が 1pt の線を描かない環境でも補正を確かめられるよう、1pt の属性を作って渡す。
+        func attributes(_ kind: String, height: CGFloat) -> UICollectionViewLayoutAttributes {
+            let result = UICollectionViewLayoutAttributes(forDecorationViewOfKind: kind, with: Self.path(0, 0))
+            result.frame = CGRect(x: 16, y: 40, width: 300, height: height)
+            result.zIndex = 7
+            return result
+        }
+        let hairline = 1 / cv.traitCollection.displayScale
+        let top = attributes("ListTopSeparator", height: 1)
+        let bottom = attributes("ListBottomSeparator", height: 1)
+        let thinnedTop = layout.separatorThinned(top)
+        let thinnedBottom = layout.separatorThinned(bottom)
+        XCTAssertEqual(thinnedTop.frame.height, hairline, accuracy: 0.001)
+        XCTAssertEqual(thinnedTop.frame.minY, 40, accuracy: 0.001)
+        XCTAssertEqual(thinnedBottom.frame.height, hairline, accuracy: 0.001)
+        XCTAssertEqual(thinnedBottom.frame.maxY, 41, accuracy: 0.001)
+        XCTAssertEqual(thinnedBottom.zIndex, 7, "高さと位置以外は引き継ぐ")
+        for original in [top, bottom] {
+            XCTAssertEqual(original.frame.height, 1, "渡された属性を書き換えてはいけない")
+        }
+
+        for other in [
+            attributes("SwipeActions", height: 1),
+            attributes("ListBottomSeparator", height: 44),
+            attributes(SectionBoxLayout.decorationKind, height: 1)
+        ] {
+            XCTAssertTrue(layout.separatorThinned(other) === other, "対象でない decoration はそのまま返す")
+        }
+    }
+
+    func test_displayScaleが後から変わっても区切り線は1物理pxになる() throws {
+        guard #available(iOS 17.0, *) else { throw XCTSkip("traitOverrides は iOS 17 以降") }
+        let section = KsSettingsViewCore.Section(cells: [LabelCell(title: "A"), LabelCell(title: "B")])
+        let (_, cv, window) = host(root: SettingsRoot(sections: [section]), style: .modern)
+        defer { window.isHidden = true }
+
+        for scale: CGFloat in [2, 3] {
+            cv.traitOverrides.displayScale = scale
+            awaitCondition("displayScale \(scale) の反映", in: cv, actual: {
+                "\(self.liveSeparatorFrames(cv))"
+            }) {
+                let frames = self.liveSeparatorFrames(cv)
+                return frames.count == 1 && abs(frames[0].height - 1 / scale) < 0.01
+            }
+        }
+    }
+
     // MARK: - Classic への sectionMargin 上下適用
 
     func test_Classicは未指定でも既定marginの上下22ptが並びに効く() {
