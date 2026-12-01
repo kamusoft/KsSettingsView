@@ -32,6 +32,10 @@ Root 系 target の更新は通知に乗せるだけでは Host に届く保証�
 
 `invalidateAccessoryMeasurement` は accessory 内容のサイズ変化を Host の行/領域高さ再計算へ届ける一過性通知で、Store の現在状態を変えず `SettingsRootDiff` も発行しない — `replaceCells` バッチと同じ「復元可能な現在状態と一過性の更新通知の分離」に乗る (maui/ADR-0018。iOS は対象限定の layout 無効化、Android は hosted view の requestLayout に変換される)。
 
+iOS 17 以前だけは、対象限定ではなく layout 全体を無効化する。対象限定の無効化が、要求していない推定高さの Header / Footer を推定値へ戻してしまうためで、iOS 18 以降は対象限定のままである (maui/ADR-0031)。どの OS でも、大きさの変わっていない領域の高さは変わらない。
+
+iOS で Header / Footer に置いた UIKit の view は、大きさが変わっても要求を出さない限り領域の高さが変わらない (Root も Section も同じ)。`intrinsicContentSize` で大きさを返す view は、`invalidateIntrinsicContentSize()` を呼んでから要求する。SwiftUI の内容は要求なしで追従する。
+
 同じ ID の Cell 内容更新は ID を変えない。ID 自体を変更する場合は、同一行の内容更新ではなく remove + insert などの構造変更で表す。
 
 Theme は設定ツリーの構造ではない。`applyTheme` は Theme の現在値と専用通知だけを更新し、`SettingsRootDiff` を発行しない。同値 Theme は不要な再通知を起こさない。
