@@ -1,7 +1,7 @@
 // SeparatorHairline.swift
 // KsSettingsViewUI
 //
-// UIKit が描く区切り線の矩形を 1 物理 px の太さへ縮める計算（内部用）。
+// UIKit が描く区切り線の矩形を 1 物理 px の太さに揃える計算（内部用）。
 //
 // 区切り線の太さを指定する公開 API は無く、UIKit の既定の太さは OS と外観によって
 // 1 物理 px と 1pt に分かれる。設定 list と `PickerCell` 選択面が同じ計算を共有する。
@@ -9,9 +9,9 @@
 #if canImport(UIKit)
 import UIKit
 
-/// 区切り線の矩形を 1 物理 px の太さへ縮める計算。
+/// 区切り線の矩形を 1 物理 px の太さに揃える計算。
 internal enum SeparatorHairline {
-    /// 縮めるときに位置を保つ辺。
+    /// 太さを変えるときに位置を保つ辺。
     enum Edge {
         case top
         case bottom
