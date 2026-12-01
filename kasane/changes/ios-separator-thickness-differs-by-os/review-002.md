@@ -80,3 +80,8 @@ review-001 の指摘 2 件は解消している。出現属性の補正を外す
 ## アクションプラン
 
 1. (任意) `SeparatorHairline` の冒頭と型の説明を、太くする側も含む言い方に直す
+
+## 追確認 (fe1a56f)
+
+- `ios/Sources` の差分は `SeparatorHairline.swift` のコメント 3 行だけで、処理の差分は無い。テストの再実行はしていない
+- ファイル冒頭と型の「1 物理 px の太さに揃える計算」、`Edge` の「太さを変えるときに位置を保つ辺」は、縮める `thinnedFrame` と太くもする `hairlineFrame` の両方に合う。Suggestion は解消。コメント規約の機械検査も禁止 0 件
