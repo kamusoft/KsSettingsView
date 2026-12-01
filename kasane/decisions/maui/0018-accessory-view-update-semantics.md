@@ -3,6 +3,7 @@ id: 0018
 title: view accessory の更新は明示経路のみを正とし、内容変化は live view の直接描画と wrapper の invalidation 中継で追従する
 status: accepted
 date: 2026-08-12
+amended-by: 0031
 ---
 
 ## Context

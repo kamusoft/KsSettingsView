@@ -733,6 +733,57 @@ final class ScrollControlTests: XCTestCase {
         return samples
     }
 
+    /// 全行を一度表示して高さを実測で確定させ、先頭へ戻す。
+    ///
+    /// 画面外の行の推定高さは OS で異なり、実測より低い OS では、送る途中で行が確定するたびに内容が
+    /// 伸びる。内容や表示範囲の変化だけを観測するテストは、その伸びを先に済ませておく。
+    private func measureAllRows(
+        _ cv: UICollectionView,
+        file: StaticString = #filePath,
+        line: UInt = #line
+    ) {
+        awaitCondition(
+            "全行を表示しながら末尾まで送る",
+            in: cv,
+            actual: { "位置 \(cv.contentOffset.y) / 末尾 \(self.maxOffset(cv))" },
+            file: file,
+            line: line,
+            until: {
+                // 進むほど内容の高さが変わるため、末尾は毎回読み直す。
+                let end = maxOffset(cv)
+                if cv.contentOffset.y >= end - 0.5 { return true }
+                cv.contentOffset.y = min(cv.contentOffset.y + cv.bounds.height / 2, end)
+                return false
+            }
+        )
+        cv.contentOffset.y = minOffset(cv)
+        layoutNow(cv)
+    }
+
+    /// 変化を起こす直前まで、末尾が命令の時点から動いていない (行の高さが確定している) ことを確かめる。
+    private func assertSettledEnd(
+        _ cv: UICollectionView,
+        _ issuedMax: CGFloat,
+        file: StaticString = #filePath,
+        line: UInt = #line
+    ) {
+        XCTAssertEqual(maxOffset(cv), issuedMax, accuracy: 0.5,
+                       "前提: 変化の直前まで末尾は動かない", file: file, line: line)
+    }
+
+    /// 起こした変化で末尾が手前へ移り、スクロールがまだその末尾に着いていないことを確かめる。
+    private func assertShrunkMidway(
+        _ cv: UICollectionView,
+        _ issuedMax: CGFloat,
+        file: StaticString = #filePath,
+        line: UInt = #line
+    ) {
+        XCTAssertLessThan(maxOffset(cv), issuedMax - 40, "前提: 変化で末尾が手前へ移った",
+                          file: file, line: line)
+        XCTAssertLessThan(cv.contentOffset.y, maxOffset(cv) - 40, "前提: 末尾に着く前に変化した",
+                          file: file, line: line)
+    }
+
     private func assertOneWay(
         _ samples: [CGFloat],
         direction: CGFloat,
@@ -771,6 +822,7 @@ final class ScrollControlTests: XCTestCase {
         let fixture = Fixture()
         let host = KsSettingsViewController(store: fixture.store)
         let cv = present(host, size: CGSize(width: 375, height: 548))
+        measureAllRows(cv)
         let handle = KsScrollController()
         host.scrollController = handle
         let active = try beginManualAnimation(host) { handle.scrollToEnd(animated: true) }
@@ -779,10 +831,12 @@ final class ScrollControlTests: XCTestCase {
 
         let samples = stepFrames(host, count: 24) { frame in
             guard frame == 4 else { return }
+            assertSettledEnd(cv, issuedMax)
             let window = try? XCTUnwrap(host.view.window)
             window?.frame = CGRect(x: 0, y: 0, width: 375, height: 600)
             host.view.frame = CGRect(x: 0, y: 0, width: 375, height: 600)
             layoutNow(host.view)
+            assertShrunkMidway(cv, issuedMax)
         }
 
         XCTAssertLessThan(maxOffset(cv), issuedMax - 40, "前提: スクロール中にスクロール可能範囲が縮んだ")
@@ -796,6 +850,7 @@ final class ScrollControlTests: XCTestCase {
         let fixture = Fixture()
         let host = KsSettingsViewController(store: fixture.store)
         let cv = present(host)
+        measureAllRows(cv)
         let handle = KsScrollController()
         host.scrollController = handle
         _ = try beginManualAnimation(host) { handle.scrollToEnd(animated: true) }
@@ -803,10 +858,12 @@ final class ScrollControlTests: XCTestCase {
 
         let samples = stepFrames(host, count: 24) { frame in
             guard frame == 6 else { return }
+            assertSettledEnd(cv, issuedMax)
             for item in 1..<5 {
                 fixture.store.removeCell(cellID: fixture.cellID(section: 11, item: item))
             }
             layoutNow(host.view)
+            assertShrunkMidway(cv, issuedMax)
         }
 
         XCTAssertLessThan(maxOffset(cv), issuedMax - 40, "前提: スクロール中に内容が短くなった")

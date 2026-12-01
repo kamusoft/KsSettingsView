@@ -1,0 +1,46 @@
+B の追加の確認 (review-001 の Suggestion)。iOS 17.5 の実アプリで、24 行の CustomCell の内容 (色の違う view) を一括で入れ替えてから末尾へ送り、先頭へ戻す。これを 2 回繰り返す。
+表示中の行ごとに、(1) その行の view が行の階層にあるか (own)、(2) 行の 1 点の画素 (window を drawHierarchy で描き出す) がその行の色かを確かめ、合わない行を bad に数える。visible は表示中の行の数 (安全領域に重なる行は画素を見ない)。
+
+結果: 修正前は、view が無いだけでなく**画素も白 (空の行)** で、利用者に見える。3 回の起動とも同じ行・同じ件数で起きた (1 巡目は末尾で 5 行、先頭で 2 行。2 巡目は末尾で 8 行、先頭で 6 行)。提出コードでは 0 行。
+したがって B は「画面には見えない」ではなく、利用者に見える不具合 (スクロールで再表示した行が空になる) を含む。UIKit からの更新 (MAUI の Bridge と同じ入口) で確かめたもので、MAUI アプリでは動かしていない。
+
+### 修正前 (6d64c10)
+== blank 17.5 scale=3.0
+initial: visible=13 bad=0 
+r0 swapped: visible=13 bad=0 
+r0 bottom: visible=15 bad=5 row16: own=false alpha=0.0 pixel=255,255,255(blank) | row18: own=false alpha=0.0 pixel=255,255,255(blank) | row20: own=false alpha=0.0 pixel=255,255,255(blank) | row17: own=false alpha=0.0 pixel=255,255,255(blank) | row19: own=false alpha=0.0 pixel=255,255,255(blank)
+r0 top: visible=13 bad=2 row1: own=false alpha=0.0 pixel=255,255,255(blank) | row0: own=false alpha=0.0 pixel=255,255,255(blank)
+r1 swapped: visible=13 bad=0 
+r1 bottom: visible=14 bad=8 row16: own=false alpha=0.0 pixel=255,255,255(blank) | row18: own=false alpha=0.0 pixel=255,255,255(blank) | row20: own=false alpha=0.0 pixel=255,255,255(blank) | row22: own=false alpha=0.0 pixel=255,255,255(blank) | row17: own=false alpha=0.0 pixel=255,255,255(blank) | row19: own=false alpha=0.0 pixel=255,255,255(blank) | row21: own=false alpha=0.0 pixel=255,255,255(blank) | row23: own=false alpha=0.0 pixel=255,255,255(blank)
+r1 top: visible=13 bad=6 row2: own=false alpha=0.0 pixel=255,255,255(blank) | row4: own=false alpha=0.0 pixel=255,255,255(blank) | row1: own=false alpha=0.0 pixel=255,255,255(blank) | row3: own=false alpha=0.0 pixel=255,255,255(blank) | row5: own=false alpha=0.0 pixel=255,255,255(blank) | row0: own=false alpha=0.0 pixel=255,255,255(blank)
+DONE
+### 修正前 (6d64c10)
+== blank 17.5 scale=3.0
+initial: visible=13 bad=0 
+r0 swapped: visible=13 bad=0 
+r0 bottom: visible=15 bad=5 row16: own=false alpha=0.0 pixel=255,255,255(blank) | row18: own=false alpha=0.0 pixel=255,255,255(blank) | row20: own=false alpha=0.0 pixel=255,255,255(blank) | row17: own=false alpha=0.0 pixel=255,255,255(blank) | row19: own=false alpha=0.0 pixel=255,255,255(blank)
+r0 top: visible=13 bad=2 row1: own=false alpha=0.0 pixel=255,255,255(blank) | row0: own=false alpha=0.0 pixel=255,255,255(blank)
+r1 swapped: visible=13 bad=0 
+r1 bottom: visible=14 bad=8 row16: own=false alpha=0.0 pixel=255,255,255(blank) | row18: own=false alpha=0.0 pixel=255,255,255(blank) | row20: own=false alpha=0.0 pixel=255,255,255(blank) | row22: own=false alpha=0.0 pixel=255,255,255(blank) | row17: own=false alpha=0.0 pixel=255,255,255(blank) | row19: own=false alpha=0.0 pixel=255,255,255(blank) | row21: own=false alpha=0.0 pixel=255,255,255(blank) | row23: own=false alpha=0.0 pixel=255,255,255(blank)
+r1 top: visible=13 bad=6 row2: own=false alpha=0.0 pixel=255,255,255(blank) | row4: own=false alpha=0.0 pixel=255,255,255(blank) | row1: own=false alpha=0.0 pixel=255,255,255(blank) | row3: own=false alpha=0.0 pixel=255,255,255(blank) | row5: own=false alpha=0.0 pixel=255,255,255(blank) | row0: own=false alpha=0.0 pixel=255,255,255(blank)
+DONE
+### 修正前 (6d64c10)
+== blank 17.5 scale=3.0
+initial: visible=13 bad=0 
+r0 swapped: visible=13 bad=0 
+r0 bottom: visible=15 bad=5 row16: own=false alpha=0.0 pixel=255,255,255(blank) | row18: own=false alpha=0.0 pixel=255,255,255(blank) | row20: own=false alpha=0.0 pixel=255,255,255(blank) | row17: own=false alpha=0.0 pixel=255,255,255(blank) | row19: own=false alpha=0.0 pixel=255,255,255(blank)
+r0 top: visible=13 bad=2 row1: own=false alpha=0.0 pixel=255,255,255(blank) | row0: own=false alpha=0.0 pixel=255,255,255(blank)
+r1 swapped: visible=13 bad=0 
+r1 bottom: visible=14 bad=8 row16: own=false alpha=0.0 pixel=255,255,255(blank) | row18: own=false alpha=0.0 pixel=255,255,255(blank) | row20: own=false alpha=0.0 pixel=255,255,255(blank) | row22: own=false alpha=0.0 pixel=255,255,255(blank) | row17: own=false alpha=0.0 pixel=255,255,255(blank) | row19: own=false alpha=0.0 pixel=255,255,255(blank) | row21: own=false alpha=0.0 pixel=255,255,255(blank) | row23: own=false alpha=0.0 pixel=255,255,255(blank)
+r1 top: visible=13 bad=6 row2: own=false alpha=0.0 pixel=255,255,255(blank) | row4: own=false alpha=0.0 pixel=255,255,255(blank) | row1: own=false alpha=0.0 pixel=255,255,255(blank) | row3: own=false alpha=0.0 pixel=255,255,255(blank) | row5: own=false alpha=0.0 pixel=255,255,255(blank) | row0: own=false alpha=0.0 pixel=255,255,255(blank)
+DONE
+### 提出コード
+== blank 17.5 scale=3.0
+initial: visible=13 bad=0 
+r0 swapped: visible=13 bad=0 
+r0 bottom: visible=15 bad=0 
+r0 top: visible=13 bad=0 
+r1 swapped: visible=13 bad=0 
+r1 bottom: visible=14 bad=0 
+r1 top: visible=13 bad=0 
+DONE

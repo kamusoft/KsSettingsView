@@ -59,7 +59,7 @@ timestamp: 2026-09-19
 | 候補行のタイトル文字色・フォント | 実効タイトル値 (CellStyle → Theme。`Theme.cellTitleFontSize` による最終サイズ上書きは [スタイルの所有と実効値解決](../styling/style-resolution.md) の「特殊な解決規則」) |
 | 候補行の副表示 (subText) の文字色・フォント | description 系統の実効値 (`CellStyle.descriptionColor / descriptionFont` → `Theme.cellDescriptionColor / cellDescriptionFont`) — 「主文の補足」の意味論を副表示に継承する |
 | 選択面・候補行の背景 | 実効セル背景色 (CellStyle → Theme) |
-| 候補行の区切り線 | `Theme.separatorColor` |
+| 候補行の区切り線 | `Theme.separatorColor`。太さは両プラットフォームとも1物理 pixel (iOS も OS のバージョンによらない。設定 list の separator と同じ規則 — [設定 list の外観](../styling/list-appearance.md) の「背景と separator」) |
 | タップ時のハイライト | `Theme.selectedColor` |
 | 候補リストの縦スクロールバー | 選択面を開いた時点の `Theme.scrollIndicatorVisible` (既定 `true`)。表示中の選択面はその後の Theme 差し替えに追従せず、次に開いたときから新しい値に従う |
 | 選択印 (チェックマーク) | `PickerCell.accentColor` → `CellStyle.accentColor` → `Theme.cellAccentColor` の3段解決 |

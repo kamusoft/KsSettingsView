@@ -7,11 +7,14 @@
 // 素の decoration item は Section Header / Footer を含む Section 全域を覆うため、
 // 「箱は Cell 群のみを覆い、Header / Footer は箱の外」という契約には frame 補正が要る
 // （ios/ADR-0003）。
+//
+// あわせて、list が描く区切り線の decoration を 1 物理 px の太さへ縮める。こちらは Classic でも効く。
 
 #if canImport(UIKit)
 import UIKit
 
-/// Section の箱の decoration を Cell 行の範囲へ補正する compositional layout。
+/// Section の箱の decoration を Cell 行の範囲へ、区切り線の decoration を 1 物理 px の太さへ
+/// 補正する compositional layout。
 ///
 /// 装飾値（角丸・ボーダー・箱の塗り色）は `SectionBoxAttributes` で decoration view へ運ぶ。
 /// Theme 変更時は `updateBoxAppearance(metrics:backgroundColor:)` で値を差し替え、
@@ -45,7 +48,7 @@ internal final class SectionBoxLayout: UICollectionViewCompositionalLayout {
         for attributes in base {
             guard attributes.representedElementCategory == .decorationView,
                   attributes.representedElementKind == Self.decorationKind else {
-                result.append(attributes)
+                result.append(separatorThinned(attributes))
                 continue
             }
             // 交差判定は補正前の frame（Section 全域）で済んでいる。補正は必ず縮小方向なので、
@@ -64,7 +67,7 @@ internal final class SectionBoxLayout: UICollectionViewCompositionalLayout {
         guard let base = super.layoutAttributesForDecorationView(ofKind: elementKind, at: indexPath) else {
             return nil
         }
-        guard elementKind == Self.decorationKind else { return base }
+        guard elementKind == Self.decorationKind else { return separatorThinned(base) }
         return boxAttributes(at: indexPath, base: base)
     }
 
@@ -79,7 +82,7 @@ internal final class SectionBoxLayout: UICollectionViewCompositionalLayout {
         guard elementKind == Self.decorationKind else {
             return super.initialLayoutAttributesForAppearingDecorationElement(
                 ofKind: elementKind, at: decorationIndexPath
-            )
+            ).map(separatorThinned)
         }
         return layoutAttributesForDecorationView(ofKind: elementKind, at: decorationIndexPath)
     }
@@ -92,7 +95,7 @@ internal final class SectionBoxLayout: UICollectionViewCompositionalLayout {
         guard elementKind == Self.decorationKind else {
             return super.finalLayoutAttributesForDisappearingDecorationElement(
                 ofKind: elementKind, at: decorationIndexPath
-            )
+            ).map(separatorThinned)
         }
         return layoutAttributesForDecorationView(ofKind: elementKind, at: decorationIndexPath)
     }
@@ -111,7 +114,45 @@ internal final class SectionBoxLayout: UICollectionViewCompositionalLayout {
         return super.layoutAttributesForItem(at: indexPath)?.frame
     }
 
-    // MARK: - 補正
+    // MARK: - 区切り線の補正
+
+    /// 区切り線の decoration を 1 物理 px の太さへ縮めた属性を返す。それ以外は渡された属性のまま返す。
+    ///
+    /// 太さを指定する公開 API が無いため、UIKit が決めた属性の高さだけを縮める。行の高さには
+    /// 影響しない。行や Section の増減で画面の外から現れる線の出現属性は、取得口の補正を通らずに
+    /// 補正前の高さで返ることがあるため、出現属性にも通す。消滅属性にも同じ形で通す。
+    /// 渡された属性は layout が保持する実体であり得るため、複製してから直す。
+    func separatorThinned(
+        _ attributes: UICollectionViewLayoutAttributes
+    ) -> UICollectionViewLayoutAttributes {
+        guard attributes.representedElementCategory == .decorationView,
+              let kind = attributes.representedElementKind,
+              let edge = Self.separatorEdge(ofKind: kind),
+              let displayScale = collectionView?.traitCollection.displayScale,
+              let frame = SeparatorHairline.thinnedFrame(
+                  attributes.frame, keeping: edge, displayScale: displayScale
+              ),
+              let copy = attributes.copy() as? UICollectionViewLayoutAttributes else {
+            return attributes
+        }
+        copy.frame = frame
+        return copy
+    }
+
+    /// decoration の kind が区切り線のものなら、縮めるときに位置を保つ辺を返す。
+    ///
+    /// list の decoration には swipe actions の背景なども流れる。区切り線の kind は公開された定数を
+    /// 持たないため末尾の語で見分ける。OS が名前を変えた場合は `nil` になり、線は OS の太さのまま
+    /// 描かれる。行との位置関係で見分けないのは、挿入・削除アニメーション中は属性と行の index path の
+    /// 対応が保証されず、途中のフレームだけ太さが戻り得るため。
+    static func separatorEdge(ofKind kind: String) -> SeparatorHairline.Edge? {
+        guard kind != decorationKind else { return nil }
+        if kind.hasSuffix("TopSeparator") { return .top }
+        if kind.hasSuffix("BottomSeparator") { return .bottom }
+        return nil
+    }
+
+    // MARK: - 箱の補正
 
     /// 補正済みの箱属性を作る。Cell を 1 つも持たない Section では `nil` を返し、箱を生成しない。
     private func boxAttributes(

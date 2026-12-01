@@ -340,7 +340,7 @@ public final class KsSettingsViewController: UIViewController {
                 guard let self = self else { return }
                 self.applyContentUpdateBatch(cellIDs)
             }
-        // accessory の再計測要求を購読し、対象領域だけを測り直す。
+        // accessory の再計測要求を購読し、対象領域の高さを測り直す。
         accessoryMeasureSubscription = store.accessoryMeasureInvalidationPublisher
             .sink { [weak self] target in
                 guard let self = self else { return }
@@ -382,45 +382,52 @@ public final class KsSettingsViewController: UIViewController {
 
     /// 指定した accessory 領域の高さを測り直す。
     ///
-    /// `UICollectionView` の self-sizing は、accessory の中身が内在サイズを無効化しただけでは
-    /// その場で領域の高さを測り直さない。対象の supplementary だけを指定した無効化を layout へ渡すことで、
-    /// 他の領域の再計算を巻き込まずに当該領域の高さだけを追従させる。
+    /// Header / Footer に置いた UIKit の view の大きさが変わっても、領域の高さは自動では変わらない。
+    /// Section の Header / Footer も Root の Header / Footer も同じで、view の内在サイズを無効化
+    /// (`invalidateIntrinsicContentSize()`) したうえで本メソッドを呼ぶと、領域の高さが追従する。
     ///
-    /// 追従の条件は accessory の種別で異なる。Section の accessory は layout が領域高さの解を保持するため、
-    /// この無効化が無い限り解が固定されたままになる。Root accessory は layout 全体の
-    /// boundary supplementary で領域高さの解を持たないため、無効化しなくても次の表示更新で
-    /// 測り直される — Root に対してこの API が与えるのは即時性である。
+    /// 測り直しの対象は、iOS 18 以降は指定した領域、iOS 17 以前は一覧全体である。どちらの場合も、
+    /// 大きさの変わっていない領域の高さは変わらない。大きさが変わったまま要求を出していないほかの
+    /// Header / Footer は、一緒に測り直されることがある。測り直しを確実にするには、大きさを変えた領域
+    /// ごとに要求を出す。
     ///
     /// 対象が表示対象に存在しないとき (未設定の Root accessory・hidden または未知の Section) は
-    /// no-op。固定高さの Section header は無効化しても同じ高さに解決されるため表示は変わらない。
+    /// 何も起きない。固定高さの Section header は測り直しても同じ高さになるため表示は変わらない。
     ///
     /// - Parameter target: 再計測する accessory
     public func invalidateAccessoryMeasurement(target: AccessoryTarget) {
         guard let collectionView = self.collectionView else { return }
         guard let path = accessoryElementPath(for: target) else { return }
+        let layout = collectionView.collectionViewLayout
+        guard #available(iOS 18, *) else {
+            // iOS 17.5 では、対象を限定した無効化が、指定していない推定高さの supplementary をすべて
+            // 推定値へ戻したままにする (18.6 では起きない) ため、layout 全体を無効化する（maui/ADR-0031）。
+            layout.invalidateLayout()
+            return
+        }
         let context = UICollectionViewLayoutInvalidationContext()
         context.invalidateSupplementaryElements(ofKind: path.kind, at: [path.indexPath])
-        collectionView.collectionViewLayout.invalidateLayout(with: context)
+        layout.invalidateLayout(with: context)
     }
 
     /// 再計測対象を supplementary の elementKind と indexPath へ解決する。
     ///
     /// Section 系は「visible projection の二重管理」に従い、indexPath の section を visible
     /// projection 上の位置で解決する。Root 系は layout configuration の boundary supplementary
-    /// であり、Section 側と同じ先頭 indexPath で指定する。
+    /// で Section に属さないため、layout の属性と同じ長さ 1 の indexPath (`rootAccessoryIndexPath`)
+    /// で指定する。
     ///
     /// - Returns: 表示対象に存在しない accessory では `nil`
     private func accessoryElementPath(
         for target: AccessoryTarget
     ) -> (kind: String, indexPath: IndexPath)? {
-        let firstIndexPath = IndexPath(item: 0, section: 0)
         switch target {
         case .rootHeader:
             guard rootHeader != nil else { return nil }
-            return (Self.rootHeaderElementKind, firstIndexPath)
+            return (Self.rootHeaderElementKind, Self.rootAccessoryIndexPath)
         case .rootFooter:
             guard rootFooter != nil else { return nil }
-            return (Self.rootFooterElementKind, firstIndexPath)
+            return (Self.rootFooterElementKind, Self.rootAccessoryIndexPath)
         case .sectionHeader(let sectionID):
             guard let index = visibleSections.firstIndex(where: { $0.id == sectionID }) else {
                 return nil

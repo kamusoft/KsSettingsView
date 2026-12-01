@@ -1,0 +1,239 @@
+検証用の画面 (Sample の写しの入口だけを差し替えたもの) を Simulator (3x、17.5 は iPhone 15、18.6 は iPhone 16、26.0 / 27.0 は iPhone 17) で動かした記録。
+before = 修正前 (6d64c10 の本体。この change が触る箇所は de17385 と同じ)、after = 提出コード。
+CADisplayLink で毎フレーム読み、値が変わったフレームだけを出す。#n はフレームの通し番号、t は計測開始からの ms。
+
+A. Root Header / Footer の再計測の要求 (root = Header、rootfooter = Footer)
+H = 領域の高さ、row0.minY = 先頭の行の位置 (Footer の手順では行は動かない)。sync = 要求した処理の中で読んだ値。
+手順: 1.2 秒 内容 130 で要求 / 2.2 秒 200 で要求しレイアウト / 3.2 秒 90 で UIView.animate の中で要求 / 4.2 秒 150 にして要求しない。
+Header の領域の高さ = 内容 + 既定の余白 22。Footer は内容の高さ。
+
+要求後の領域の高さ (要求 1 → 2 → 3):
+| OS | Header 修正前 | Header 修正後 | Footer 修正前 | Footer 修正後 |
+|---|---|---|---|---|
+| 17.5 | 20.0 → 20.0 → 20.0 | 152.0 → 222.0 → 112.0 | 20.0 → 20.0 → 20.0 | 130.0 → 200.0 → 90.0 |
+| 18.6 | 152.0 → 222.0 → 112.0 | 152.0 → 222.0 → 112.0 | 130.0 → 200.0 → 90.0 | 130.0 → 200.0 → 90.0 |
+| 26.0 | 152.0 → 222.0 → 112.0 | 152.0 → 222.0 → 112.0 | 130.0 → 200.0 → 90.0 | 130.0 → 200.0 → 90.0 |
+| 27.0 | 152.0 → 222.0 → 112.0 | 152.0 → 222.0 → 112.0 | 130.0 → 200.0 → 90.0 | 130.0 → 200.0 → 90.0 |
+
+17.5 の修正前は 20 に潰れたまま、最後の手順まで値が変わらない (以後の行が出ていない)。18.6 / 26.0 / 27.0 は修正の前後で同じ。
+4 回目の「要求しない」変化は、修正前後・OS を問わず追従しない (観測は変化の後 2.6 秒。この change の対象外)。本体のコメントとテスト (AccessoryViewLiveProbeTests) は「Root は無効化しなくても次の表示更新で測り直される」としており、テストはレイアウトを繰り返し求めながら待っている。この検証用の画面では何も求めていない。
+
+### iOS 17.5 before
+== root 17.5 scale=3.0
+  #1 t=13 H=82.0 row0.minY=82.0
+h=130 + invalidate
+  sync: H=82.0 row0.minY=82.0
+  #26 t=430 H=20.0 row0.minY=20.0
+h=200 + invalidate + layoutNow
+  sync: H=20.0 row0.minY=20.0
+h=90 + invalidate in UIView.animate
+  sync: H=20.0 row0.minY=20.0
+h=150 no invalidate
+DONE
+== rootfooter 17.5 scale=3.0
+  #1 t=16 H=60.0 row0.minY=0.0
+h=130 + invalidate
+  sync: H=60.0 row0.minY=0.0
+  #26 t=432 H=20.0 row0.minY=0.0
+h=200 + invalidate + layoutNow
+  sync: H=20.0 row0.minY=0.0
+h=90 + invalidate in UIView.animate
+  sync: H=20.0 row0.minY=0.0
+h=150 no invalidate
+DONE
+
+### iOS 17.5 after
+== root 17.5 scale=3.0
+  #1 t=16 H=82.0 row0.minY=82.0
+h=130 + invalidate
+  sync: H=82.0 row0.minY=82.0
+  #26 t=432 H=152.0 row0.minY=152.0
+h=200 + invalidate + layoutNow
+  sync: H=222.0 row0.minY=222.0
+  #89 t=1482 H=222.0 row0.minY=222.0
+h=90 + invalidate in UIView.animate
+  sync: H=112.0 row0.minY=112.0
+  #152 t=2532 H=112.0 row0.minY=112.0
+h=150 no invalidate
+DONE
+== rootfooter 17.5 scale=3.0
+  #1 t=9 H=60.0 row0.minY=0.0
+h=130 + invalidate
+  sync: H=60.0 row0.minY=0.0
+  #26 t=426 H=130.0 row0.minY=0.0
+h=200 + invalidate + layoutNow
+  sync: H=200.0 row0.minY=0.0
+  #89 t=1476 H=200.0 row0.minY=0.0
+h=90 + invalidate in UIView.animate
+  sync: H=90.0 row0.minY=0.0
+  #152 t=2527 H=90.0 row0.minY=0.0
+h=150 no invalidate
+DONE
+
+### iOS 18.6 before
+== root 18.6 scale=3.0
+  #1 t=6 H=82.0 row0.minY=82.0
+h=130 + invalidate
+  sync: H=82.0 row0.minY=82.0
+  #27 t=456 H=152.0 row0.minY=152.0
+h=200 + invalidate + layoutNow
+  sync: H=222.0 row0.minY=222.0
+  #89 t=1489 H=222.0 row0.minY=222.0
+h=90 + invalidate in UIView.animate
+  sync: H=112.0 row0.minY=112.0
+  #152 t=2539 H=112.0 row0.minY=112.0
+h=150 no invalidate
+DONE
+== rootfooter 18.6 scale=3.0
+  #1 t=7 H=60.0 row0.minY=0.0
+h=130 + invalidate
+  sync: H=60.0 row0.minY=0.0
+  #26 t=440 H=130.0 row0.minY=0.0
+h=200 + invalidate + layoutNow
+  sync: H=200.0 row0.minY=0.0
+  #88 t=1473 H=200.0 row0.minY=0.0
+h=90 + invalidate in UIView.animate
+  sync: H=90.0 row0.minY=0.0
+  #151 t=2523 H=90.0 row0.minY=0.0
+h=150 no invalidate
+DONE
+
+### iOS 18.6 after
+== root 18.6 scale=3.0
+  #1 t=16 H=82.0 row0.minY=82.0
+h=130 + invalidate
+  sync: H=82.0 row0.minY=82.0
+  #26 t=450 H=152.0 row0.minY=152.0
+h=200 + invalidate + layoutNow
+  sync: H=222.0 row0.minY=222.0
+  #88 t=1483 H=222.0 row0.minY=222.0
+h=90 + invalidate in UIView.animate
+  sync: H=112.0 row0.minY=112.0
+  #151 t=2533 H=112.0 row0.minY=112.0
+h=150 no invalidate
+DONE
+== rootfooter 18.6 scale=3.0
+  #1 t=5 H=60.0 row0.minY=0.0
+h=130 + invalidate
+  sync: H=60.0 row0.minY=0.0
+  #26 t=439 H=130.0 row0.minY=0.0
+h=200 + invalidate + layoutNow
+  sync: H=200.0 row0.minY=0.0
+  #89 t=1489 H=200.0 row0.minY=0.0
+h=90 + invalidate in UIView.animate
+  sync: H=90.0 row0.minY=0.0
+  #152 t=2539 H=90.0 row0.minY=0.0
+h=150 no invalidate
+DONE
+
+### iOS 26.0 before
+== root 26.0 scale=3.0
+  #1 t=3 H=82.0 row0.minY=82.0
+h=130 + invalidate
+  sync: H=82.0 row0.minY=82.0
+  #28 t=469 H=152.0 row0.minY=152.0
+h=200 + invalidate + layoutNow
+  sync: H=222.0 row0.minY=222.0
+  #90 t=1503 H=222.0 row0.minY=222.0
+h=90 + invalidate in UIView.animate
+  sync: H=112.0 row0.minY=112.0
+  #153 t=2553 H=112.0 row0.minY=112.0
+h=150 no invalidate
+DONE
+== rootfooter 26.0 scale=3.0
+  #1 t=7 H=60.0 row0.minY=0.0
+h=130 + invalidate
+  sync: H=60.0 row0.minY=0.0
+  #27 t=457 H=130.0 row0.minY=0.0
+h=200 + invalidate + layoutNow
+  sync: H=200.0 row0.minY=0.0
+  #89 t=1490 H=200.0 row0.minY=0.0
+h=90 + invalidate in UIView.animate
+  sync: H=90.0 row0.minY=0.0
+  #152 t=2540 H=90.0 row0.minY=0.0
+h=150 no invalidate
+DONE
+
+### iOS 26.0 after
+== root 26.0 scale=3.0
+  #1 t=15 H=82.0 row0.minY=82.0
+h=130 + invalidate
+  sync: H=82.0 row0.minY=82.0
+  #26 t=448 H=152.0 row0.minY=152.0
+h=200 + invalidate + layoutNow
+  sync: H=222.0 row0.minY=222.0
+  #88 t=1481 H=222.0 row0.minY=222.0
+h=90 + invalidate in UIView.animate
+  sync: H=112.0 row0.minY=112.0
+  #151 t=2531 H=112.0 row0.minY=112.0
+h=150 no invalidate
+DONE
+== rootfooter 26.0 scale=3.0
+  #1 t=3 H=60.0 row0.minY=0.0
+h=130 + invalidate
+  sync: H=60.0 row0.minY=0.0
+  #27 t=453 H=130.0 row0.minY=0.0
+h=200 + invalidate + layoutNow
+  sync: H=200.0 row0.minY=0.0
+  #89 t=1486 H=200.0 row0.minY=0.0
+h=90 + invalidate in UIView.animate
+  sync: H=90.0 row0.minY=0.0
+  #152 t=2536 H=90.0 row0.minY=0.0
+h=150 no invalidate
+DONE
+
+### iOS 27.0 before
+== root 27.0 scale=3.0
+  #1 t=16 H=82.0 row0.minY=82.0
+h=130 + invalidate
+  sync: H=82.0 row0.minY=82.0
+  #26 t=448 H=152.0 row0.minY=152.0
+h=200 + invalidate + layoutNow
+  sync: H=222.0 row0.minY=222.0
+  #88 t=1481 H=222.0 row0.minY=222.0
+h=90 + invalidate in UIView.animate
+  sync: H=112.0 row0.minY=112.0
+  #151 t=2531 H=112.0 row0.minY=112.0
+h=150 no invalidate
+DONE
+== rootfooter 27.0 scale=3.0
+  #1 t=16 H=60.0 row0.minY=0.0
+h=130 + invalidate
+  sync: H=60.0 row0.minY=0.0
+  #26 t=449 H=130.0 row0.minY=0.0
+h=200 + invalidate + layoutNow
+  sync: H=200.0 row0.minY=0.0
+  #88 t=1483 H=200.0 row0.minY=0.0
+h=90 + invalidate in UIView.animate
+  sync: H=90.0 row0.minY=0.0
+  #151 t=2533 H=90.0 row0.minY=0.0
+h=150 no invalidate
+DONE
+
+### iOS 27.0 after
+== root 27.0 scale=3.0
+  #1 t=5 H=82.0 row0.minY=82.0
+h=130 + invalidate
+  sync: H=82.0 row0.minY=82.0
+  #26 t=438 H=152.0 row0.minY=152.0
+h=200 + invalidate + layoutNow
+  sync: H=222.0 row0.minY=222.0
+  #88 t=1471 H=222.0 row0.minY=222.0
+h=90 + invalidate in UIView.animate
+  sync: H=112.0 row0.minY=112.0
+  #151 t=2522 H=112.0 row0.minY=112.0
+h=150 no invalidate
+DONE
+== rootfooter 27.0 scale=3.0
+  #1 t=0 H=60.0 row0.minY=0.0
+h=130 + invalidate
+  sync: H=60.0 row0.minY=0.0
+  #27 t=450 H=130.0 row0.minY=0.0
+h=200 + invalidate + layoutNow
+  sync: H=200.0 row0.minY=0.0
+  #89 t=1484 H=200.0 row0.minY=0.0
+h=90 + invalidate in UIView.animate
+  sync: H=90.0 row0.minY=0.0
+  #152 t=2534 H=90.0 row0.minY=0.0
+h=150 no invalidate
+DONE

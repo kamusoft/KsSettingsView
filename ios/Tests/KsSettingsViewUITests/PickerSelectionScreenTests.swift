@@ -157,6 +157,152 @@ final class PickerSelectionScreenTests: XCTestCase {
         XCTAssertEqual(vc.tableView.tintColor, UIColor.brown)
     }
 
+    // MARK: - 候補行の区切り線
+
+    /// 行に載っている区切り線の矩形（行の座標系）。
+    private func separatorFrames(_ cell: UITableViewCell) -> [CGRect] {
+        return cell.subviews
+            .filter { view in
+                view !== cell.contentView && view !== cell.backgroundView
+                    && view !== cell.selectedBackgroundView && view !== cell.accessoryView
+            }
+            .filter { !$0.isHidden && $0.frame.height > 0 && $0.frame.height <= 1.01 && $0.frame.width > 200 }
+            .map(\.frame)
+            .sorted { $0.minY < $1.minY }
+    }
+
+    /// 表示中の全行の区切り線が 1 物理 px で、行の端に接していることを確かめる。
+    private func assertRowHairlines(
+        _ vc: PickerListViewController,
+        _ context: String,
+        file: StaticString = #filePath,
+        line: UInt = #line
+    ) {
+        let rows = vc.tableView.indexPathsForVisibleRows ?? []
+        XCTAssertFalse(rows.isEmpty, "\(context): 表示中の行が無い", file: file, line: line)
+        for indexPath in rows {
+            guard let cell = vc.tableView.cellForRow(at: indexPath) else { continue }
+            let hairline = 1 / cell.traitCollection.displayScale
+            let frames = separatorFrames(cell)
+            // 先頭の行だけが上端の線を持つ。
+            XCTAssertEqual(
+                frames.count, indexPath.row == 0 ? 2 : 1, "\(context): 行 \(indexPath.row) の線の本数",
+                file: file, line: line
+            )
+            for frame in frames {
+                XCTAssertEqual(
+                    frame.height, hairline, accuracy: 0.01, "\(context): 行 \(indexPath.row) の線の太さ",
+                    file: file, line: line
+                )
+            }
+            if let bottom = frames.last {
+                XCTAssertEqual(
+                    bottom.maxY, cell.bounds.maxY, accuracy: 0.01, "\(context): 行 \(indexPath.row) の下端の線",
+                    file: file, line: line
+                )
+            }
+            if indexPath.row == 0, let top = frames.first {
+                XCTAssertEqual(top.minY, 0, accuracy: 0.01, "\(context): 先頭の行の上端の線", file: file, line: line)
+            }
+        }
+    }
+
+    /// 選択面を、提示時と同じくナビゲーションバー付きで window に載せて行を実体化する。
+    private func hostInWindow(_ vc: PickerListViewController) -> UIWindow {
+        let window = UIWindow(frame: CGRect(x: 0, y: 0, width: 375, height: 700))
+        window.rootViewController = UINavigationController(rootViewController: vc)
+        window.makeKeyAndVisible()
+        window.layoutIfNeeded()
+        vc.view.layoutIfNeeded()
+        return window
+    }
+
+    func test_選択面_候補行の区切り線は1物理pxで行の端に接する() throws {
+        // 文字サイズで行の高さが端数になる場合も含めて確かめる。
+        for fontSize: CGFloat in [13, 17, 21.5, 30] {
+            let vc = try makeScreenViaWiring(
+                cell: singleCell(selectedIndex: 0), theme: Theme(cellTitleFontSize: fontSize)
+            )
+            let window = hostInWindow(vc)
+            defer { window.isHidden = true }
+            assertRowHairlines(vc, "fontSize \(fontSize)")
+        }
+    }
+
+    func test_選択面_副表示のある行とスクロール後も区切り線は1物理px() throws {
+        let items = (0..<40).map { PickerItem(text: "候補 \($0)", subText: "説明 \($0)") }
+        let vc = try makeScreenViaWiring(cell: itemCell(items: items, selectedIndex: nil))
+        let window = hostInWindow(vc)
+        defer { window.isHidden = true }
+        assertRowHairlines(vc, "初期表示")
+
+        vc.tableView.scrollToRow(at: IndexPath(row: 39, section: 0), at: .bottom, animated: false)
+        vc.tableView.layoutIfNeeded()
+        XCTAssertNotNil(vc.tableView.cellForRow(at: IndexPath(row: 39, section: 0)))
+        assertRowHairlines(vc, "末尾までスクロール")
+
+        vc.tableView.scrollToRow(at: IndexPath(row: 0, section: 0), at: .top, animated: false)
+        vc.tableView.layoutIfNeeded()
+        assertRowHairlines(vc, "先頭へ戻る")
+    }
+
+    func test_選択面_選択の切替とreload後も区切り線は1物理px() throws {
+        let vc = try makeScreenViaWiring(cell: multiCell(selectedIndices: [1]))
+        let window = hostInWindow(vc)
+        defer { window.isHidden = true }
+
+        let first = IndexPath(row: 0, section: 0)
+        vc.tableView.cellForRow(at: first)?.setHighlighted(true, animated: false)
+        vc.tableView.layoutIfNeeded()
+        assertRowHairlines(vc, "ハイライト中")
+        vc.tableView.cellForRow(at: first)?.setHighlighted(false, animated: false)
+
+        vc._simulateSelect(0)
+        vc.tableView.layoutIfNeeded()
+        assertRowHairlines(vc, "選択後")
+
+        vc.tableView.reloadData()
+        vc.tableView.layoutIfNeeded()
+        assertRowHairlines(vc, "reload 後")
+    }
+
+    func test_選択面_displayScaleが上がっても下がっても区切り線は1物理px() throws {
+        guard #available(iOS 17.0, *) else { throw XCTSkip("traitOverrides は iOS 17 以降") }
+        let vc = try makeScreenViaWiring(cell: singleCell())
+        let window = hostInWindow(vc)
+        defer { window.isHidden = true }
+
+        // 端末の scale がどちらでも、上がる方向と下がる方向の両方を通る。
+        for scale: CGFloat in [2, 3, 2] {
+            vc.tableView.traitOverrides.displayScale = scale
+            awaitCondition("displayScale \(scale) の反映", actual: {
+                "\(vc.tableView.visibleCells.map { self.separatorFrames($0) })"
+            }) {
+                window.layoutIfNeeded()
+                let frames = vc.tableView.visibleCells.flatMap { self.separatorFrames($0) }
+                return !frames.isEmpty && frames.allSatisfy { abs($0.height - 1 / scale) < 0.01 }
+            }
+            assertRowHairlines(vc, "displayScale \(scale)")
+        }
+    }
+
+    func test_選択面_非表示や高さ0のviewは膨らませない() throws {
+        let vc = try makeScreenViaWiring(cell: singleCell())
+        let window = hostInWindow(vc)
+        defer { window.isHidden = true }
+        let cell = try XCTUnwrap(vc.tableView.cellForRow(at: IndexPath(row: 1, section: 0)))
+        let hidden = UIView(frame: CGRect(x: 0, y: 0, width: 300, height: 0.1))
+        hidden.isHidden = true
+        let empty = UIView(frame: CGRect(x: 0, y: 0, width: 300, height: 0))
+        cell.addSubview(hidden)
+        cell.addSubview(empty)
+
+        layoutNow(cell)
+
+        XCTAssertEqual(hidden.frame.height, 0.1, accuracy: 0.001)
+        XCTAssertEqual(empty.frame.height, 0)
+    }
+
     // MARK: - 配線の検証 seam
 
     func test_選択面_presentPickerModal経由でCellStyleとThemeとCell固有accentが渡る() throws {

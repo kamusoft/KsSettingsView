@@ -708,54 +708,44 @@ final class CustomCellTests: XCTestCase {
     /// content を差し替えて再バインドする経路とは別に、builder が返す View が自分の状態で
     /// サイズを変える形（利用者が `@State` で書く最も自然な形）でも行高さが追従する。
     /// この経路では CustomCell の等価性は変わらず、DSL の差分検出も再バインドを発行しない。
-    func test_content同値のままbuilder内部の状態変化で行高さが追従する() {
-        let theme = Theme(hasUnevenRows: true)
+    func test_content同値のままbuilder内部の状態変化で行高さが伸びる() {
+        assertRowHeightFollowsBuilderState(expanding: true)
+    }
+
+    /// 折りたたみ方向にも追従する。
+    ///
+    /// 伸ばす検証と 1 つの行で続けて行わない。ホストアプリを持たないテストプロセスでは、hosted View の
+    /// 大きさの変化が最初の数回（iOS 17.5 では 1 回）しか行へ伝わらず、ライブラリを使わない一覧でも
+    /// 同じになる。
+    func test_content同値のままbuilder内部の状態変化で行高さが縮む() {
+        assertRowHeightFollowsBuilderState(expanding: false)
+    }
+
+    private func assertRowHeightFollowsBuilderState(
+        expanding: Bool,
+        file: StaticString = #filePath,
+        line: UInt = #line
+    ) {
         let toggle = CustomCellHeightToggle()
+        toggle.isExpanded = !expanding
         let cell = CustomCell(content: "不変") { _ in
             CustomCellSelfResizingContent(toggle: toggle)
         }
-        let (_, cv, _) = hostController(cells: [cell], theme: theme)
+        let (_, cv, _) = hostController(cells: [cell], theme: Theme(hasUnevenRows: true))
         let path = IndexPath(item: 0, section: 0)
-
-        guard let collapsed = cv.cellForItem(at: path)?.frame.height else {
-            XCTFail("セル frame.height を取得できない")
-            return
-        }
+        func rowHeight() -> CGFloat? { cv.cellForItem(at: path)?.frame.height }
+        XCTAssertEqual(rowHeight() ?? .nan, expanding ? 60 : 240, accuracy: 0.5,
+                       "前提: 変える前の content の高さで確定している", file: file, line: line)
 
         // 再バインド API を一切呼ばず、builder 内部の状態だけを動かす。
-        toggle.isExpanded = true
+        toggle.isExpanded = expanding
         awaitCondition(
-            "builder 内部の状態変化で行高さが伸びる",
+            "builder 内部の状態変化への行高さの追従",
             in: cv,
-            actual: { "行高さ = \(String(describing: cv.cellForItem(at: path)?.frame.height))" },
-            until: { (cv.cellForItem(at: path)?.frame.height ?? 0) > collapsed + 100 }
-        )
-
-        guard let expanded = cv.cellForItem(at: path)?.frame.height else {
-            XCTFail("セル frame.height を取得できない")
-            return
-        }
-        XCTAssertGreaterThan(
-            expanded, collapsed + 100,
-            "再計測 API を呼ばずに行高さが content の新しいサイズへ追従する"
-            + "（実測 collapsed=\(collapsed)pt / expanded=\(expanded)pt）"
-        )
-
-        // 折りたたみ方向にも追従する。
-        toggle.isExpanded = false
-        awaitCondition(
-            "builder 内部の状態変化で行高さが縮む",
-            in: cv,
-            actual: { "行高さ = \(String(describing: cv.cellForItem(at: path)?.frame.height))" },
-            until: { (cv.cellForItem(at: path)?.frame.height ?? 0) < expanded - 100 }
-        )
-        guard let recollapsed = cv.cellForItem(at: path)?.frame.height else {
-            XCTFail("セル frame.height を取得できない")
-            return
-        }
-        XCTAssertLessThan(
-            recollapsed, expanded - 100,
-            "縮む方向にも追従する（実測 \(recollapsed)pt）"
+            actual: { "行高さ = \(String(describing: rowHeight()))" },
+            file: file,
+            line: line,
+            until: { abs((rowHeight() ?? .nan) - (expanding ? 240 : 60)) <= 0.5 }
         )
     }
 

@@ -56,10 +56,11 @@ public final class KsBridgeCustomCell: KsBridgeCell {
         //
         // 埋め込みの identity は内容の世代に結び付ける。世代が同じ間の再バインドでは埋め込みが
         // 作り直されず view インスタンスが維持され、世代が変わったときだけ作り直されて新しい
-        // view へ差し替わる。
+        // view へ差し替わる。差し替えの出入りには遷移を付けない。既定の遷移 (フェード) が付くと、
+        // iOS 17.5 では外れる側の view が不透明度 0 のまま行に残る。
         let builder: (String) -> AnyView = { token in
             guard let content else { return AnyView(EmptyView().id(token)) }
-            return AnyView(KsBridgeCellContentView(view: content).id(token))
+            return AnyView(KsBridgeCellContentView(view: content).transition(.identity).id(token))
         }
 
         return CustomCell(

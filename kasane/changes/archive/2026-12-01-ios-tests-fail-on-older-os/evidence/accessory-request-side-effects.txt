@@ -1,0 +1,260 @@
+検証用の画面を実アプリで動かした記録 (修正サイクル 1)。before = 03bfb5d、after = 提出コード。17.5 の after を、17.5 の before と 18.6 の after と比べる。
+
+## 2. 表示中の Cell の状態 (state)
+入力欄にフォーカスし、marked text「にほん」を入力中の状態にし、CommandCell を選択 + 押下状態にしてから、Root Header → Section Header → 30 フレーム連続の Root Header を要求する。
+fr = first responder、marked = 変換中の文字、caret = 末尾からの位置、tfID / entryID / cmdID = 入力欄・行・行の実体の識別 (同じ値なら作り直されていない)、hl / sel = 押下 / 選択、custom = CustomCell の onAppear 回数 / @State の値。
+IME は実キーボードの操作ではなく UITextField.setMarkedText で作った変換中の状態。
+
+### 17.5 before
+== state 17.5 scale=3.0
+before fr=true text=abcにほん marked=にほん caret=6 tfID=27802 entryID=18497 cmdID=46879 hl=true sel=true selItems=[[0, 2]] custom=1/1 RH=82.0 y=-59.0
+sync   fr=true text=abcにほん marked=にほん caret=6 tfID=27802 entryID=18497 cmdID=46879 hl=true sel=true selItems=[[0, 2]] custom=1/1 RH=82.0 y=-59.0
+after  fr=true text=abcにほん marked=にほん caret=6 tfID=27802 entryID=18497 cmdID=46879 hl=true sel=true selItems=[[0, 2]] custom=1/1 RH=132.0 y=-59.0
+after2 fr=true text=abcにほん marked=にほん caret=6 tfID=27802 entryID=18497 cmdID=46879 hl=true sel=true selItems=[[0, 2]] custom=1/1 RH=20.0 y=-59.0
+after30 fr=true text=abcにほん marked=にほん caret=6 tfID=27802 entryID=18497 cmdID=46879 hl=true sel=true selItems=[[0, 2]] custom=1/1 RH=111.0 y=-59.0
+
+### 17.5 after
+== state 17.5 scale=3.0
+before fr=true text=abcにほん marked=にほん caret=6 tfID=43405 entryID=60669 cmdID=61569 hl=true sel=true selItems=[[0, 2]] custom=1/1 RH=82.0 y=-59.0
+sync   fr=true text=abcにほん marked=にほん caret=6 tfID=43405 entryID=60669 cmdID=61569 hl=true sel=true selItems=[[0, 2]] custom=1/1 RH=82.0 y=-59.0
+after  fr=true text=abcにほん marked=にほん caret=6 tfID=43405 entryID=60669 cmdID=61569 hl=true sel=true selItems=[[0, 2]] custom=1/1 RH=132.0 y=-59.0
+after2 fr=true text=abcにほん marked=にほん caret=6 tfID=43405 entryID=60669 cmdID=61569 hl=true sel=true selItems=[[0, 2]] custom=1/1 RH=132.0 y=-59.0
+after30 fr=true text=abcにほん marked=にほん caret=6 tfID=43405 entryID=60669 cmdID=61569 hl=true sel=true selItems=[[0, 2]] custom=1/1 RH=111.0 y=-59.0
+
+### 18.6 before
+== state 18.6 scale=3.0
+before fr=true text=abcにほん marked=にほん caret=6 tfID=28805 entryID=34203 cmdID=22425 hl=true sel=true selItems=[[0, 2]] custom=1/1 RH=82.0 y=-59.0
+sync   fr=true text=abcにほん marked=にほん caret=6 tfID=28805 entryID=34203 cmdID=22425 hl=true sel=true selItems=[[0, 2]] custom=1/1 RH=82.0 y=-59.0
+after  fr=true text=abcにほん marked=にほん caret=6 tfID=28805 entryID=34203 cmdID=22425 hl=true sel=true selItems=[[0, 2]] custom=1/1 RH=132.0 y=-59.0
+after2 fr=true text=abcにほん marked=にほん caret=6 tfID=28805 entryID=34203 cmdID=22425 hl=true sel=true selItems=[[0, 2]] custom=1/1 RH=132.0 y=-59.0
+after30 fr=true text=abcにほん marked=にほん caret=6 tfID=28805 entryID=34203 cmdID=22425 hl=true sel=true selItems=[[0, 2]] custom=1/1 RH=111.0 y=-59.0
+
+### 18.6 after
+== state 18.6 scale=3.0
+before fr=true text=abcにほん marked=にほん caret=6 tfID=8533 entryID=42493 cmdID=21155 hl=true sel=true selItems=[[0, 2]] custom=1/1 RH=82.0 y=-59.0
+sync   fr=true text=abcにほん marked=にほん caret=6 tfID=8533 entryID=42493 cmdID=21155 hl=true sel=true selItems=[[0, 2]] custom=1/1 RH=82.0 y=-59.0
+after  fr=true text=abcにほん marked=にほん caret=6 tfID=8533 entryID=42493 cmdID=21155 hl=true sel=true selItems=[[0, 2]] custom=1/1 RH=132.0 y=-59.0
+after2 fr=true text=abcにほん marked=にほん caret=6 tfID=8533 entryID=42493 cmdID=21155 hl=true sel=true selItems=[[0, 2]] custom=1/1 RH=132.0 y=-59.0
+after30 fr=true text=abcにほん marked=にほん caret=6 tfID=8533 entryID=42493 cmdID=21155 hl=true sel=true selItems=[[0, 2]] custom=1/1 RH=111.0 y=-59.0
+
+## 3. 更新アニメーション・スクロール命令の最中と、毎フレームの要求 (anim)
+insert / remove = 行の挿入 / 削除のアニメーションの最中に 2 回要求。scroll = scrollToEnd(animated:) の最中に 2 回要求。everyframe = その後 60 フレーム連続で高さを変えて要求 (insert は途中でもう 1 行挿入)。
+overlap = 行の重なり。cells = 表示中の行 (section-item@位置)。
+
+### 17.5 before
+== anim 17.5 scale=3.0
+insert end y=-59.0 h=1949.7 RH=122.0 items=[5, 4, 4, 4, 4, 4, 4, 4] cells=0-0@142.0 0-1@190.0 0-2@238.0 0-3@286.0 0-4@334.0 1-0@424.0 1-1@472.0 1-2@520.0 1-3@568.0 2-0@658.0 2-1@706.0 2-2@754.0 overlap=false trace=122.0,142.0
+insert everyframe end y=-59.0 h=2012.7 RH=141.0 items=[6, 4, 4, 4, 4, 4, 4, 4] cells=0-0@161.0 0-1@209.0 0-2@257.0 0-3@305.0 0-4@353.0 0-5@401.0 1-0@491.0 1-1@539.0 1-2@587.0 1-3@635.0 2-0@725.0 2-1@773.0 overlap=false
+== anim 17.5 scale=3.0
+remove end y=-59.0 h=1860.0 RH=122.0 items=[4, 3, 4, 4, 4, 4, 4, 4] cells=0-0@142.0 0-1@190.0 0-2@238.0 0-3@286.0 1-0@376.0 1-1@424.0 1-2@472.0 2-0@562.0 2-1@610.0 2-2@658.0 2-3@706.0 overlap=false trace=122.0,142.0
+remove everyframe end y=-59.0 h=1875.0 RH=141.0 items=[4, 3, 4, 4, 4, 4, 4, 4] cells=0-0@161.0 0-1@209.0 0-2@257.0 0-3@305.0 1-0@395.0 1-1@443.0 1-2@491.0 2-0@581.0 2-1@629.0 2-2@677.0 2-3@725.0 overlap=false
+== anim 17.5 scale=3.0
+scroll end y=1160.7 h=1978.7 RH=-1.0 items=[4, 4, 4, 4, 4, 4, 4, 4] cells=4-1@1127.7 4-2@1175.7 4-3@1223.7 5-0@1315.3 5-1@1363.3 5-2@1411.3 5-3@1459.3 6-0@1551.0 6-1@1599.0 6-2@1647.0 6-3@1695.0 7-0@1786.7 7-1@1834.7 7-2@1882.7 7-3@1930.7 overlap=false trace=122.0,142.0
+scroll everyframe end y=988.0 h=1806.0 RH=-1.0 items=[4, 4, 4, 4, 4, 4, 4, 4] cells=4-1@960.0 4-2@1008.0 4-3@1056.0 5-0@1146.0 5-1@1194.0 5-2@1242.0 5-3@1290.0 6-0@1380.0 6-1@1428.0 6-2@1476.0 6-3@1524.0 7-0@1614.0 7-1@1662.0 7-2@1710.0 7-3@1758.0 overlap=false
+
+### 17.5 after
+== anim 17.5 scale=3.0
+insert end y=-59.0 h=1973.0 RH=122.0 items=[5, 4, 4, 4, 4, 4, 4, 4] cells=0-0@162.0 0-1@210.0 0-2@258.0 0-3@306.0 0-4@354.0 1-0@445.7 1-1@493.7 1-2@541.7 1-3@589.7 2-0@681.3 2-1@729.3 2-2@777.3 overlap=false trace=122.0,162.0
+insert everyframe end y=-59.0 h=2032.0 RH=141.0 items=[6, 4, 4, 4, 4, 4, 4, 4] cells=0-0@181.0 0-1@229.0 0-2@277.0 0-3@325.0 0-4@373.0 0-5@421.0 1-0@512.7 1-1@560.7 1-2@608.7 1-3@656.7 2-0@748.3 overlap=false
+== anim 17.5 scale=3.0
+remove end y=-59.0 h=1885.0 RH=122.0 items=[4, 3, 4, 4, 4, 4, 4, 4] cells=0-0@162.0 0-1@210.0 0-2@258.0 0-3@306.0 1-0@397.7 1-1@445.7 1-2@493.7 2-0@585.3 2-1@633.3 2-2@681.3 2-3@729.3 overlap=false trace=122.0,162.0
+remove everyframe end y=-59.0 h=1900.0 RH=141.0 items=[4, 3, 4, 4, 4, 4, 4, 4] cells=0-0@181.0 0-1@229.0 0-2@277.0 0-3@325.0 1-0@416.7 1-1@464.7 1-2@512.7 2-0@604.3 2-1@652.3 2-2@700.3 2-3@748.3 overlap=false
+== anim 17.5 scale=3.0
+scroll end y=1185.7 h=2003.7 RH=-1.0 items=[4, 4, 4, 4, 4, 4, 4, 4] cells=4-1@1152.7 4-2@1200.7 4-3@1248.7 5-0@1340.3 5-1@1388.3 5-2@1436.3 5-3@1484.3 6-0@1576.0 6-1@1624.0 6-2@1672.0 6-3@1720.0 7-0@1811.7 7-1@1859.7 7-2@1907.7 7-3@1955.7 overlap=false trace=122.0,162.0
+scroll everyframe end y=993.0 h=1811.0 RH=-1.0 items=[4, 4, 4, 4, 4, 4, 4, 4] cells=4-1@960.0 4-2@1008.0 4-3@1056.0 5-0@1147.7 5-1@1195.7 5-2@1243.7 5-3@1291.7 6-0@1383.3 6-1@1431.3 6-2@1479.3 6-3@1527.3 7-0@1619.0 7-1@1667.0 7-2@1715.0 7-3@1763.0 overlap=false
+
+### 18.6 before
+== anim 18.6 scale=3.0
+insert end y=-59.0 h=1973.0 RH=122.0 items=[5, 4, 4, 4, 4, 4, 4, 4] cells=0-0@162.0 0-1@210.0 0-2@258.0 0-3@306.0 0-4@354.0 1-0@445.7 1-1@493.7 1-2@541.7 1-3@589.7 2-0@681.3 2-1@729.3 2-2@777.3 overlap=false trace=122.0,162.0
+insert everyframe end y=-59.0 h=2032.0 RH=141.0 items=[6, 4, 4, 4, 4, 4, 4, 4] cells=0-0@181.0 0-1@229.0 0-2@277.0 0-3@325.0 0-4@373.0 0-5@421.0 1-0@512.7 1-1@560.7 1-2@608.7 1-3@656.7 2-0@748.3 overlap=false
+== anim 18.6 scale=3.0
+remove end y=-59.0 h=1885.0 RH=122.0 items=[4, 3, 4, 4, 4, 4, 4, 4] cells=0-0@162.0 0-1@210.0 0-2@258.0 0-3@306.0 1-0@397.7 1-1@445.7 1-2@493.7 2-0@585.3 2-1@633.3 2-2@681.3 2-3@729.3 overlap=false trace=122.0,162.0
+remove everyframe end y=-59.0 h=1900.0 RH=141.0 items=[4, 3, 4, 4, 4, 4, 4, 4] cells=0-0@181.0 0-1@229.0 0-2@277.0 0-3@325.0 1-0@416.7 1-1@464.7 1-2@512.7 2-0@604.3 2-1@652.3 2-2@700.3 2-3@748.3 overlap=false
+== anim 18.6 scale=3.0
+scroll end y=1185.7 h=2003.7 RH=-1.0 items=[4, 4, 4, 4, 4, 4, 4, 4] cells=4-1@1152.7 4-2@1200.7 4-3@1248.7 5-0@1340.3 5-1@1388.3 5-2@1436.3 5-3@1484.3 6-0@1576.0 6-1@1624.0 6-2@1672.0 6-3@1720.0 7-0@1811.7 7-1@1859.7 7-2@1907.7 7-3@1955.7 overlap=false trace=122.0,162.0
+scroll everyframe end y=993.0 h=1811.0 RH=-1.0 items=[4, 4, 4, 4, 4, 4, 4, 4] cells=4-1@960.0 4-2@1008.0 4-3@1056.0 5-0@1147.7 5-1@1195.7 5-2@1243.7 5-3@1291.7 6-0@1383.3 6-1@1431.3 6-2@1479.3 6-3@1527.3 7-0@1619.0 7-1@1667.0 7-2@1715.0 7-3@1763.0 overlap=false
+
+### 18.6 after
+== anim 18.6 scale=3.0
+insert end y=-59.0 h=1973.0 RH=122.0 items=[5, 4, 4, 4, 4, 4, 4, 4] cells=0-0@162.0 0-1@210.0 0-2@258.0 0-3@306.0 0-4@354.0 1-0@445.7 1-1@493.7 1-2@541.7 1-3@589.7 2-0@681.3 2-1@729.3 2-2@777.3 overlap=false trace=122.0,162.0
+insert everyframe end y=-59.0 h=2032.0 RH=141.0 items=[6, 4, 4, 4, 4, 4, 4, 4] cells=0-0@181.0 0-1@229.0 0-2@277.0 0-3@325.0 0-4@373.0 0-5@421.0 1-0@512.7 1-1@560.7 1-2@608.7 1-3@656.7 2-0@748.3 overlap=false
+== anim 18.6 scale=3.0
+remove end y=-59.0 h=1885.0 RH=122.0 items=[4, 3, 4, 4, 4, 4, 4, 4] cells=0-0@162.0 0-1@210.0 0-2@258.0 0-3@306.0 1-0@397.7 1-1@445.7 1-2@493.7 2-0@585.3 2-1@633.3 2-2@681.3 2-3@729.3 overlap=false trace=122.0,162.0
+remove everyframe end y=-59.0 h=1900.0 RH=141.0 items=[4, 3, 4, 4, 4, 4, 4, 4] cells=0-0@181.0 0-1@229.0 0-2@277.0 0-3@325.0 1-0@416.7 1-1@464.7 1-2@512.7 2-0@604.3 2-1@652.3 2-2@700.3 2-3@748.3 overlap=false
+== anim 18.6 scale=3.0
+scroll end y=1185.7 h=2003.7 RH=-1.0 items=[4, 4, 4, 4, 4, 4, 4, 4] cells=4-1@1152.7 4-2@1200.7 4-3@1248.7 5-0@1340.3 5-1@1388.3 5-2@1436.3 5-3@1484.3 6-0@1576.0 6-1@1624.0 6-2@1672.0 6-3@1720.0 7-0@1811.7 7-1@1859.7 7-2@1907.7 7-3@1955.7 overlap=false trace=122.0,162.0
+scroll everyframe end y=993.0 h=1811.0 RH=-1.0 items=[4, 4, 4, 4, 4, 4, 4, 4] cells=4-1@960.0 4-2@1008.0 4-3@1056.0 5-0@1147.7 5-1@1195.7 5-2@1243.7 5-3@1291.7 6-0@1383.3 6-1@1431.3 6-2@1479.3 6-3@1527.3 7-0@1619.0 7-1@1667.0 7-2@1715.0 7-3@1763.0 overlap=false
+
+17.5 の after は 18.6 の after と最終の位置・行数・高さが一致し、重なりは無い。17.5 の before は text の Section Header / Footer と Section Header が 20 に潰れた分だけ上へずれている。
+
+## 4. 長い一覧 (1200 行) の途中での要求 (long)
+first / last = 画面上の先頭 / 末尾の行と、画面上の位置。最後に対象の無い要求 (未知の Section) を出しても変わらない。
+
+### 17.5 before
+== long 17.5 scale=3.0
+  #1 t=15 y=-59.0 first=(0, 0, 181.0) last=(0, 13, 825.0) SH1=-1.0
+scroll to boundary
+  #11 t=201 y=17510.7 first=(0, 393, -0.7) last=(1, 9, 846.3) SH1=45.0
+SH1 -> 90 (visible)
+  #50 t=848 y=17332.7 first=(0, 393, -0.7) last=(1, 8, 843.3) SH1=90.0
+RH request (offscreen)
+  #88 t=1481 y=17332.7 first=(0, 393, -0.7) last=(1, 9, 821.3) SH1=20.0
+unknown section request
+back to top
+  #163 t=2743 y=-59.0 first=(0, 0, 221.0) last=(0, 12, 813.0) SH1=-1.0
+top RH=122.0 SH0=40.0
+
+### 17.5 after
+== long 17.5 scale=3.0
+  #1 t=17 y=-59.0 first=(0, 0, 181.0) last=(0, 13, 825.0) SH1=-1.0
+scroll to boundary
+  #12 t=208 y=17510.7 first=(0, 393, -0.7) last=(1, 9, 846.3) SH1=45.0
+SH1 -> 90 (visible)
+  #51 t=849 y=17332.7 first=(0, 393, -0.7) last=(1, 8, 843.3) SH1=90.0
+RH request (offscreen)
+unknown section request
+back to top
+  #164 t=2738 y=-59.0 first=(0, 0, 221.0) last=(0, 12, 813.0) SH1=-1.0
+top RH=122.0 SH0=40.0
+
+### 18.6 before
+== long 18.6 scale=3.0
+  #1 t=3 y=-59.0 first=(0, 0, 181.0) last=(0, 13, 825.0) SH1=-1.0
+scroll to boundary
+  #12 t=209 y=17510.7 first=(0, 393, -0.7) last=(1, 9, 846.3) SH1=45.0
+SH1 -> 90 (visible)
+  #50 t=868 y=17332.7 first=(0, 393, -0.7) last=(1, 8, 843.3) SH1=90.0
+RH request (offscreen)
+unknown section request
+back to top
+  #162 t=2735 y=-59.0 first=(0, 393, 17391.0) last=(1, 8, 18235.0) SH1=90.0
+  #163 t=2751 y=-59.0 first=(0, 0, 221.0) last=(0, 12, 813.0) SH1=-1.0
+top RH=122.0 SH0=40.0
+
+### 18.6 after
+== long 18.6 scale=3.0
+  #1 t=19 y=-59.0 first=(0, 0, 181.0) last=(0, 13, 825.0) SH1=-1.0
+scroll to boundary
+  #11 t=203 y=17510.7 first=(0, 393, -0.7) last=(1, 9, 846.3) SH1=45.0
+SH1 -> 90 (visible)
+  #50 t=866 y=17332.7 first=(0, 393, -0.7) last=(1, 8, 843.3) SH1=90.0
+RH request (offscreen)
+unknown section request
+back to top
+  #162 t=2733 y=-59.0 first=(0, 393, 17391.0) last=(1, 8, 18235.0) SH1=90.0
+  #163 t=2749 y=-59.0 first=(0, 0, 221.0) last=(0, 12, 813.0) SH1=-1.0
+top RH=122.0 SH0=40.0
+
+## 5. 未解決: 17.5 で、アニメーションなしで跳んだ直後の要求で、表示中の行が動く (drift)
+高さの違う CustomCell を含む 200 行の一覧で、scrollToItem(animated: false) で途中へ跳び (間の行は一度も表示されず推定高さのまま)、
+その位置で再計測を要求する。画面上の位置 (frame の行の @ の値) が、17.5 では before も after も同じだけ動く (行 1-2 が 510 → -26)。
+18.6 / 26.0 / 27.0 では動かない。6d64c10 (change の修正前) の 17.5 でも同じで、この change の前からある。
+contentOffset を 60pt ずつ動かして間の行を表示しながら送った場合は、17.5 でも 1 回目の要求では動かない。
+要求を繰り返しながら送ると、全行を表示していても 2 回目以降で動く (review-002 の実測)。再計測の要求が Root でも Section でも、1 回でも起きる。
+layout 全体の無効化・対象 + 表示中の supplementary を並べた無効化のどちらでも同じ。
+
+### 17.5 before
+[03bfb5d rh]
+   frame rows=0-94@-46 0-95@1 0-96@49 n=16 y=4596 boundsY=4596
+   frame rows=1-2@-26 1-3@21 1-4@69 n=19 y=4596 boundsY=4596
+   frame rows=1-2@-26 1-3@21 1-4@69 n=19 y=4596 boundsY=4596
+   frame rows=1-2@-26 1-3@21 1-4@69 n=19 y=4596 boundsY=4596
+   frame rows=1-2@-26 1-3@21 1-4@69 n=19 y=4596 boundsY=4596
+rest: row positions on screen=[-26.3, 510.3] offsets=[4596.3] seq=[510.3, -26.3, -26.3, -26.3, -26.3, -26.3] / [4596.3, 4596.3, 4596.3, 4596.3, 4596.3, 4596.3] missing=0
+   frame rows=1-2@-26 1-3@21 1-4@69 n=19 y=4596 boundsY=4596
+   frame rows=1-2@-29 1-3@18 1-4@66 n=19 y=4599 boundsY=4599
+   frame rows=1-2@-28 1-3@20 1-4@68 n=19 y=4598 boundsY=4598
+   frame rows=1-2@-22 1-3@26 1-4@74 n=19 y=4592 boundsY=4592
+   frame rows=1-2@-12 1-3@35 1-4@83 n=19 y=4582 boundsY=4582
+[03bfb5d sh]
+   frame rows=0-94@-46 0-95@1 0-96@49 n=16 y=4596 boundsY=4596
+   frame rows=1-2@-26 1-3@21 1-4@69 n=19 y=4596 boundsY=4596
+   frame rows=1-2@-26 1-3@21 1-4@69 n=19 y=4596 boundsY=4596
+   frame rows=1-2@-26 1-3@21 1-4@69 n=19 y=4596 boundsY=4596
+   frame rows=1-2@-26 1-3@21 1-4@69 n=19 y=4596 boundsY=4596
+rest: row positions on screen=[-26.3, 510.3] offsets=[4596.3] seq=[510.3, -26.3, -26.3, -26.3, -26.3, -26.3] / [4596.3, 4596.3, 4596.3, 4596.3, 4596.3, 4596.3] missing=0
+   frame rows=1-2@-26 1-3@21 1-4@69 n=19 y=4596 boundsY=4596
+   frame rows=1-2@-29 1-3@19 1-4@67 n=19 y=4599 boundsY=4599
+   frame rows=1-2@-27 1-3@20 1-4@68 n=19 y=4597 boundsY=4597
+   frame rows=1-2@-21 1-3@26 1-4@74 n=19 y=4591 boundsY=4591
+   frame rows=1-2@-12 1-3@36 1-4@84 n=18 y=4582 boundsY=4582
+[03bfb5d once]
+   frame rows=0-94@-46 0-95@1 0-96@49 n=16 y=4596 boundsY=4596
+once: after 1-2@-26 1-3@21 y=4596
+rest: row positions on screen=[510.3] offsets=[4596.3] seq=[510.3] / [4596.3] missing=0
+   frame rows=1-2@-26 1-3@21 1-4@69 n=19 y=4596 boundsY=4596
+once: after 0-97@-41 0-98@6 y=4455
+
+### 17.5 after
+[after rh]
+   frame rows=0-94@-46 0-95@1 0-96@49 n=16 y=4596 boundsY=4596
+   frame rows=1-2@-26 1-3@21 1-4@69 n=19 y=4596 boundsY=4596
+   frame rows=1-2@-26 1-3@21 1-4@69 n=19 y=4596 boundsY=4596
+   frame rows=1-2@-26 1-3@21 1-4@69 n=19 y=4596 boundsY=4596
+   frame rows=1-2@-26 1-3@21 1-4@69 n=19 y=4596 boundsY=4596
+rest: row positions on screen=[-26.3, 510.3] offsets=[4596.3] seq=[510.3, -26.3, -26.3, -26.3, -26.3, -26.3] / [4596.3, 4596.3, 4596.3, 4596.3, 4596.3, 4596.3] missing=0
+   frame rows=1-2@-26 1-3@21 1-4@69 n=19 y=4596 boundsY=4596
+   frame rows=1-2@-30 1-3@18 1-4@66 n=19 y=4600 boundsY=4600
+   frame rows=1-2@-30 1-3@17 1-4@65 n=19 y=4600 boundsY=4600
+   frame rows=1-2@-26 1-3@22 1-4@70 n=19 y=4596 boundsY=4596
+   frame rows=1-2@-17 1-3@30 1-4@78 n=19 y=4587 boundsY=4587
+[after sh]
+   frame rows=0-94@-46 0-95@1 0-96@49 n=16 y=4596 boundsY=4596
+   frame rows=1-2@-26 1-3@21 1-4@69 n=19 y=4596 boundsY=4596
+   frame rows=1-2@-26 1-3@21 1-4@69 n=19 y=4596 boundsY=4596
+   frame rows=1-2@-26 1-3@21 1-4@69 n=19 y=4596 boundsY=4596
+   frame rows=1-2@-26 1-3@21 1-4@69 n=19 y=4596 boundsY=4596
+rest: row positions on screen=[-26.3, 510.3] offsets=[4596.3] seq=[510.3, -26.3, -26.3, -26.3, -26.3, -26.3] / [4596.3, 4596.3, 4596.3, 4596.3, 4596.3, 4596.3] missing=0
+   frame rows=1-2@-26 1-3@21 1-4@69 n=19 y=4596 boundsY=4596
+   frame rows=1-2@-29 1-3@18 1-4@66 n=19 y=4599 boundsY=4599
+   frame rows=1-2@-28 1-3@20 1-4@68 n=19 y=4598 boundsY=4598
+   frame rows=1-2@-22 1-3@26 1-4@74 n=19 y=4592 boundsY=4592
+   frame rows=1-2@-12 1-3@35 1-4@83 n=19 y=4582 boundsY=4582
+[after once]
+   frame rows=0-94@-46 0-95@1 0-96@49 n=16 y=4596 boundsY=4596
+once: after 1-2@-26 1-3@21 y=4596
+rest: row positions on screen=[510.3] offsets=[4596.3] seq=[510.3] / [4596.3] missing=0
+   frame rows=1-2@-26 1-3@21 1-4@69 n=19 y=4596 boundsY=4596
+once: after 0-97@-41 0-98@6 y=4455
+
+### 18.6 after
+[18]
+   frame rows=0-94@-46 0-95@1 0-96@49 n=16 y=4596 boundsY=4596
+   frame rows=0-94@-46 0-95@1 0-96@49 n=16 y=4222 boundsY=4222
+   frame rows=0-94@-46 0-95@1 0-96@49 n=16 y=4222 boundsY=4222
+   frame rows=0-94@-46 0-95@1 0-96@49 n=16 y=4222 boundsY=4222
+   frame rows=0-94@-46 0-95@1 0-96@49 n=16 y=4222 boundsY=4222
+rest: row positions on screen=[510.3] offsets=[4222.7, 4596.3] seq=[510.3, 510.3, 510.3, 510.3, 510.3, 510.3] / [4596.3, 4222.7, 4222.7, 4222.7, 4222.7, 4222.7] missing=0
+   frame rows=0-94@-46 0-95@1 0-96@49 n=16 y=4222 boundsY=4222
+   frame rows=0-95@-6 0-96@41 0-97@191 n=15 y=4230 boundsY=4230
+   frame rows=0-95@-10 0-96@37 0-97@187 n=15 y=4230 boundsY=4230
+   frame rows=0-95@-6 0-96@41 0-97@191 n=15 y=4226 boundsY=4226
+   frame rows=0-94@-42 0-95@5 0-96@53 n=16 y=4218 boundsY=4218
+
+### 26.0 after
+[26]
+   frame rows=0-94@-34 0-95@14 0-96@62 n=16 y=5214 boundsY=5214
+   frame rows=0-94@-34 0-95@14 0-96@62 n=16 y=4962 boundsY=4962
+   frame rows=0-94@-34 0-95@14 0-96@62 n=16 y=4962 boundsY=4962
+   frame rows=0-94@-34 0-95@14 0-96@62 n=16 y=4962 boundsY=4962
+   frame rows=0-94@-34 0-95@14 0-96@62 n=16 y=4962 boundsY=4962
+rest: row positions on screen=[523.0] offsets=[4962.7, 5214.7] seq=[523.0, 523.0, 523.0, 523.0, 523.0, 523.0] / [5214.7, 4962.7, 4962.7, 4962.7, 4962.7, 4962.7] missing=0
+   frame rows=0-94@-34 0-95@14 0-96@62 n=16 y=4962 boundsY=4962
+   frame rows=0-94@-29 0-95@18 0-96@66 n=16 y=4958 boundsY=4958
+   frame rows=0-94@-20 0-95@27 0-96@75 n=16 y=4949 boundsY=4949
+   frame rows=0-94@-7 0-95@41 0-96@89 n=15 y=4935 boundsY=4935
+   frame rows=0-93@-45 0-94@6 0-95@54 n=16 y=4922 boundsY=4922
+
+### 27.0 after
+[27]
+   frame rows=0-94@-34 0-95@14 0-96@62 n=16 y=5214 boundsY=5214
+   frame rows=0-94@-34 0-95@14 0-96@62 n=16 y=4962 boundsY=4962
+   frame rows=0-94@-34 0-95@14 0-96@62 n=16 y=4962 boundsY=4962
+   frame rows=0-94@-34 0-95@14 0-96@62 n=16 y=4962 boundsY=4962
+   frame rows=0-94@-34 0-95@14 0-96@62 n=16 y=4962 boundsY=4962
+rest: row positions on screen=[523.0] offsets=[4962.7, 5214.7] seq=[523.0, 523.0, 523.0, 523.0, 523.0, 523.0] / [5214.7, 4962.7, 4962.7, 4962.7, 4962.7, 4962.7] missing=0
+   frame rows=0-94@-34 0-95@14 0-96@62 n=16 y=4962 boundsY=4962
+   frame rows=0-94@-34 0-95@14 0-96@62 n=16 y=4962 boundsY=4962
+   frame rows=0-94@-27 0-95@20 0-96@68 n=16 y=4956 boundsY=4956
+   frame rows=0-94@-17 0-95@31 0-96@79 n=15 y=4945 boundsY=4945
+   frame rows=0-94@-2 0-95@46 0-96@94 n=15 y=4930 boundsY=4930
