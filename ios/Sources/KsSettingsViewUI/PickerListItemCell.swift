@@ -22,15 +22,17 @@ internal final class PickerListItemCell: UITableViewCell {
         detailTextLabel?.lineBreakMode = .byTruncatingTail
     }
 
-    /// UIKit が描く区切り線を 1 物理 px の太さへ縮める。
+    /// UIKit が描く区切り線を 1 物理 px の太さに揃える。
     ///
     /// 自前の線へ置き換えると行の高さと先頭の行の上端の線が変わるため、UIKit の線の矩形だけを直す。
+    /// UIKit は行の大きさが変わるまで線の矩形を作り直さないため、表示スケールが下がって細くなった
+    /// 線もここで揃える。
     override func layoutSubviews() {
         super.layoutSubviews()
         let displayScale = traitCollection.displayScale
-        for view in subviews where !isKnownSubview(view) {
+        for view in subviews where !view.isHidden && !isKnownSubview(view) {
             guard let edge = SeparatorHairline.edge(of: view.frame, touching: bounds),
-                  let frame = SeparatorHairline.thinnedFrame(
+                  let frame = SeparatorHairline.hairlineFrame(
                       view.frame, keeping: edge, displayScale: displayScale
                   ) else { continue }
             view.frame = frame

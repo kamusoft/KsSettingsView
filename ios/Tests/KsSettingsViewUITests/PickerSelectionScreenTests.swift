@@ -266,6 +266,43 @@ final class PickerSelectionScreenTests: XCTestCase {
         assertRowHairlines(vc, "reload 後")
     }
 
+    func test_選択面_displayScaleが上がっても下がっても区切り線は1物理px() throws {
+        guard #available(iOS 17.0, *) else { throw XCTSkip("traitOverrides は iOS 17 以降") }
+        let vc = try makeScreenViaWiring(cell: singleCell())
+        let window = hostInWindow(vc)
+        defer { window.isHidden = true }
+
+        // 端末の scale がどちらでも、上がる方向と下がる方向の両方を通る。
+        for scale: CGFloat in [2, 3, 2] {
+            vc.tableView.traitOverrides.displayScale = scale
+            awaitCondition("displayScale \(scale) の反映", actual: {
+                "\(vc.tableView.visibleCells.map { self.separatorFrames($0) })"
+            }) {
+                window.layoutIfNeeded()
+                let frames = vc.tableView.visibleCells.flatMap { self.separatorFrames($0) }
+                return !frames.isEmpty && frames.allSatisfy { abs($0.height - 1 / scale) < 0.01 }
+            }
+            assertRowHairlines(vc, "displayScale \(scale)")
+        }
+    }
+
+    func test_選択面_非表示や高さ0のviewは膨らませない() throws {
+        let vc = try makeScreenViaWiring(cell: singleCell())
+        let window = hostInWindow(vc)
+        defer { window.isHidden = true }
+        let cell = try XCTUnwrap(vc.tableView.cellForRow(at: IndexPath(row: 1, section: 0)))
+        let hidden = UIView(frame: CGRect(x: 0, y: 0, width: 300, height: 0.1))
+        hidden.isHidden = true
+        let empty = UIView(frame: CGRect(x: 0, y: 0, width: 300, height: 0))
+        cell.addSubview(hidden)
+        cell.addSubview(empty)
+
+        layoutNow(cell)
+
+        XCTAssertEqual(hidden.frame.height, 0.1, accuracy: 0.001)
+        XCTAssertEqual(empty.frame.height, 0)
+    }
+
     // MARK: - 配線の検証 seam
 
     func test_選択面_presentPickerModal経由でCellStyleとThemeとCell固有accentが渡る() throws {

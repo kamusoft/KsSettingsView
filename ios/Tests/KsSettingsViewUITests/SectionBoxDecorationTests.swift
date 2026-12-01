@@ -1396,28 +1396,75 @@ final class SectionBoxDecorationTests: XCTestCase {
         )
     }
 
-    func test_区切り線の出現と消滅の属性も1物理px() {
-        let section = KsSettingsViewCore.Section(cells: [LabelCell(title: "A"), LabelCell(title: "B")])
-        let (_, cv, window) = host(root: SettingsRoot(sections: [section]), style: .classic)
-        defer { window.isHidden = true }
+    /// 更新の最中に `layout` が UIKit へ返した、区切り線の出現属性を `record` へ渡す。
+    ///
+    /// 出現属性は UIKit が更新の内側で取りに来たときだけ、補正前の高さを含み得る値になる。外から
+    /// 呼んでも観測できないため、この layout の実体だけを、返り値を記録するだけの派生クラスへ
+    /// 差し替える。
+    private func observeAppearingSeparators(
+        of layout: SectionBoxLayout,
+        record: @escaping (UICollectionViewLayoutAttributes) -> Void
+    ) throws {
+        typealias Original = @convention(c) (
+            AnyObject, Selector, NSString, NSIndexPath
+        ) -> UICollectionViewLayoutAttributes?
+        typealias Replacement = @convention(block) (
+            AnyObject, NSString, NSIndexPath
+        ) -> UICollectionViewLayoutAttributes?
 
-        let hairline = 1 / cv.traitCollection.displayScale
-        let layout = cv.collectionViewLayout
-        let attributes = separatorAttributes(cv)
-        XCTAssertEqual(attributes.count, 3)
-        var checked = 0
-        for attribute in attributes {
-            let kind = attribute.representedElementKind ?? ""
-            let transitions = [
-                layout.initialLayoutAttributesForAppearingDecorationElement(ofKind: kind, at: attribute.indexPath),
-                layout.finalLayoutAttributesForDisappearingDecorationElement(ofKind: kind, at: attribute.indexPath)
-            ]
-            for transition in transitions.compactMap({ $0 }) {
-                XCTAssertEqual(transition.frame.height, hairline, accuracy: 0.01)
-                checked += 1
+        let selector = #selector(
+            UICollectionViewLayout.initialLayoutAttributesForAppearingDecorationElement(ofKind:at:)
+        )
+        let base: AnyClass = try XCTUnwrap(object_getClass(layout))
+        let method = try XCTUnwrap(class_getInstanceMethod(base, selector))
+        let original = unsafeBitCast(method_getImplementation(method), to: Original.self)
+        let name = "SectionBoxLayoutObserved_" + UUID().uuidString.replacingOccurrences(of: "-", with: "")
+        let observed: AnyClass = try XCTUnwrap(objc_allocateClassPair(base, name, 0))
+        let replacement: Replacement = { target, kind, indexPath in
+            let result = original(target, selector, kind, indexPath)
+            if let result, SectionBoxLayout.separatorEdge(ofKind: kind as String) != nil {
+                record(result)
+            }
+            return result
+        }
+        XCTAssertTrue(class_addMethod(
+            observed, selector, imp_implementationWithBlock(replacement), method_getTypeEncoding(method)
+        ))
+        objc_registerClassPair(observed)
+        object_setClass(layout, observed)
+    }
+
+    func test_更新中に現れる区切り線の出現属性も1物理px() throws {
+        // それより前の OS は線が元から 1 物理 px で、UIKit が出現属性を取りに来ないこともある。
+        guard #available(iOS 26.0, *) else { throw XCTSkip("線が 1pt になるのは iOS 26 以降") }
+        for style in [KsSettingsViewStyle.classic, .modern] {
+            // 画面より長い root の上の方の Section を外し、後続の Section の線を画面の外から現れさせる。
+            let sections = (0..<8).map { section in
+                KsSettingsViewCore.Section(cells: (0..<4).map { LabelCell(title: "\(section)-\($0)") })
+            }
+            let (controller, cv, window) = host(root: SettingsRoot(sections: sections), style: style)
+            defer { window.isHidden = true }
+            let layout = try XCTUnwrap(cv.collectionViewLayout as? SectionBoxLayout)
+            var heights: [CGFloat] = []
+            try observeAppearingSeparators(of: layout) { attributes in
+                // 描かない側の線は隠した属性で来る。
+                guard !attributes.isHidden, attributes.alpha > 0 else { return }
+                heights.append(attributes.frame.height)
+            }
+
+            controller.applyDiff(.removeSection(sectionID: sections[1].id))
+            awaitCondition("\(style): Section の削除の反映", in: cv, actual: {
+                "sections=\(cv.numberOfSections) heights=\(heights)"
+            }) {
+                cv.numberOfSections == 7 && !heights.isEmpty
+            }
+
+            let hairline = 1 / cv.traitCollection.displayScale
+            XCTAssertFalse(heights.isEmpty, "\(style): 出現属性を 1 つも観測できていない")
+            for height in heights {
+                XCTAssertEqual(height, hairline, accuracy: 0.01, "\(style): 出現属性の太さ")
             }
         }
-        XCTAssertGreaterThan(checked, 0, "出現・消滅の属性を 1 つも検証できていない")
     }
 
     func test_区切り線の補正は渡された属性を書き換えず複製を直す() throws {

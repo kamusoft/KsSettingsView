@@ -119,8 +119,9 @@ internal final class SectionBoxLayout: UICollectionViewCompositionalLayout {
     /// 区切り線の decoration を 1 物理 px の太さへ縮めた属性を返す。それ以外は渡された属性のまま返す。
     ///
     /// 太さを指定する公開 API が無いため、UIKit が決めた属性の高さだけを縮める。行の高さには
-    /// 影響しない。出現・消滅の属性は UIKit が補正前の高さで作り直すことがあるため、layout が属性を
-    /// 渡すすべての口で通す。渡された属性は layout が保持する実体であり得るため、複製してから直す。
+    /// 影響しない。行や Section の増減で画面の外から現れる線の出現属性は、取得口の補正を通らずに
+    /// 補正前の高さで返ることがあるため、出現属性にも通す。消滅属性にも同じ形で通す。
+    /// 渡された属性は layout が保持する実体であり得るため、複製してから直す。
     func separatorThinned(
         _ attributes: UICollectionViewLayoutAttributes
     ) -> UICollectionViewLayoutAttributes {

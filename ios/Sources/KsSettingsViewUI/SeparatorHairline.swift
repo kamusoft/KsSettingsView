@@ -28,10 +28,22 @@ internal enum SeparatorHairline {
     /// そのまま使う。既に 1 物理 px 以下の線、1pt より高いもの（区切り線ではない）、
     /// `displayScale` が未確定（0 以下・非有限）の間が該当する。
     static func thinnedFrame(_ frame: CGRect, keeping edge: Edge, displayScale: CGFloat) -> CGRect? {
+        guard let result = hairlineFrame(frame, keeping: edge, displayScale: displayScale),
+              result.height < frame.height else { return nil }
+        return result
+    }
+
+    /// `edge` の位置を保ったまま高さを 1 物理 px に揃えた矩形。1 物理 px より細い線も揃える。
+    ///
+    /// 前に揃えた矩形が残ったまま `displayScale` が下がると、線は 1 物理 px より細くなる。矩形を
+    /// 毎回作り直さない呼び出し側はこちらを使う。既に 1 物理 px の線、高さの無いもの、1pt より
+    /// 高いもの、`displayScale` が未確定の間は `nil` を返す。
+    static func hairlineFrame(_ frame: CGRect, keeping edge: Edge, displayScale: CGFloat) -> CGRect? {
         guard displayScale.isFinite, displayScale > 0 else { return nil }
         let thickness = 1 / displayScale
-        guard frame.height > thickness + tolerance,
-              frame.height <= maximumThickness + tolerance else { return nil }
+        guard frame.height > tolerance,
+              frame.height <= maximumThickness + tolerance,
+              abs(frame.height - thickness) > tolerance else { return nil }
         var result = frame
         result.size.height = thickness
         if edge == .bottom {

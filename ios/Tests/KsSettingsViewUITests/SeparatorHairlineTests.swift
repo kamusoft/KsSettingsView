@@ -56,6 +56,30 @@ final class SeparatorHairlineTests: XCTestCase {
         }
     }
 
+    func test_揃える計算は1物理pxより細い線も端を保って太くする() throws {
+        let thin = CGRect(x: 16, y: 47, width: 300, height: 1.0 / 3)
+        let bottom = try XCTUnwrap(SeparatorHairline.hairlineFrame(thin, keeping: .bottom, displayScale: 2))
+        XCTAssertEqual(bottom.height, 0.5, accuracy: 0.0001)
+        XCTAssertEqual(bottom.maxY, thin.maxY, accuracy: 0.0001)
+        let top = try XCTUnwrap(SeparatorHairline.hairlineFrame(thin, keeping: .top, displayScale: 2))
+        XCTAssertEqual(top.height, 0.5, accuracy: 0.0001)
+        XCTAssertEqual(top.minY, thin.minY, accuracy: 0.0001)
+        XCTAssertNil(
+            SeparatorHairline.thinnedFrame(thin, keeping: .bottom, displayScale: 2),
+            "縮める計算は細い線を太くしない"
+        )
+    }
+
+    func test_揃える計算は高さの無いものと1ptより高いものと揃っている線を変えない() {
+        for height: CGFloat in [0, 0.5, 2] {
+            let frame = CGRect(x: 0, y: 10, width: 300, height: height)
+            XCTAssertNil(SeparatorHairline.hairlineFrame(frame, keeping: .bottom, displayScale: 2))
+        }
+        for scale: CGFloat in [0, -1, .nan, .infinity] {
+            XCTAssertNil(SeparatorHairline.hairlineFrame(thick, keeping: .bottom, displayScale: scale))
+        }
+    }
+
     func test_線が接している端を見分ける() {
         let row = CGRect(x: 0, y: 0, width: 375, height: 48)
         XCTAssertEqual(SeparatorHairline.edge(of: CGRect(x: 20, y: 0, width: 355, height: 1), touching: row), .top)
