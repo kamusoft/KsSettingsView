@@ -52,6 +52,7 @@ Picker の選択画面の線の実現手段: 実装と同じ `.plain` + subtitle
 - Picker の選択画面の候補リストの線も、同じく 1 物理 px に固定する (2026-12-01 オーナー)。UIKit の線を行の側で縮める方法を採り、行の高さと線を出す位置は変えない。自前の線に置き換える方法は、行の高さと先頭の行の上端の線が変わるため採らない
 - 見分けに失敗したときは OS の太さのまま描く (線が消える・ずれる壊れ方をさせない)
 - 完了の確認: iOS 18.6 / 26.0 / 27.0 の Simulator で、Classic・Modern の設定 list と Picker の選択画面の線が 1 物理 px で描かれることを before/after で確かめる。3x に加えて 2x の端末でも確かめる
+- 見た目の最終承認: 2026-12-01 オーナー (evidence/ の before/after のうち、Modern の iOS 27 の前後と iOS 18.6 の修正後、Picker の iOS 27 の前後を提示)。合意済みの妥協・トークン候補は無し
 - 蒸留時に反映: concepts `core/cells/picker-selection-surface.md` の「スタイル継承」— iOS の候補行の区切り線も OS のバージョンによらず 1 物理 px で描く
 - 蒸留時に反映: concepts `core/styling/list-appearance.md` の「背景と separator」— iOS の main list の separator も OS のバージョンによらず 1 物理 px で描く
 
