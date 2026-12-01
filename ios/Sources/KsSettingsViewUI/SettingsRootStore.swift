@@ -58,7 +58,7 @@ public final class SettingsRootStore: ObservableObject {
     /// accessory の再計測要求発行用の内部 Subject。
     internal let accessoryMeasureInvalidationSubject = PassthroughSubject<AccessoryTarget, Never>()
 
-    /// accessory の再計測要求 Publisher。UI 層が購読し、対象領域だけを測り直す。
+    /// accessory の再計測要求 Publisher。UI 層が購読し、対象領域の高さを測り直す。
     internal var accessoryMeasureInvalidationPublisher: AnyPublisher<AccessoryTarget, Never> {
         return accessoryMeasureInvalidationSubject.eraseToAnyPublisher()
     }
@@ -312,7 +312,9 @@ public final class SettingsRootStore: ObservableObject {
     /// 表示中の accessory 領域の高さを測り直すよう Host へ要求する。
     ///
     /// view accessory の中身が自分の計測結果を変えても、Host は領域の高さを自動では測り直さない。
-    /// 中身の所有者が変化を知った時点で本 API を呼ぶと、対象の accessory 領域だけが再計測される。
+    /// Root の accessory も Section の accessory も同じで、中身の所有者が変化を知った時点で本 API を
+    /// 呼ぶと、対象の accessory 領域の高さが測り直される。測り直しの対象は、iOS 18 以降は要求した領域、
+    /// iOS 17 以前は一覧全体である。どちらの場合も、大きさの変わっていない領域の高さは変わらない。
     ///
     /// 要求は一過性の通知であり、Store の復元可能な現在状態は変化しない — 購読者がいない間に
     /// 呼んだ要求は誰にも届かないまま捨てられる。固定高さの領域では再計測しても高さが変わらず、

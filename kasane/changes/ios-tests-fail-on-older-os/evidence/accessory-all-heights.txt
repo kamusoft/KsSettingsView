@@ -1,0 +1,73 @@
+検証用の画面を Simulator (3x、17.5 は iPhone 15、18.6 は iPhone 16、26.0 / 27.0 は iPhone 17) の実アプリで動かした記録 (修正サイクル 1)。
+before = 03bfb5d の本体、after = 修正サイクル 1 の提出コード。どちらも同じ検証用の画面。
+
+## 1. 5 種類の要求と、すべての Header / Footer の高さ
+RH / RF = Root Header / Footer、SH0 / SH1 = Section Header (view)、SF1 = Section Footer (view)、textSH2 / textSF2 = text の Section Header / Footer。
+1 回の要求ごとに画面を作り直す。RH 60→130 (余白 22 を含み 82→152)、RF 50→120、SH0 40→90、SF1 35→80、RH(same size) は大きさを変えず要求だけ。
+rows = 各 Section の先頭の行の位置。
+
+### iOS 17.5 before
+initial RH=82.0 SH0=40.0 SH1=45.0 SF1=35.0 textSH2=21.7 textSF2=21.7 RF=50.0 rows=122.0,285.0,411.7
+request RH -> RH=152.0 SH0=20.0 SH1=20.0 SF1=20.0 textSH2=20.0 textSF2=20.0 RF=20.0 rows=172.0,310.0,420.0
+request RF -> RH=20.0 SH0=20.0 SH1=20.0 SF1=20.0 textSH2=20.0 textSF2=20.0 RF=120.0 rows=40.0,178.0,288.0
+request SH0 -> RH=20.0 SH0=90.0 SH1=20.0 SF1=20.0 textSH2=20.0 textSF2=20.0 RF=20.0 rows=110.0,248.0,358.0
+request SF1 -> RH=20.0 SH0=20.0 SH1=20.0 SF1=80.0 textSH2=20.0 textSF2=20.0 RF=20.0 rows=40.0,178.0,348.0
+request RH(same size) -> RH=82.0 SH0=20.0 SH1=20.0 SF1=20.0 textSH2=20.0 textSF2=20.0 RF=20.0 rows=102.0,240.0,350.0
+
+### iOS 17.5 after
+initial RH=82.0 SH0=40.0 SH1=45.0 SF1=35.0 textSH2=21.7 textSF2=21.7 RF=50.0 rows=122.0,285.0,411.7
+request RH -> RH=152.0 SH0=40.0 SH1=45.0 SF1=35.0 textSH2=21.7 textSF2=21.7 RF=50.0 rows=192.0,355.0,481.7
+request RF -> RH=82.0 SH0=40.0 SH1=45.0 SF1=35.0 textSH2=21.7 textSF2=21.7 RF=120.0 rows=122.0,285.0,411.7
+request SH0 -> RH=82.0 SH0=90.0 SH1=45.0 SF1=35.0 textSH2=21.7 textSF2=21.7 RF=50.0 rows=172.0,335.0,461.7
+request SF1 -> RH=82.0 SH0=40.0 SH1=45.0 SF1=80.0 textSH2=21.7 textSF2=21.7 RF=50.0 rows=122.0,285.0,456.7
+request RH(same size) -> RH=82.0 SH0=40.0 SH1=45.0 SF1=35.0 textSH2=21.7 textSF2=21.7 RF=50.0 rows=122.0,285.0,411.7
+
+### iOS 18.6 before
+initial RH=82.0 SH0=40.0 SH1=45.0 SF1=35.0 textSH2=21.7 textSF2=21.7 RF=50.0 rows=122.0,285.0,411.7
+request RH -> RH=152.0 SH0=40.0 SH1=45.0 SF1=35.0 textSH2=21.7 textSF2=21.7 RF=50.0 rows=192.0,355.0,481.7
+request RF -> RH=82.0 SH0=40.0 SH1=45.0 SF1=35.0 textSH2=21.7 textSF2=21.7 RF=120.0 rows=122.0,285.0,411.7
+request SH0 -> RH=82.0 SH0=90.0 SH1=45.0 SF1=35.0 textSH2=21.7 textSF2=21.7 RF=50.0 rows=172.0,335.0,461.7
+request SF1 -> RH=82.0 SH0=40.0 SH1=45.0 SF1=80.0 textSH2=21.7 textSF2=21.7 RF=50.0 rows=122.0,285.0,456.7
+request RH(same size) -> RH=82.0 SH0=40.0 SH1=45.0 SF1=35.0 textSH2=21.7 textSF2=21.7 RF=50.0 rows=122.0,285.0,411.7
+
+### iOS 18.6 after
+initial RH=82.0 SH0=40.0 SH1=45.0 SF1=35.0 textSH2=21.7 textSF2=21.7 RF=50.0 rows=122.0,285.0,411.7
+request RH -> RH=152.0 SH0=40.0 SH1=45.0 SF1=35.0 textSH2=21.7 textSF2=21.7 RF=50.0 rows=192.0,355.0,481.7
+request RF -> RH=82.0 SH0=40.0 SH1=45.0 SF1=35.0 textSH2=21.7 textSF2=21.7 RF=120.0 rows=122.0,285.0,411.7
+request SH0 -> RH=82.0 SH0=90.0 SH1=45.0 SF1=35.0 textSH2=21.7 textSF2=21.7 RF=50.0 rows=172.0,335.0,461.7
+request SF1 -> RH=82.0 SH0=40.0 SH1=45.0 SF1=80.0 textSH2=21.7 textSF2=21.7 RF=50.0 rows=122.0,285.0,456.7
+request RH(same size) -> RH=82.0 SH0=40.0 SH1=45.0 SF1=35.0 textSH2=21.7 textSF2=21.7 RF=50.0 rows=122.0,285.0,411.7
+
+### iOS 26.0 before
+initial RH=82.0 SH0=40.0 SH1=45.0 SF1=35.0 textSH2=21.7 textSF2=21.7 RF=50.0 rows=122.0,285.0,411.7
+request RH -> RH=152.0 SH0=40.0 SH1=45.0 SF1=35.0 textSH2=21.7 textSF2=21.7 RF=50.0 rows=192.0,355.0,481.7
+request RF -> RH=82.0 SH0=40.0 SH1=45.0 SF1=35.0 textSH2=21.7 textSF2=21.7 RF=120.0 rows=122.0,285.0,411.7
+request SH0 -> RH=82.0 SH0=90.0 SH1=45.0 SF1=35.0 textSH2=21.7 textSF2=21.7 RF=50.0 rows=172.0,335.0,461.7
+request SF1 -> RH=82.0 SH0=40.0 SH1=45.0 SF1=80.0 textSH2=21.7 textSF2=21.7 RF=50.0 rows=122.0,285.0,456.7
+request RH(same size) -> RH=82.0 SH0=40.0 SH1=45.0 SF1=35.0 textSH2=21.7 textSF2=21.7 RF=50.0 rows=122.0,285.0,411.7
+
+### iOS 26.0 after
+initial RH=82.0 SH0=40.0 SH1=45.0 SF1=35.0 textSH2=21.7 textSF2=21.7 RF=50.0 rows=122.0,285.0,411.7
+request RH -> RH=152.0 SH0=40.0 SH1=45.0 SF1=35.0 textSH2=21.7 textSF2=21.7 RF=50.0 rows=192.0,355.0,481.7
+request RF -> RH=82.0 SH0=40.0 SH1=45.0 SF1=35.0 textSH2=21.7 textSF2=21.7 RF=120.0 rows=122.0,285.0,411.7
+request SH0 -> RH=82.0 SH0=90.0 SH1=45.0 SF1=35.0 textSH2=21.7 textSF2=21.7 RF=50.0 rows=172.0,335.0,461.7
+request SF1 -> RH=82.0 SH0=40.0 SH1=45.0 SF1=80.0 textSH2=21.7 textSF2=21.7 RF=50.0 rows=122.0,285.0,456.7
+request RH(same size) -> RH=82.0 SH0=40.0 SH1=45.0 SF1=35.0 textSH2=21.7 textSF2=21.7 RF=50.0 rows=122.0,285.0,411.7
+
+### iOS 27.0 before
+initial RH=82.0 SH0=40.0 SH1=45.0 SF1=35.0 textSH2=21.7 textSF2=21.7 RF=50.0 rows=122.0,285.0,411.7
+request RH -> RH=152.0 SH0=40.0 SH1=45.0 SF1=35.0 textSH2=21.7 textSF2=21.7 RF=50.0 rows=192.0,355.0,481.7
+request RF -> RH=82.0 SH0=40.0 SH1=45.0 SF1=35.0 textSH2=21.7 textSF2=21.7 RF=120.0 rows=122.0,285.0,411.7
+request SH0 -> RH=82.0 SH0=90.0 SH1=45.0 SF1=35.0 textSH2=21.7 textSF2=21.7 RF=50.0 rows=172.0,335.0,461.7
+request SF1 -> RH=82.0 SH0=40.0 SH1=45.0 SF1=80.0 textSH2=21.7 textSF2=21.7 RF=50.0 rows=122.0,285.0,456.7
+request RH(same size) -> RH=82.0 SH0=40.0 SH1=45.0 SF1=35.0 textSH2=21.7 textSF2=21.7 RF=50.0 rows=122.0,285.0,411.7
+
+### iOS 27.0 after
+initial RH=82.0 SH0=40.0 SH1=45.0 SF1=35.0 textSH2=21.7 textSF2=21.7 RF=50.0 rows=122.0,285.0,411.7
+request RH -> RH=152.0 SH0=40.0 SH1=45.0 SF1=35.0 textSH2=21.7 textSF2=21.7 RF=50.0 rows=192.0,355.0,481.7
+request RF -> RH=82.0 SH0=40.0 SH1=45.0 SF1=35.0 textSH2=21.7 textSF2=21.7 RF=120.0 rows=122.0,285.0,411.7
+request SH0 -> RH=82.0 SH0=90.0 SH1=45.0 SF1=35.0 textSH2=21.7 textSF2=21.7 RF=50.0 rows=172.0,335.0,461.7
+request SF1 -> RH=82.0 SH0=40.0 SH1=45.0 SF1=80.0 textSH2=21.7 textSF2=21.7 RF=50.0 rows=122.0,285.0,456.7
+request RH(same size) -> RH=82.0 SH0=40.0 SH1=45.0 SF1=35.0 textSH2=21.7 textSF2=21.7 RF=50.0 rows=122.0,285.0,411.7
+
+18.6 / 26.0 / 27.0 は before と after が全行一致。17.5 の after は 18.6 / 26.0 / 27.0 と全行一致 (機械比較)。

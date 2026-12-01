@@ -5,3 +5,4 @@
 - 範囲の追加: Root Footer の追従を守るテストと、公開 doc「Root は無効化しなくても次の表示更新で測り直される」の訂正 (挙動は変えない) をこの change で行う。理由: review-001 の Minor 2 件。今回直すメソッドの doc とテストの中で閉じる (2026-12-01)
 - 蒸留時に反映: decisions/maui — maui/ADR-0018 の「iOS Controller は対象限定の invalidation context で無効化する」を、iOS 17 以前では layout 全体の無効化に置き換える ADR (amends: 0018)。18 以降と、ほかの決定は維持する
 - 蒸留時に反映: concepts の再計測の要求の記述 (core/architecture/store-and-update-streams.md、maui/architecture/view-materialization.md) に対象限定の説明があれば、17 以前の例外を加える
+- B の分類: 探索では「画面には見えない」→ 17.5 の修正前は、CustomCell の内容を一括で差し替えてから往復スクロールすると、表示中の行が空になる (画素でも確認)。直し方は変わらない。理由: 修正サイクル 1 の画素の実測 (evidence/bridge-content-blank-rows-ios17.5.txt) (2026-12-01)

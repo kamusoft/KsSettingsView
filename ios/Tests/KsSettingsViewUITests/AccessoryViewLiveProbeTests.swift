@@ -6,7 +6,8 @@
 //
 // UICollectionView の self-sizing は「内側 view の内在サイズを無効化しただけ」では
 // supplementary の再計測をその場で起こさない。Section H/F は layout 側の無効化が無い限り
-// 追従せず、Root H/F は表示更新の一巡で自力の再計測が走る (無効化はその追従を即時にする)。
+// 追従せず、Root H/F も実アプリでは追従しない。ホストアプリの無いテストプロセスでは、Root H/F は
+// 表示更新の一巡で自力の再計測が走る (無効化はその追従を即時にする)。
 // 本ファイルは、どの段階の無効化で追従が始まるかを実測で固定する。
 
 #if canImport(UIKit)
@@ -252,17 +253,16 @@ final class AccessoryViewLiveProbeTests: XCTestCase {
                        "内容拡大 100pt が後続セクションの原点へ届いていない")
     }
 
-    /// Root accessory は Section accessory と追従の条件が違う。
+    /// ホストアプリの無いテストプロセスでは、Root accessory は Section accessory と追従の条件が違う。
     ///   S1 内側 view の invalidateIntrinsicContentSize のみ → その場では追従しない
     ///   S2 + supplementary view 自身の setNeedsLayout / layoutIfNeeded → その場では追従しない
     ///   放置 → 表示更新が一巡すると自力で追従する
     ///   S3 + 対象を限定した layout 無効化 → 表示更新を待たずに即座に追従する
     ///
     /// Root H/F は独自の elementKind を持つ layout configuration 側の boundary supplementary で
-    /// あり、Section H/F のように layout が解いた領域高さを保持しない。中身が内在サイズを無効化
-    /// すると次の表示更新で測り直されるため、追従そのものは放っておいても起きる。対象を限定した
-    /// layout 無効化は「追従させるため」ではなく「表示更新を待たずに追従させるため」に要る。
-    /// Section H/F は同じ手順を踏んでも自力では追従しない
+    /// あり、ホストアプリの無いテストプロセスでは、中身が内在サイズを無効化すると次の表示更新で
+    /// 測り直される。実アプリでは放置しても追従せず、layout 無効化が要る。
+    /// Section H/F は同じ手順を踏んでも、テストプロセスの中でも自力では追従しない
     /// (`test_内容変化の追従はsupplementaryのlayout無効化が要る` / `test_footerも同じ条件で追従する`)。
     func test_Rootヘッダは放置でも追従し無効化で即座に追従する() throws {
         let inner = MutableIntrinsicHeightView(height: 60)
