@@ -80,10 +80,10 @@ final class AccessoryViewLiveProbeTests: XCTestCase {
     private func invalidateSupplementary(
         _ cv: UICollectionView,
         kind: String,
-        section: Int
+        indexPath: IndexPath = IndexPath(item: 0, section: 0)
     ) {
         let context = UICollectionViewLayoutInvalidationContext()
-        context.invalidateSupplementaryElements(ofKind: kind, at: [IndexPath(item: 0, section: section)])
+        context.invalidateSupplementaryElements(ofKind: kind, at: [indexPath])
         cv.collectionViewLayout.invalidateLayout(with: context)
     }
 
@@ -162,7 +162,7 @@ final class AccessoryViewLiveProbeTests: XCTestCase {
                        "supplementary view のレイアウト要求だけで追従するようになった")
 
         // S3: 対象 supplementary の layout 無効化で追従する
-        invalidateSupplementary(cv, kind: UICollectionView.elementKindSectionHeader, section: 0)
+        invalidateSupplementary(cv, kind: UICollectionView.elementKindSectionHeader)
         layoutNow(cv)
         XCTAssertEqual(try XCTUnwrap(headerFrameHeight(cv, section: 0)), 140, accuracy: 0.5,
                        "対象 supplementary の layout 無効化でも追従しない")
@@ -184,7 +184,7 @@ final class AccessoryViewLiveProbeTests: XCTestCase {
 
         inner.contentHeight = 140
         inner.invalidateIntrinsicContentSize()
-        invalidateSupplementary(cv, kind: UICollectionView.elementKindSectionHeader, section: 0)
+        invalidateSupplementary(cv, kind: UICollectionView.elementKindSectionHeader)
         layoutNow(cv)
 
         XCTAssertEqual(try XCTUnwrap(headerFrameHeight(cv, section: 0)), 140, accuracy: 0.5,
@@ -212,7 +212,7 @@ final class AccessoryViewLiveProbeTests: XCTestCase {
         XCTAssertEqual(try XCTUnwrap(footerFrameHeight(cv, section: 0)), 50, accuracy: 0.5,
                        "footer は内在サイズ無効化だけで追従するようになった")
 
-        invalidateSupplementary(cv, kind: UICollectionView.elementKindSectionFooter, section: 0)
+        invalidateSupplementary(cv, kind: UICollectionView.elementKindSectionFooter)
         layoutNow(cv)
         XCTAssertEqual(try XCTUnwrap(footerFrameHeight(cv, section: 0)), 120, accuracy: 0.5,
                        "footer が layout 無効化でも追従しない")
@@ -245,7 +245,7 @@ final class AccessoryViewLiveProbeTests: XCTestCase {
         let before = try XCTUnwrap(section1OriginY())
         inner.contentHeight = 170
         inner.invalidateIntrinsicContentSize()
-        invalidateSupplementary(cv, kind: UICollectionView.elementKindSectionHeader, section: 0)
+        invalidateSupplementary(cv, kind: UICollectionView.elementKindSectionHeader)
         layoutNow(cv)
 
         XCTAssertEqual(try XCTUnwrap(section1OriginY()) - before, 100, accuracy: 1.0,
@@ -339,11 +339,15 @@ final class AccessoryViewLiveProbeTests: XCTestCase {
         )
 
         // S3: 対象を限定した layout 無効化を出すと、表示更新を待たずにその場で追従する。
-        // Root H/F は layout configuration 側の boundary supplementary だが、対象限定の
-        // 無効化は Section 側と同じ indexPath で指定できる。
+        // Root H/F は layout configuration 側の boundary supplementary で Section に属さないため、
+        // 長さ 1 の indexPath で指定する。
         inner.contentHeight = 200
         inner.invalidateIntrinsicContentSize()
-        invalidateSupplementary(cv, kind: KsSettingsViewController.rootHeaderElementKind, section: 0)
+        invalidateSupplementary(
+            cv,
+            kind: KsSettingsViewController.rootHeaderElementKind,
+            indexPath: IndexPath(index: 0)
+        )
         layoutNow(cv)
         XCTAssertEqual(try XCTUnwrap(rootHeaderHeight()), 200 + margin, accuracy: 0.5,
                        "Root header が対象限定の layout 無効化でその場で追従しない")

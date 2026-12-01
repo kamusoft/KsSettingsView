@@ -407,20 +407,21 @@ public final class KsSettingsViewController: UIViewController {
     ///
     /// Section 系は「visible projection の二重管理」に従い、indexPath の section を visible
     /// projection 上の位置で解決する。Root 系は layout configuration の boundary supplementary
-    /// であり、Section 側と同じ先頭 indexPath で指定する。
+    /// で Section に属さないため、長さ 1 の indexPath (`rootAccessoryIndexPath`) で指定する。
+    /// Section 側と同じ形 (`[0, 0]`) で指定すると、iOS 17.5 では領域の高さが推定値に戻ったまま
+    /// 測り直されない。
     ///
     /// - Returns: 表示対象に存在しない accessory では `nil`
     private func accessoryElementPath(
         for target: AccessoryTarget
     ) -> (kind: String, indexPath: IndexPath)? {
-        let firstIndexPath = IndexPath(item: 0, section: 0)
         switch target {
         case .rootHeader:
             guard rootHeader != nil else { return nil }
-            return (Self.rootHeaderElementKind, firstIndexPath)
+            return (Self.rootHeaderElementKind, Self.rootAccessoryIndexPath)
         case .rootFooter:
             guard rootFooter != nil else { return nil }
-            return (Self.rootFooterElementKind, firstIndexPath)
+            return (Self.rootFooterElementKind, Self.rootAccessoryIndexPath)
         case .sectionHeader(let sectionID):
             guard let index = visibleSections.firstIndex(where: { $0.id == sectionID }) else {
                 return nil

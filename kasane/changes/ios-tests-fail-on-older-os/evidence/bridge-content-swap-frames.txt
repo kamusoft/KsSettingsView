@@ -1,0 +1,120 @@
+検証用の画面 (Sample の写しの入口だけを差し替えたもの) を Simulator (3x、17.5 は iPhone 15、18.6 は iPhone 16、26.0 / 27.0 は iPhone 17) で動かした記録。
+before = 修正前 (6d64c10 の本体。この change が触る箇所は de17385 と同じ)、after = 提出コード。
+CADisplayLink で毎フレーム読み、値が変わったフレームだけを出す。#n はフレームの通し番号、t は計測開始からの ms。
+
+B. Bridge の CustomCell の内容の差し替え (replaceCell、UIKit からの更新)
+v1 = 赤 (高さ 60)、v2 = 青 (60)、v3 = 緑 (90)。rgb = 行の内容の 1 点を drawHierarchy で描き出した画素。
+in-window = window に載っている、in-window(alpha0) = 不透明度 0 で載っている、out = window から外れている。
+
+- 17.5: 修正前は、外れるはずの旧 view が alpha 0 のまま次の差し替えまで window に残る。修正後は差し替えと同じフレームで外れる。
+- 18.6 / 26.0 / 27.0: 修正の前後とも旧 view は同じフレームで外れ、画素の色の並びと行の高さ (60 / 60 / 90 / 60) は同じ。
+- 見た目: 修正前後・4 OS とも、観測した全フレームの画素は純色 (255,0,0 / 0,0,255 / 0,255,0) だけで、混ざった色は 1 つも無い。つまり差し替えは元から 1 フレームで切り替わっており、フェードの有無は変わらない。
+  一部に残る 1 フレームの色の遅れは、drawHierarchy が直前の描画を写すためで、修正前にも後にも出る。
+- 限界: 画素は 1 点のサンプル。UIKit からの更新 (MAUI の Bridge と同じ呼び出し口) だけを見ており、MAUI アプリそのものでは動かしていない。
+
+### iOS 17.5 before
+== swapframes 17.5 scale=3.0
+  #1 t=16 rgb=255,0,0 rowH=60.0 v1=in-window v2=out v3=out
+replace v1(red) -> v2(blue)
+  #39 t=647 rgb=0,0,255 rowH=60.0 v1=in-window(alpha0) v2=in-window v3=out
+replace v2(blue) -> v3(green, taller)
+  #133 t=2215 rgb=0,255,0 rowH=90.0 v1=out v2=in-window(alpha0) v3=in-window
+replace v3(green) -> v1(red)
+  #228 t=3796 rgb=255,0,0 rowH=60.0 v1=in-window v2=out v3=in-window(alpha0)
+frames observed=334
+DONE
+
+### iOS 17.5 after
+== swapframes 17.5 scale=3.0
+  #1 t=9 rgb=255,0,0 rowH=60.0 v1=in-window v2=out v3=out
+replace v1(red) -> v2(blue)
+  #39 t=641 rgb=0,0,255 rowH=60.0 v1=out v2=in-window v3=out
+replace v2(blue) -> v3(green, taller)
+  #134 t=2226 rgb=0,255,0 rowH=90.0 v1=out v2=out v3=in-window
+replace v3(green) -> v1(red)
+  #228 t=3791 rgb=255,0,0 rowH=60.0 v1=in-window v2=out v3=out
+frames observed=334
+DONE
+
+### iOS 18.6 before
+== swapframes 18.6 scale=3.0
+  #1 t=16 rgb=255,0,0 rowH=60.0 v1=in-window v2=out v3=out
+replace v1(red) -> v2(blue)
+  #39 t=664 rgb=0,0,255 rowH=60.0 v1=out v2=in-window v3=out
+replace v2(blue) -> v3(green, taller)
+  #117 t=2231 rgb=0,0,255 rowH=90.0 v1=out v2=out v3=in-window
+  #118 t=2247 rgb=0,255,0 rowH=90.0 v1=out v2=out v3=in-window
+replace v3(green) -> v1(red)
+  #211 t=3797 rgb=0,255,0 rowH=60.0 v1=in-window v2=out v3=out
+  #212 t=3814 rgb=255,0,0 rowH=60.0 v1=in-window v2=out v3=out
+frames observed=317
+DONE
+
+### iOS 18.6 after
+== swapframes 18.6 scale=3.0
+  #1 t=17 rgb=255,0,0 rowH=60.0 v1=in-window v2=out v3=out
+replace v1(red) -> v2(blue)
+  #39 t=665 rgb=0,0,255 rowH=60.0 v1=out v2=in-window v3=out
+replace v2(blue) -> v3(green, taller)
+  #133 t=2232 rgb=0,0,255 rowH=90.0 v1=out v2=out v3=in-window
+  #134 t=2248 rgb=0,255,0 rowH=90.0 v1=out v2=out v3=in-window
+replace v3(green) -> v1(red)
+  #227 t=3799 rgb=0,255,0 rowH=60.0 v1=in-window v2=out v3=out
+  #228 t=3815 rgb=255,0,0 rowH=60.0 v1=in-window v2=out v3=out
+frames observed=333
+DONE
+
+### iOS 26.0 before
+== swapframes 26.0 scale=3.0
+  #1 t=21 rgb=255,0,0 rowH=60.0 v1=in-window v2=out v3=out
+replace v1(red) -> v2(blue)
+  #39 t=666 rgb=0,0,255 rowH=60.0 v1=out v2=in-window v3=out
+replace v2(blue) -> v3(green, taller)
+  #133 t=2233 rgb=0,0,255 rowH=90.0 v1=out v2=out v3=in-window
+  #134 t=2249 rgb=0,255,0 rowH=90.0 v1=out v2=out v3=in-window
+replace v3(green) -> v1(red)
+  #227 t=3800 rgb=0,255,0 rowH=60.0 v1=in-window v2=out v3=out
+  #228 t=3816 rgb=255,0,0 rowH=60.0 v1=in-window v2=out v3=out
+frames observed=333
+DONE
+
+### iOS 26.0 after
+== swapframes 26.0 scale=3.0
+  #1 t=8 rgb=255,0,0 rowH=60.0 v1=in-window v2=out v3=out
+replace v1(red) -> v2(blue)
+  #41 t=689 rgb=0,0,255 rowH=60.0 v1=out v2=in-window v3=out
+replace v2(blue) -> v3(green, taller)
+  #134 t=2239 rgb=0,0,255 rowH=90.0 v1=out v2=out v3=in-window
+  #135 t=2256 rgb=0,255,0 rowH=90.0 v1=out v2=out v3=in-window
+replace v3(green) -> v1(red)
+  #229 t=3822 rgb=0,255,0 rowH=60.0 v1=in-window v2=out v3=out
+  #230 t=3839 rgb=255,0,0 rowH=60.0 v1=in-window v2=out v3=out
+frames observed=335
+DONE
+
+### iOS 27.0 before
+== swapframes 27.0 scale=3.0
+  #1 t=19 rgb=255,0,0 rowH=60.0 v1=in-window v2=out v3=out
+replace v1(red) -> v2(blue)
+  #37 t=650 rgb=255,0,0 rowH=60.0 v1=out v2=in-window v3=out
+  #38 t=667 rgb=0,0,255 rowH=60.0 v1=out v2=in-window v3=out
+replace v2(blue) -> v3(green, taller)
+  #131 t=2217 rgb=0,0,255 rowH=90.0 v1=out v2=out v3=in-window
+  #132 t=2233 rgb=0,255,0 rowH=90.0 v1=out v2=out v3=in-window
+replace v3(green) -> v1(red)
+  #211 t=3816 rgb=255,0,0 rowH=60.0 v1=in-window v2=out v3=out
+frames observed=314
+DONE
+
+### iOS 27.0 after
+== swapframes 27.0 scale=3.0
+  #1 t=16 rgb=255,0,0 rowH=60.0 v1=in-window v2=out v3=out
+replace v1(red) -> v2(blue)
+  #39 t=665 rgb=0,0,255 rowH=60.0 v1=out v2=in-window v3=out
+replace v2(blue) -> v3(green, taller)
+  #133 t=2248 rgb=0,255,0 rowH=90.0 v1=out v2=out v3=in-window
+replace v3(green) -> v1(red)
+  #226 t=3798 rgb=0,255,0 rowH=60.0 v1=in-window v2=out v3=out
+  #227 t=3815 rgb=255,0,0 rowH=60.0 v1=in-window v2=out v3=out
+frames observed=331
+DONE

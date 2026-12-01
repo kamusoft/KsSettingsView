@@ -499,7 +499,7 @@ extension KsSettingsViewController {
 
     /// Root Header / Footer (layout 全体の boundary supplementary) のレイアウト属性の indexPath。
     /// Section に属さないため、Section 側の `[section, item]` ではなく長さ 1 の `[0]` で置かれる。
-    private static let rootAccessoryIndexPath = IndexPath(index: 0)
+    internal static let rootAccessoryIndexPath = IndexPath(index: 0)
 
     /// 控えた要素の現在の frame。要素が表示に無ければ `nil`。
     private func anchorFrame(_ element: KsScrollAnchor.Element) -> CGRect? {

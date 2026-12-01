@@ -815,7 +815,9 @@ final class SectionBoxDecorationTests: XCTestCase {
         let theme = Theme(
             sectionMargin: NSDirectionalEdgeInsets(top: 20, leading: 16, bottom: 12, trailing: 16)
         )
-        let empty = KsSettingsViewCore.Section(header: .text("EMPTY"), cells: [])
+        // iOS 18 以前の UIKit は item の無い Section の領域を整数 pt に切り詰めるため、Header の高さを
+        // 整数に固定して余白だけを測る。
+        let empty = KsSettingsViewCore.Section(header: .text("EMPTY"), cells: [], headerHeight: 30)
         let filled = KsSettingsViewCore.Section(cells: [LabelCell(title: "A")])
         let (_, cv, window) = host(
             root: SettingsRoot(sections: [empty, filled]),
