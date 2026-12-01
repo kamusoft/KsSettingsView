@@ -76,7 +76,7 @@ Classic では `sectionMargin` の**上下成分のみ**を適用し、leading /
 
 `Theme.backgroundColor` は list 全体の下地 (canvas)、`Theme.cellBackgroundColor` は Cell または Modern Section Container の背景であり、同じ領域ではない。押下・選択背景は `selectedColor` から解決する。Theme 変更時も style と identity を維持するが、再評価される領域は platform 実装依存であり、本契約では規定しない。
 
-Classic の separator: Section 最初の Cell 上端と最後の Cell 下端は全幅、Section 内の中間 separator は左から16pt / 16dp inset する。icon の有無で inset を変えない。Android は `Theme.separatorColor` で1物理 pixel の細線を描き、Root Header / Footer と Section Accessory 行を対象に含めない。iOS も main list (設定 list 本体) の separator 色を `Theme.separatorColor` から解決する (モーダルのピッカー選択画面も同色)。両 platform とも separator は `Theme.separatorColor` の解決値で描く。既定はライブラリの light / dark セット (#C8C7CC / #38383A) で外観に追随し、明示指定した固定色は外観で変わらない ([スタイルの所有と実効値解決](style-resolution.md) の「既定色と外観の追随」)。
+Classic の separator: Section 最初の Cell 上端と最後の Cell 下端は全幅、Section 内の中間 separator は左から16pt / 16dp inset する。icon の有無で inset を変えない。Android は `Theme.separatorColor` で1物理 pixel の細線を描き、Root Header / Footer と Section Accessory 行を対象に含めない。iOS も main list (設定 list 本体) の separator 色を `Theme.separatorColor` から解決する (モーダルのピッカー選択画面も同色)。両 platform とも separator は `Theme.separatorColor` の解決値で描き、太さは1物理 pixel に揃える。iOS では UIKit の separator の既定の太さが OS と外観で変わる (iOS 26 以降の SDK でビルドして iOS 26 以降で動かすと1pt) ため、描く太さを OS に任せず1物理 pixel に縮める。線の見分けに失敗したときは OS の太さのまま描き、線を消したりずらしたりしない。既定はライブラリの light / dark セット (#C8C7CC / #38383A) で外観に追随し、明示指定した固定色は外観で変わらない ([スタイルの所有と実効値解決](style-resolution.md) の「既定色と外観の追随」)。
 
 Modern の separator: Section 先頭 Cell の上端と末尾 Cell の下端には描かない (Container の縁が区切りを兼ねる)。中間 separator は leading 側を Classic と同じ inset 規則 (Container の内側 leading 端基準)、trailing 側にも同量の inset を Container の内側 trailing 端から取る**左右対称** — Container の両端まで引くと Container が分断されて見えるためで、Classic の「trailing は端まで」とは意図的に異なる。色は `Theme.separatorColor`、icon の有無で inset を変えない。Cell が自身の背景を塗っても separator は視認できる (描画順で保証)。
 
@@ -110,6 +110,7 @@ Android のスクロールバーのつまみの外観は同梱テーマ由来で
 - Modern の separator を Container の上下端に描かない。中間 separator を Container の端まで引かない。
 - Classic で `sectionMargin` の水平成分を適用しない (全幅契約が壊れる)。
 - Android の1物理 pixel の separator を1dpへ換算しない。
+- iOS の separator の太さを OS の既定に任せない (OS のバージョンで太さが変わり、同じ色でも濃く見える)。
 
 ## 関連
 
