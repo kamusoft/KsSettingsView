@@ -6,4 +6,4 @@
 - 蒸留時に反映: decisions/maui — maui/ADR-0018 の「iOS Controller は対象限定の invalidation context で無効化する」を、iOS 17 以前では layout 全体の無効化に置き換える ADR (amends: 0018)。18 以降と、ほかの決定は維持する
 - 蒸留時に反映: concepts の再計測の要求の記述 (core/architecture/store-and-update-streams.md、maui/architecture/view-materialization.md) に対象限定の説明があれば、17 以前の例外を加える
 - B の分類: 探索では「画面には見えない」→ 17.5 の修正前は、CustomCell の内容を一括で差し替えてから往復スクロールすると、表示中の行が空になる (画素でも確認)。直し方は変わらない。理由: 修正サイクル 1 の画素の実測 (evidence/bridge-content-blank-rows-ios17.5.txt) (2026-12-01)
-- 切り出し: 17.5 で、アニメーションなしで途中へ跳んだ直後に再計測を要求すると画面の行が動く症状は、この change で直さず `ios17-rows-shift-on-remeasure-after-jump` に起票した。理由: 前からある症状で起きる条件が狭く、直すとスクロール位置の制御に触れるため (2026-12-01 オーナー)
+- 切り出し: 17.5 で、アニメーションなしで途中へ跳んだ直後に再計測を要求すると画面の行が動く症状は、この change で直さず `ios17-rows-shift-on-remeasure-after-jump` に起票した。理由: 前からある症状で、直すとスクロール位置の制御に触れるため (2026-12-01 オーナー)。判断のとき伝えた「起きる条件が狭い」は review-002 で誤りと分かった: 高さの違う CustomCell の一覧では、全行を表示しながら送っても、要求が繰り返されると 2 回目以降で行が動く

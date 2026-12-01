@@ -434,6 +434,8 @@ final class AccessoryMeasureInvalidationTests: XCTestCase {
         private(set) var wholeCount = 0
         /// 対象を限定した無効化が指した supplementary。
         private(set) var supplementaries: [[String: [IndexPath]]] = []
+        /// 対象を限定した無効化が指した行・decoration の数。
+        private(set) var otherElementCount = 0
 
         private let layout: UICollectionViewLayout
         private let originalClass: AnyClass
@@ -476,9 +478,13 @@ final class AccessoryMeasureInvalidationTests: XCTestCase {
             guard let context = argument as? UICollectionViewLayoutInvalidationContext else { return }
             if context.invalidateEverything {
                 wholeCount += 1
-            } else if let paths = context.invalidatedSupplementaryIndexPaths {
+                return
+            }
+            if let paths = context.invalidatedSupplementaryIndexPaths {
                 supplementaries.append(paths)
             }
+            otherElementCount += context.invalidatedItemIndexPaths?.count ?? 0
+            otherElementCount += context.invalidatedDecorationIndexPaths?.values.joined().count ?? 0
         }
 
         /// layout の実体を元のクラスへ戻す。
@@ -509,6 +515,7 @@ final class AccessoryMeasureInvalidationTests: XCTestCase {
             if #available(iOS 18, *) {
                 XCTAssertEqual(spy.supplementaries, [expected], "\(target): 要求した領域だけを無効化する")
                 XCTAssertEqual(spy.wholeCount, 0, "\(target): layout 全体は無効化しない")
+                XCTAssertEqual(spy.otherElementCount, 0, "\(target): 行と decoration は無効化しない")
             } else {
                 XCTAssertEqual(spy.supplementaries, [], "\(target): 対象を限定した無効化を使わない")
                 XCTAssertGreaterThan(spy.wholeCount, 0, "\(target): layout 全体を無効化する")
@@ -540,6 +547,7 @@ final class AccessoryMeasureInvalidationTests: XCTestCase {
 
             XCTAssertEqual(spy.wholeCount, 0, "\(target): layout 全体を無効化してはいけない")
             XCTAssertEqual(spy.supplementaries, [], "\(target): どの領域も無効化してはいけない")
+            XCTAssertEqual(spy.otherElementCount, 0, "\(target): 行も decoration も無効化してはいけない")
         }
     }
 }

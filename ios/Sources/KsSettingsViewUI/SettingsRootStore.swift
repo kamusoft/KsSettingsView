@@ -311,10 +311,14 @@ public final class SettingsRootStore: ObservableObject {
 
     /// 表示中の accessory 領域の高さを測り直すよう Host へ要求する。
     ///
-    /// view accessory の中身が自分の計測結果を変えても、Host は領域の高さを自動では測り直さない。
-    /// Root の accessory も Section の accessory も同じで、中身の所有者が変化を知った時点で本 API を
-    /// 呼ぶと、対象の accessory 領域の高さが測り直される。測り直しの対象は、iOS 18 以降は要求した領域、
-    /// iOS 17 以前は一覧全体である。どちらの場合も、大きさの変わっていない領域の高さは変わらない。
+    /// Header / Footer に置いた UIKit の view の大きさが変わっても、Host は領域の高さを自動では測り直さない。
+    /// Root の accessory も Section の accessory も同じで、view の内在サイズを無効化
+    /// (`invalidateIntrinsicContentSize()`) したうえで本 API を呼ぶと、領域の高さが追従する。
+    ///
+    /// 測り直しの対象は、iOS 18 以降は指定した領域、iOS 17 以前は一覧全体である。どちらの場合も、
+    /// 大きさの変わっていない領域の高さは変わらない。大きさが変わったまま要求を出していないほかの
+    /// Header / Footer は、一緒に測り直されることがある。測り直しを確実にするには、大きさを変えた領域
+    /// ごとに要求を出す。
     ///
     /// 要求は一過性の通知であり、Store の復元可能な現在状態は変化しない — 購読者がいない間に
     /// 呼んだ要求は誰にも届かないまま捨てられる。固定高さの領域では再計測しても高さが変わらず、
