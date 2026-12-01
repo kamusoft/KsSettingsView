@@ -1,7 +1,7 @@
 ---
 id: 0031
 title: iOS 17 以前では、accessory の再計測の要求で対象だけでなく layout 全体を無効化する
-status: proposed
+status: accepted
 date: 2026-12-01
 amends: 0018
 ---

@@ -401,7 +401,7 @@ public final class KsSettingsViewController: UIViewController {
         let layout = collectionView.collectionViewLayout
         guard #available(iOS 18, *) else {
             // iOS 17.5 では、対象を限定した無効化が、指定していない推定高さの supplementary をすべて
-            // 推定値へ戻したままにする (18.6 では起きない)。
+            // 推定値へ戻したままにする (18.6 では起きない) ため、layout 全体を無効化する（maui/ADR-0031）。
             layout.invalidateLayout()
             return
         }
