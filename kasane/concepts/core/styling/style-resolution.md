@@ -3,7 +3,7 @@ type: concept
 title: スタイルの所有と実効値解決
 description: UI 層が Theme と CellStyle を所有し、platform の描画値へ段階的に解決する共通規則。ライブラリ所有の light / dark 既定色と未指定色の外観解決、Android で効く書体の範囲、明示した CellStyle 色 / Cell 固有色の外観契約と platform 別の切替手段、ライブラリ既定色を中立に保ち AiForms 互換色は利用側が設定する方針を含む
 tags: [styling, theme, cell-style, native-types, dark-appearance]
-timestamp: 2026-09-17
+timestamp: 2026-12-02
 ---
 
 この文書は、iOS / Android の Theme と CellStyle の所有境界と解決順を説明する。読むと、Core に style を置かない理由、Cell 固有値・CellStyle・Theme・ライブラリ既定・platform default の優先順位、既定色が外観 (ライト / ダーク) にどう追随するか、Theme 更新の境界が分かる。
@@ -46,7 +46,9 @@ ButtonCell の title 色や Switch / Checkbox の accent など、Cell 固有の
 
 ### valueText の色と font
 
-`CellStyle` → Theme の valueText 既定 → Theme の title 既定 → platform default の順で解決する。EntryCell の入力中テキストの色もこの解決順に従う。EntryCell は `valueText` を持たないが、入力欄が表示する値の色は valueText 系の契約に属する (iOS / Android 共通)。
+`CellStyle` → Theme の valueText 既定 → Theme の title 既定 → platform default の順で解決する。EntryCell の入力中テキストの色と font (書体・大きさ) もこの解決順に従い、placeholder は入力欄と同じ font で描く。EntryCell は `valueText` を持たないが、入力欄が表示する値の色と font は valueText 系の契約に属する (iOS / Android 共通)。何も指定しなければ入力欄の字は title の字と同じ大きさになる。
+
+例外は Android の伏せ字の行 (`inputType` が文字・Web・数字のパスワードで、点で伏せる行) で、書体は Android がパスワードに設定する等幅のまま残し、valueText の font からは大きさだけを受ける (太さ・斜体も効かない)。点の間隔を保って文字数を数えやすくするためで、その行の placeholder も等幅になる。伏せずに表示するパスワード (`TYPE_TEXT_VARIATION_VISIBLE_PASSWORD`) は例外に含めず、ほかの行と同じく valueText の書体に従う。
 
 ### icon size / radius
 
@@ -66,7 +68,7 @@ Android の行の文字は View で描くため、`EffectiveStyle` が Compose �
 | `android.graphics.Typeface` から作った `FontFamily` | その `Typeface` | 元の `Typeface` の値を残す |
 | それ以外 (未指定、`FontFamily.Default`、フォントリソースなどの `Font` から作ったもの、Compose の `Typeface` を独自に実装したもの) | 既定の書体 | 標準の太さ・立体 |
 
-指定した太さと斜体はどの書体にも重なり、写せない書体でも効く。写せない書体はログを出さずに既定の書体になる。`Font` から作った `FontFamily` を写さないのは、読み込みに `Context` を要し非同期にもなり得て、bind のたびに同期で値を求める実効値の解決に乗らないためである。`EntryCell` の入力欄には色だけが渡り、valueText の font は効かない。
+指定した太さと斜体はどの書体にも重なり、写せない書体でも効く。写せない書体はログを出さずに既定の書体になる。`Font` から作った `FontFamily` を写さないのは、読み込みに `Context` を要し非同期にもなり得て、bind のたびに同期で値を求める実効値の解決に乗らないためである。`EntryCell` の入力欄にも valueText の書体と大きさが渡る (伏せ字の行の例外は上の「valueText の色と font」)。
 
 ## 表示領域
 
