@@ -2,6 +2,8 @@ package jp.kamusoft.kssettingsview.ui
 
 import android.graphics.Paint
 import android.graphics.Typeface
+import android.text.InputType
+import android.util.TypedValue
 import android.view.ContextThemeWrapper
 import android.widget.FrameLayout
 import android.widget.TextView
@@ -258,6 +260,130 @@ class TextStyleTypefaceTest {
                 )
             }
         }
+    }
+
+    // MARK: - EntryCell の入力欄
+
+    /** sp 指定の大きさを、`TextView.textSize` が返す px へ換算する。 */
+    private fun spToPx(sp: Float): Float =
+        TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_SP, sp, ctx.resources.displayMetrics)
+
+    @Test
+    fun `EntryCell の入力欄は書体も大きさも未指定なら題名と同じ書体と 17sp で描かれる`() {
+        val holder = EntryCellViewHolder.create(FrameLayout(ctx))
+        holder.bind(EntryCell(title = "メモ", text = "入力済み", placeholder = "入力例"), Theme())
+
+        assertSame(holder.views.titleView.typeface, holder.editText.typeface)
+        assertEquals(spToPx(17f), holder.editText.textSize, 0.01f)
+    }
+
+    @Test
+    fun `EntryCell の入力欄は CellStyle の valueTextFont の書体と大きさで描かれる`() {
+        val holder = EntryCellViewHolder.create(FrameLayout(ctx))
+        holder.bind(
+            EntryCell(
+                title = "メモ",
+                text = "入力済み",
+                placeholder = "入力例",
+                style = CellStyle(valueTextFont = TextStyle(fontFamily = FontFamily.Monospace, fontSize = 22.sp)),
+            ),
+            Theme(),
+        )
+
+        assertTrue("入力欄が等幅でない", isMonospace(holder.editText.typeface))
+        assertEquals(spToPx(22f), holder.editText.textSize, 0.01f)
+        // 題名には valueText の指定が漏れない。
+        assertFalse("題名が等幅になっている", isMonospace(holder.views.titleView.typeface))
+    }
+
+    @Test
+    fun `EntryCell の入力欄は Theme の cellValueTextFont の書体と大きさで描かれる`() {
+        val holder = EntryCellViewHolder.create(FrameLayout(ctx))
+        holder.bind(
+            EntryCell(title = "メモ", text = "入力済み"),
+            Theme(cellValueTextFont = TextStyle(fontFamily = FontFamily.Monospace, fontSize = 20.sp)),
+        )
+
+        assertTrue("入力欄が等幅でない", isMonospace(holder.editText.typeface))
+        assertEquals(spToPx(20f), holder.editText.textSize, 0.01f)
+    }
+
+    @Test
+    fun `EntryCell の入力欄は valueText の指定が無ければ Theme の cellTitleFont に従う`() {
+        val holder = EntryCellViewHolder.create(FrameLayout(ctx))
+        holder.bind(
+            EntryCell(title = "メモ", text = "入力済み"),
+            Theme(cellTitleFont = TextStyle(fontFamily = FontFamily.Serif, fontSize = 19.sp)),
+        )
+
+        assertSameFamilyAsSerif(holder.editText.typeface)
+        assertEquals(spToPx(19f), holder.editText.textSize, 0.01f)
+    }
+
+    @Test
+    fun `EntryCell の入力欄は再利用しても前の行の書体と大きさが残らない`() {
+        val holder = EntryCellViewHolder.create(FrameLayout(ctx))
+        val styled = EntryCell(
+            id = "styled",
+            title = "指定あり",
+            text = "入力済み",
+            style = CellStyle(valueTextFont = TextStyle(fontFamily = FontFamily.Monospace, fontSize = 22.sp)),
+        )
+        val plain = EntryCell(id = "plain", title = "指定なし", text = "入力済み")
+
+        holder.bind(styled, Theme())
+        assertTrue("前提: 指定した行の入力欄が等幅", isMonospace(holder.editText.typeface))
+
+        holder.reset()
+        holder.bind(plain, Theme())
+        assertFalse("指定の無い行に前の行の書体が残っている", isMonospace(holder.editText.typeface))
+        assertSame(holder.views.titleView.typeface, holder.editText.typeface)
+        assertEquals(spToPx(17f), holder.editText.textSize, 0.01f)
+
+        holder.reset()
+        holder.bind(styled, Theme())
+        assertTrue("指定した行へ戻しても等幅にならない", isMonospace(holder.editText.typeface))
+        assertEquals(spToPx(22f), holder.editText.textSize, 0.01f)
+    }
+
+    @Test
+    fun `EntryCell の伏せ字の行は書体が等幅のまま大きさだけ valueText に従う`() {
+        val serif22 = CellStyle(valueTextFont = TextStyle(fontFamily = FontFamily.Serif, fontSize = 22.sp))
+        val cases = listOf(
+            "isPassword" to EntryCell(title = "パスワード", text = "secret", isPassword = true, style = serif22),
+            "数字のパスワードの keyboardType" to EntryCell(
+                title = "暗証番号",
+                text = "1234",
+                keyboardType = InputType.TYPE_CLASS_NUMBER or InputType.TYPE_NUMBER_VARIATION_PASSWORD,
+                style = serif22,
+            ),
+        )
+        cases.forEach { (label, cell) ->
+            val holder = EntryCellViewHolder.create(FrameLayout(ctx))
+            holder.bind(cell, Theme())
+            assertTrue("$label: 伏せ字の行の入力欄が等幅でない", isMonospace(holder.editText.typeface))
+            assertEquals("$label: 大きさが valueText に従わない", spToPx(22f), holder.editText.textSize, 0.01f)
+        }
+    }
+
+    @Test
+    fun `EntryCell の入力欄は伏せ字の行と伏せ字でない行を使い回しても前の行の書体が残らない`() {
+        val holder = EntryCellViewHolder.create(FrameLayout(ctx))
+        val password = EntryCell(id = "password", title = "パスワード", text = "secret", isPassword = true)
+        val plain = EntryCell(id = "plain", title = "名前", text = "入力済み")
+
+        holder.bind(password, Theme())
+        assertTrue("前提: 伏せ字の行の入力欄が等幅", isMonospace(holder.editText.typeface))
+
+        holder.reset()
+        holder.bind(plain, Theme())
+        assertFalse("伏せ字でない行に等幅の書体が残っている", isMonospace(holder.editText.typeface))
+        assertSame(holder.views.titleView.typeface, holder.editText.typeface)
+
+        holder.reset()
+        holder.bind(password, Theme())
+        assertTrue("伏せ字の行へ戻しても等幅にならない", isMonospace(holder.editText.typeface))
+        assertEquals(spToPx(17f), holder.editText.textSize, 0.01f)
     }
 
     // MARK: - 太字化

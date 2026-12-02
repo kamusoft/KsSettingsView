@@ -3,7 +3,7 @@ type: reference
 title: 入力 Cell
 description: 文字列・候補・数値・時刻・日付を編集する入力5種の公開契約
 tags: [cells, input, public-api]
-timestamp: 2026-09-20
+timestamp: 2026-12-02
 ---
 
 この文書は、`EntryCell`、`PickerCell`、`NumberPickerCell`、`TimePickerCell`、`DatePickerCell` の公開契約を説明する。読むと、各入力 Cell の状態型、TwoWay 経路、表示値の生成、iOS / Android 固有 API の差が分かる。
@@ -24,7 +24,7 @@ timestamp: 2026-09-20
 | `TimePickerCell` | iOS は `Date` の時刻部分、Android は `LocalTime` を編集する。選択面の時制は `is24Hour` (既定 `true` = 24時間制) が唯一の決定源で、`format` は行の表示専用 ([core/ADR-0028](../../../decisions/core/0028-timepickercell-is24hour-sole-hour-cycle-source.md)) |
 | `DatePickerCell` | iOS は `Date` の日付部分、Android は `LocalDate` を編集する |
 
-5種は `style`、`title`、`description`、`icon`、`hintText`、`isEnabled`、`isVisible` を持つ。Picker / NumberPicker / TimePicker / DatePicker は `valueText` も持ち、明示値がなければ現在値から表示文字列を作る。`EntryCell` は入力 control 自身が値を表示するため `valueText` を持たず、`text` を使う。入力中テキストの色は valueText の解決順 (`CellStyle` → Theme の valueText 既定 → Theme の title 既定 → platform default) に従う ([スタイルの所有と実効値解決](../styling/style-resolution.md))。
+5種は `style`、`title`、`description`、`icon`、`hintText`、`isEnabled`、`isVisible` を持つ。Picker / NumberPicker / TimePicker / DatePicker は `valueText` も持ち、明示値がなければ現在値から表示文字列を作る。`EntryCell` は入力 control 自身が値を表示するため `valueText` を持たず、`text` を使う。入力中テキストの色と font (書体・大きさ) は valueText の解決順 (`CellStyle` → Theme の valueText 既定 → Theme の title 既定 → platform default) に従い、placeholder も入力欄と同じ font で描く。Android の伏せ字の行だけは書体を等幅のまま残し、大きさだけが valueText に従う ([スタイルの所有と実効値解決](../styling/style-resolution.md#valuetext-の色と-font))。
 
 `EntryCell` の placeholder 文字色は標準の解決順 — `placeholderColor` → `CellStyle.placeholderColor` → `Theme.cellPlaceholderColor` → OS 既定 — で解決する。未指定なら OS 既定の placeholder 色のままで、ダークモードに自動追従する。MAUI facade は `EntryCell.PlaceholderColor` (Cell 単位) と `SettingsView.CellPlaceholderColor` (画面全体既定) を公開する。
 
