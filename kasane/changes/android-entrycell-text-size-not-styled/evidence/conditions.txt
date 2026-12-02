@@ -1,0 +1,10 @@
+撮影条件 (2026-12-02)
+
+- 端末: Android Emulator (AVD Pixel_API_36、sdk_gphone64_arm64)、API 36、1080x2400、420dpi、ライト外観
+- アプリ: Android Sample (samples/android) の debug ビルド。ルートメニュー「入力 Cell 5 種デモ」を開いた直後の先頭 (EntryCell セクション)
+- 写っている入力値と placeholder は Sample 同梱の架空のデモデータ
+- inputcells-entry-before.png: 修正前 (EntryCellViewHolder が入力欄に書体・大きさを渡さない状態)。入力欄の字が題名より大きい (EditText の既定 18sp)
+- inputcells-entry-after.png: 修正後。入力欄の字と placeholder が題名と同じ書体・17sp で描かれる
+- Sample は valueText の font を指定していないため、写っているのは未指定の既定の行だけ。指定した行の反映はユニットテストで確かめた
+- パスワードの行 (伏せ字) は書体を等幅のまま残し、大きさだけ valueText に従わせる。修正後も伏せ字の点の間は空いている (点は 18sp → 17sp で少し小さくなる)。等幅の書体はフレームワークが伏せ字の inputType を設定するときに付ける (根拠: Android SDK sources android-37.0 の android/widget/TextView.java、setInputType の 7809〜7811 行)
+- inputcells-entry-after.png は伏せ字の扱いを直したあとに撮り直したもの

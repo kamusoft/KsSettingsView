@@ -22,13 +22,15 @@ import androidx.compose.ui.unit.Dp
  * `Serif` / `Monospace` / `Cursive`）と、`android.graphics.Typeface` から作った `FontFamily` が
  * 効く。フォントリソースなどの `Font` から作った `FontFamily` は既定の書体になる（太さ・斜体・
  * 大きさは効く）。`Typeface` から作った `FontFamily` で太さ・斜体を指定しないときは、元の
- * `Typeface` の太さ・斜体のまま描く。`EntryCell` の入力欄の文字には効かない。
+ * `Typeface` の太さ・斜体のまま描く。`EntryCell` の入力欄の文字と placeholder は `valueTextFont` の
+ * 書体・大きさで描く。ただし伏せ字（`isPassword` やパスワードの `keyboardType`）の行は、書体を等幅の
+ * まま残し、大きさだけを `valueTextFont` に従わせる。
  *
  * @property titleColor タイトル文字色
  * @property titleFont タイトルフォント
  * @property descriptionColor 説明文色
  * @property descriptionFont 説明文フォント
- * @property valueTextColor 値テキスト色（LabelCell / CommandCell の右寄せ値）
+ * @property valueTextColor 値テキスト色（LabelCell / CommandCell の右寄せ値と、EntryCell の入力欄の文字）
  * @property valueTextFont 値テキストフォント
  * @property iconSize アイコンサイズ（`Dp`）
  * @property iconRadius アイコン角丸半径（`Dp`）

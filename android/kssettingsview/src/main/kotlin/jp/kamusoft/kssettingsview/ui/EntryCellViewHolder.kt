@@ -2,6 +2,7 @@ package jp.kamusoft.kssettingsview.ui
 
 import android.content.Context
 import android.content.res.ColorStateList
+import android.graphics.Typeface
 import android.os.Build
 import android.text.Editable
 import android.text.InputFilter
@@ -32,6 +33,8 @@ import jp.kamusoft.kssettingsview.core.CellTitleAlignment
  * - `keyboardType: Int` を `EditText.inputType` にそのまま代入（独自列挙型を経由しない）
  * - `isPassword = true` のときは keyboard の class に対応するパスワード variation へ差し替え
  * - `accentColor` を `textCursorDrawable` の tint に反映（API 29+、本ライブラリの `minSdk = 29`）
+ * - 入力済みテキストの色・書体・大きさは valueText の解決結果を使い、placeholder（hint）も同じ書体・
+ *   大きさで描く。伏せ字の行だけは書体を等幅のまま残し、大きさだけを valueText に従わせる
  * - 解決済み placeholder 色を hint 色へ反映し、未指定のときは現在の外観で解決した同梱テーマ既定の
  *   `ColorStateList` を復元する
  * - `isEnabled` で `EditText.isEnabled` および色置換
@@ -232,6 +235,18 @@ internal class EntryCellViewHolder(
         val textColor = if (cell.isEnabled) effective.valueTextColor else effective.disabledTextColor
         editText.setTextColor(textColor)
 
+        // 書体・大きさ: 入力済みテキストも valueText の解決結果を使う。未指定なら title の書体と
+        // 大きさを継承する。placeholder（hint）は EditText の書体・大きさで描かれるため同じ値に従う。
+        // 伏せ字の行だけは書体を等幅のまま残す。フレームワークは伏せ字の inputType を設定するときに
+        // 等幅の書体を設定し、等幅でない書体で上書きすると伏せ字の点が詰まって数えにくくなるため。
+        // 再利用で前の行の値が残らないよう毎回代入する（同値の代入は TextView 側で無視される）。
+        editText.typeface = if (isMaskedPasswordInputType(targetInputType)) {
+            Typeface.MONOSPACE
+        } else {
+            effective.valueTextTypeface
+        }
+        editText.textSize = effective.valueTextSizeSp
+
         // accent 色: cell.accentColor → effective.accentColor。
         // API 29+ で textCursorDrawable に tint を適用する。
         val accent = cell.accentColor.toArgbOrElse(effective.accentColor)
@@ -414,6 +429,20 @@ internal class EntryCellViewHolder(
             else -> withoutVariation or InputType.TYPE_TEXT_VARIATION_PASSWORD
         }
     }
+
+    /**
+     * [inputType] が伏せ字の入力か。フレームワークが伏せ字として扱い、等幅の書体を設定する
+     * 組み合わせ（文字のパスワード・Web のパスワード・数字のパスワード）と同じ判定にする。
+     */
+    private fun isMaskedPasswordInputType(inputType: Int): Boolean =
+        when (inputType and (InputType.TYPE_MASK_CLASS or InputType.TYPE_MASK_VARIATION)) {
+            InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_VARIATION_PASSWORD,
+            InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_VARIATION_WEB_PASSWORD,
+            InputType.TYPE_CLASS_NUMBER or InputType.TYPE_NUMBER_VARIATION_PASSWORD,
+            -> true
+
+            else -> false
+        }
 
     /**
      * 指定 [View] に紐づくウィンドウへソフトキーボードを表示する。
