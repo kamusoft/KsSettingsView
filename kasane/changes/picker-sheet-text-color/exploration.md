@@ -15,7 +15,7 @@
 
 ### 相手に関係する理由
 
-Remorica は KsSettingsView に依存している (設定画面・間隔の編集・教材の登録・ご意見で PickerCell 系を使う)。アプリの規約 (`../Remorica/kasane/handbook/kmp-text-color.md`) では、選択シートの字はライブラリに口ができるまで今のまま (アクセントの色) にしている。
+Remorica は KsSettingsView に依存している (設定画面・間隔の編集・教材の登録・ご意見で PickerCell 系を使う)。アプリの規約 (`../Remorica/kasane/handbook/text-color.md`) では、選択シートの字はライブラリに口ができるまで今のまま (アクセントの色) にしている。
 
 ### 提案する対応 (判断は KsSettingsView に委ねる)
 
