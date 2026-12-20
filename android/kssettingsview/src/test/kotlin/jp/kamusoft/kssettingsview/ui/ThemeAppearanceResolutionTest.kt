@@ -703,6 +703,45 @@ class ThemeAppearanceResolutionTest {
     }
 
     /**
+     * 開いたままのカレンダーの選択面は、Theme の選択面の字の色を変えても開いた時点の色ロールのまま描かれる。
+     *
+     * 提示中のカレンダーの選択面の Compose はフレームを要求し続けるため、提示した後はメインスレッドの
+     * キューを流し切らず、Theme が届くまでを 1 件ずつ進めて待つ。
+     */
+    @Test
+    @Config(qualifiers = "notnight")
+    fun `開いたままのカレンダーの選択面は字の色の変更で描き直されない`() {
+        val colorB = Color(0xFF8F6500)
+        val colorF = Color(0xFF00897B)
+        val store = SettingsRootStore(
+            initialRoot = datePickerRoot(),
+            initialTheme = Theme(pickerAccentTextColor = colorB),
+        )
+        val view = showView(store)
+        rowHolders(view).filterIsInstance<DatePickerCellViewHolder>().single().views.root.performClick()
+        val dialog = ShadowDialog.getLatestDialog() as DateCalendarDialog
+        assertEquals(colorB.toArgb(), dialog.colors.actionText)
+
+        store.applyTheme(Theme(pickerAccentTextColor = colorF))
+        awaitMainLooperCondition(diagnostics = { "Theme: ${view.internalTheme().pickerAccentTextColor}" }) {
+            view.internalTheme().pickerAccentTextColor == colorF
+        }
+
+        assertEquals("開いたままのカレンダーの操作の字は開いた時点の色のまま", colorB.toArgb(), dialog.colors.actionText)
+        // 観測が空振りしていないことの確認: 届いた Theme から組み立て直した色ロールは新しい色になる。
+        val resolved = view.internalTheme()
+        assertEquals(
+            colorF.toArgb(),
+            resolveDatePickerDialogColors(
+                cell = DatePickerCell(title = "日付"),
+                theme = resolved,
+                effective = EffectiveStyle.from(resolved, CellStyle(), darkTheme = false),
+            ).actionText,
+        )
+        dialog.cancel()
+    }
+
+    /**
      * 選択面を閉じて外観の切替後に開き直すと、同梱テーマの属性も現在の外観で解決される。
      *
      * 明示的に塗る色（[PickerSheetStyle] 由来）だけでなく、Material のシート内部要素が引く

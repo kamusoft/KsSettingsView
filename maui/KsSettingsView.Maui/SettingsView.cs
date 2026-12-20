@@ -951,7 +951,8 @@ public class SettingsView : View
     /// 強調の文字色。null で指定なし。
     /// </summary>
     /// <remarks>
-    /// 取消・「今日」・文字だけで描く確定 (iOS 25 以前の完了と iOS のカレンダー形式の完了を含む)・
+    /// 取消・「今日」・文字だけで描く確定 (iOS 25 以前の完了と iOS のカレンダー形式の完了と、Info.plist の
+    /// <c>UIDesignRequiresCompatibility</c> を true にしたアプリの iOS 26 の完了を含む)・
     /// Android のホイールで選択中の行・カレンダーの「今年」などの文字に効き、Cell の AccentColor と
     /// <see cref="CellAccentColor"/> より優先する。Android のホイール形式の DatePickerCell の取消の文字では、
     /// <see cref="DatePickerCell.AndroidButtonColor"/> がこのプロパティより優先する。null のときは、
@@ -973,6 +974,8 @@ public class SettingsView : View
     /// Android のシート型の確定と、iOS 26 以降の PickerCell とホイールの完了 (塗りの丸) に効き、Cell の
     /// AccentColor と <see cref="CellAccentColor"/> より優先する。iOS 25 以前の完了と iOS のカレンダー形式の
     /// 完了は文字だけで描くため、このプロパティではなく <see cref="PickerAccentTextColor"/> が効く。
+    /// Info.plist の <c>UIDesignRequiresCompatibility</c> を true にしたアプリの iOS 26 も、完了は文字だけで
+    /// 描かれ <see cref="PickerAccentTextColor"/> が効く (iOS 27 以降はこの設定に関係なく塗りで描かれる)。
     /// Android のホイール形式の DatePickerCell では、<see cref="DatePickerCell.AndroidButtonColor"/> が
     /// このプロパティより優先する。null のときは、指定しないときの色 (多くの部位は強調色) で描く。
     /// 値を変えると、そのあとに開いた選択面から新しい色で描かれる。

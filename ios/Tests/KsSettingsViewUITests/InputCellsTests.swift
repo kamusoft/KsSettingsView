@@ -1847,6 +1847,90 @@ final class InputCellsTests: XCTestCase {
         XCTAssertNil(reset.done.tintColor)
     }
 
+    // MARK: - 選択面の文字と確定ボタンの色 (Store 経由の Theme の適用)
+
+    /// Store に接続した Controller を window に載せ、PickerCell (先頭行) と NumberPickerCell (2 行目) の
+    /// 実描画を確定させる。
+    ///
+    /// Store 購読は `[weak self]` で張られるため、window に controller を強参照させて更新が届く
+    /// 所有関係を作る。
+    private func hostPickerSheetController(
+        theme: Theme
+    ) -> (SettingsRootStore, KsSettingsViewController, UICollectionView, UIWindow) {
+        let store = SettingsRootStore(
+            initialRoot: SettingsRoot(sections: [
+                Section(cells: [
+                    PickerCell(title: "通知種別", items: ["A", "B", "C"], selectedIndices: [1]),
+                    NumberPickerCell(title: "数", value: 1),
+                ])
+            ]),
+            initialTheme: theme
+        )
+        let controller = KsSettingsViewController(store: store)
+        let size = CGSize(width: 375, height: 600)
+        let window = UIWindow(frame: CGRect(origin: .zero, size: size))
+        window.rootViewController = controller
+        window.makeKeyAndVisible()
+        controller.view!.frame = CGRect(origin: .zero, size: size)
+        controller.view!.layoutIfNeeded()
+        let cv = controller.internalCollectionView
+        cv.frame = CGRect(origin: .zero, size: size)
+        awaitInitialRender(controller)
+        return (store, controller, cv, window)
+    }
+
+    /// 表示中の先頭行 (PickerCell) から、次に開く選択面を組み立てて返す。
+    private func nextPickerList(_ cv: UICollectionView) -> PickerListViewController? {
+        let row = cv.cellForItem(at: IndexPath(item: 0, section: 0)) as? PickerCellView
+        let list = row?._makeListViewControllerForTesting()
+        list?.loadViewIfNeeded()
+        return list
+    }
+
+    /// 表示中の 2 行目 (NumberPickerCell) が次に開くホイールのツールバーを返す。
+    private func nextWheelToolbar(_ cv: UICollectionView) -> UIToolbar? {
+        (cv.cellForItem(at: IndexPath(item: 1, section: 0)) as? NumberPickerCellView)?._toolbar
+    }
+
+    func test_Store経由で選択面の2項目だけを変えたThemeが次に開く選択面とホイールに届く() throws {
+        // 選択面の 2 項目以外は同じ Theme にして、2 項目の差だけで適用が届くことを確かめる。
+        let before = Theme(cellAccentColor: .brown)
+        let after = Theme(
+            cellAccentColor: .brown,
+            pickerAccentTextColor: .systemTeal,
+            pickerConfirmButtonColor: .systemIndigo
+        )
+        let (store, controller, cv, window) = hostPickerSheetController(theme: before)
+        defer {
+            window.isHidden = true
+            withExtendedLifetime(controller) {}
+        }
+        XCTAssertEqual(
+            nextPickerList(cv)?.navigationItem.leftBarButtonItem?.tintColor, UIColor.brown,
+            "前提: 選択面の取消は強調色"
+        )
+        XCTAssertNil(try toolbarButtons(nextWheelToolbar(cv)).cancel.tintColor, "前提: ホイールの取消に tint は付かない")
+
+        store.applyTheme(after)
+        awaitEqual(
+            "Store 経由の Theme の適用が次に開く選択面の取消に届く",
+            expected: UIColor.systemTeal as UIColor?,
+            in: cv
+        ) {
+            self.nextPickerList(cv)?.navigationItem.leftBarButtonItem?.tintColor
+        }
+
+        let expectedDone: UIColor = Theme.drawsFilledConfirmButton ? .systemIndigo : .systemTeal
+        let list = try XCTUnwrap(nextPickerList(cv))
+        XCTAssertEqual(list.navigationItem.leftBarButtonItem?.tintColor, UIColor.systemTeal, "選択面の取消")
+        XCTAssertEqual(list.navigationItem.rightBarButtonItem?.tintColor, expectedDone, "選択面の完了")
+        XCTAssertEqual(list.tableView.tintColor, UIColor.brown, "選択印は強調色のまま")
+
+        let wheel = try toolbarButtons(nextWheelToolbar(cv))
+        XCTAssertEqual(wheel.cancel.tintColor, UIColor.systemTeal, "ホイールの取消")
+        XCTAssertEqual(wheel.done.tintColor, expectedDone, "ホイールの完了")
+    }
+
     // MARK: - 選択面の文字と確定ボタンの色 (カレンダー型)
 
     private func makeCalendarSheet(

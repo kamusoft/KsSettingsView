@@ -17,6 +17,7 @@ import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.ButtonColors
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.DatePicker
 import androidx.compose.material3.DatePickerColors
@@ -330,7 +331,7 @@ internal class DateCalendarDialog(
                                     selectedDateSkeleton = SELECTED_DATE_SKELETON,
                                 ),
                                 showModeToggle = true,
-                                colors = datePickerColors(),
+                                colors = colors.toDatePickerColors(),
                             )
                         }
                         ActionRow()
@@ -359,10 +360,7 @@ internal class DateCalendarDialog(
      */
     @Composable
     private fun ActionRow() {
-        val actionColors = ButtonDefaults.textButtonColors(
-            contentColor = Color(colors.actionText),
-            disabledContentColor = Color(colors.disabledActionText),
-        )
+        val actionColors = colors.toActionButtonColors()
         Row(
             modifier = Modifier
                 .fillMaxWidth()
@@ -394,7 +392,7 @@ internal class DateCalendarDialog(
     /**
      * 配色体系の土台を色ロールから組み立てる。
      *
-     * 部位ごとの指定（[datePickerColors]）が届かない細部 — リップル・文字選択のハンドル・
+     * 部位ごとの指定（[toDatePickerColors]）が届かない細部 — リップル・文字選択のハンドル・
      * 区切り線など — も色ロールの近傍に収まるようにする。明暗の土台は端末の夜間モードに追随し、
      * 同梱テーマ（DayNight）と同じ側を向く。
      */
@@ -413,66 +411,6 @@ internal class DateCalendarDialog(
             onBackground = Color(colors.text),
             outline = Color(colors.disabledText),
             outlineVariant = Color(colors.disabledText),
-        )
-    }
-
-    /**
-     * 色ロールを Material3 の配色へ写像する。
-     *
-     * - 背景ロール: ダイアログの面（カレンダー・年選択・テキスト入力の各面）
-     * - 強調ロール: 選択日の塗り・今日の枠・年選択の選択状態・入力欄の枠とキャレット
-     * - 通常文字ロール: ヘッダ・曜日・日付数字・年月表示・入力ラベル（範囲外はアルファを落とす）
-     * - アクセント上文字ロール: 選択日の数字・選択中の年の文字
-     * - 操作の文字ロール: 年選択の「今年」の文字（選択中の年の文字にはアクセント上文字ロールを渡したまま変えない）
-     *
-     * ここに現れない部位は Material3 の既定のままにする。
-     */
-    @Composable
-    private fun datePickerColors(): DatePickerColors {
-        val background = Color(colors.background)
-        val accent = Color(colors.accent)
-        val actionText = Color(colors.actionText)
-        val onAccent = Color(colors.onAccent)
-        val text = Color(colors.text)
-        val disabledText = Color(colors.disabledText)
-        val disabledAccent = Color(colors.disabledAccent)
-        val subduedText = Color(colors.subduedText)
-        return DatePickerDefaults.colors(
-            containerColor = background,
-            titleContentColor = text,
-            headlineContentColor = text,
-            weekdayContentColor = text,
-            subheadContentColor = text,
-            navigationContentColor = text,
-            yearContentColor = text,
-            disabledYearContentColor = disabledText,
-            currentYearContentColor = actionText,
-            selectedYearContentColor = onAccent,
-            disabledSelectedYearContentColor = disabledText,
-            selectedYearContainerColor = accent,
-            disabledSelectedYearContainerColor = disabledAccent,
-            dayContentColor = text,
-            disabledDayContentColor = disabledText,
-            selectedDayContentColor = onAccent,
-            disabledSelectedDayContentColor = disabledText,
-            selectedDayContainerColor = accent,
-            disabledSelectedDayContainerColor = disabledAccent,
-            todayContentColor = text,
-            todayDateBorderColor = accent,
-            dateTextFieldColors = OutlinedTextFieldDefaults.colors(
-                focusedTextColor = text,
-                unfocusedTextColor = text,
-                disabledTextColor = disabledText,
-                cursorColor = accent,
-                focusedBorderColor = accent,
-                unfocusedBorderColor = disabledText,
-                disabledBorderColor = disabledText,
-                focusedLabelColor = text,
-                unfocusedLabelColor = text,
-                disabledLabelColor = disabledText,
-                focusedSupportingTextColor = subduedText,
-                unfocusedSupportingTextColor = subduedText,
-            ),
         )
     }
 
@@ -518,4 +456,78 @@ internal class DateCalendarDialog(
         /** 操作行の下余白（dp）。 */
         const val ACTION_ROW_PADDING_BOTTOM_DP: Float = 8f
     }
+}
+
+/**
+ * 色ロールをカレンダー選択面（[DateCalendarDialog]）の操作行のボタンの配色へ写像する。
+ *
+ * 「今日」・取消・確定の文字は操作の文字ロールで描き、確定できない状態の確定は操作の文字ロールを
+ * 減光した色（[PickerDialogColors.disabledActionText]）で描く。
+ */
+@Composable
+internal fun PickerDialogColors.toActionButtonColors(): ButtonColors = ButtonDefaults.textButtonColors(
+    contentColor = Color(actionText),
+    disabledContentColor = Color(disabledActionText),
+)
+
+/**
+ * 色ロールをカレンダー選択面（[DateCalendarDialog]）の Material3 の配色へ写像する。
+ *
+ * - 背景ロール: ダイアログの面（カレンダー・年選択・テキスト入力の各面）
+ * - 強調ロール: 選択日の塗り・今日の枠・年選択の選択状態・入力欄の枠とキャレット
+ * - 通常文字ロール: ヘッダ・曜日・日付数字・年月表示・入力ラベル（範囲外はアルファを落とす）
+ * - アクセント上文字ロール: 選択日の数字・選択中の年の文字
+ * - 操作の文字ロール: 年選択の「今年」の文字（選択中の年の文字にはアクセント上文字ロールを渡したまま変えない）
+ *
+ * ここに現れない部位は Material3 の既定のままにする。
+ */
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+internal fun PickerDialogColors.toDatePickerColors(): DatePickerColors {
+    val roles = this
+    val background = Color(roles.background)
+    val accent = Color(roles.accent)
+    val actionText = Color(roles.actionText)
+    val onAccent = Color(roles.onAccent)
+    val text = Color(roles.text)
+    val disabledText = Color(roles.disabledText)
+    val disabledAccent = Color(roles.disabledAccent)
+    val subduedText = Color(roles.subduedText)
+    return DatePickerDefaults.colors(
+        containerColor = background,
+        titleContentColor = text,
+        headlineContentColor = text,
+        weekdayContentColor = text,
+        subheadContentColor = text,
+        navigationContentColor = text,
+        yearContentColor = text,
+        disabledYearContentColor = disabledText,
+        currentYearContentColor = actionText,
+        selectedYearContentColor = onAccent,
+        disabledSelectedYearContentColor = disabledText,
+        selectedYearContainerColor = accent,
+        disabledSelectedYearContainerColor = disabledAccent,
+        dayContentColor = text,
+        disabledDayContentColor = disabledText,
+        selectedDayContentColor = onAccent,
+        disabledSelectedDayContentColor = disabledText,
+        selectedDayContainerColor = accent,
+        disabledSelectedDayContainerColor = disabledAccent,
+        todayContentColor = text,
+        todayDateBorderColor = accent,
+        dateTextFieldColors = OutlinedTextFieldDefaults.colors(
+            focusedTextColor = text,
+            unfocusedTextColor = text,
+            disabledTextColor = disabledText,
+            cursorColor = accent,
+            focusedBorderColor = accent,
+            unfocusedBorderColor = disabledText,
+            disabledBorderColor = disabledText,
+            focusedLabelColor = text,
+            unfocusedLabelColor = text,
+            disabledLabelColor = disabledText,
+            focusedSupportingTextColor = subduedText,
+            unfocusedSupportingTextColor = subduedText,
+        ),
+    )
 }

@@ -692,18 +692,22 @@ class DateSelectionSheetTest {
 
     @Test
     @Config(qualifiers = DEVICE_QUALIFIERS)
-    fun `androidButtonColor は確定 キャンセル操作へ引き継がれる`() {
+    fun `androidButtonColor は取消の字と確定の塗りへ引き継がれ今日の字と確定の字は変えない`() {
         val sheet = openSheet(
             spinnerCell(
                 accentColor = Color(0xFFFF0000),
                 androidButtonColor = Color(0xFF00AAFF),
+                todayText = "今日",
             ),
-            theme = Theme(cellAccentColor = Color(0xFF0000FF)),
+            theme = Theme(backgroundColor = BACKGROUND, cellAccentColor = Color(0xFF0000FF)),
         )
 
         assertEquals(Color(0xFF00AAFF).toArgb(), sheet.cancelView.currentTextColor)
         assertEquals(Color(0xFF00AAFF).toArgb(), confirmPillColor(sheet))
-        // 選択中候補の強調は accentColor のまま（操作色に引きずられない）。
+        // 確定の字は下地色、「今日」の字と枠・選択中候補の強調は accentColor のまま（操作色に引きずられない）。
+        assertEquals(BACKGROUND.toArgb(), sheet.confirmView.currentTextColor)
+        assertEquals(Color(0xFFFF0000).toArgb(), sheet.todayView!!.currentTextColor)
+        assertEquals(Color(0xFFFF0000).toArgb(), todayBorderColor(sheet))
         assertEquals(Color(0xFFFF0000).toArgb(), selectedRowColor(sheet))
     }
 
@@ -728,10 +732,16 @@ class DateSelectionSheetTest {
     @Config(qualifiers = DEVICE_QUALIFIERS)
     fun `androidButtonColor と accentColor が未指定なら操作色は Theme の強調色になる`() {
         val themeAccent = Color(0xFF0000FF)
-        val sheet = openSheet(spinnerCell(), theme = Theme(cellAccentColor = themeAccent))
+        val sheet = openSheet(
+            spinnerCell(),
+            theme = Theme(backgroundColor = BACKGROUND, cellAccentColor = themeAccent),
+        )
 
+        assertNull(sheet.todayView)
         assertEquals(themeAccent.toArgb(), sheet.cancelView.currentTextColor)
         assertEquals(themeAccent.toArgb(), confirmPillColor(sheet))
+        assertEquals(BACKGROUND.toArgb(), sheet.confirmView.currentTextColor)
+        assertEquals(themeAccent.toArgb(), selectedRowColor(sheet))
         assertNotEquals(
             "未指定色が透明な黒へ落ちている",
             Color.Unspecified.toArgb(),
@@ -784,35 +794,6 @@ class DateSelectionSheetTest {
         assertEquals(ACCENT_A.toArgb(), todayBorderColor(sheet))
         assertEquals(ACCENT_A.toArgb(), selectedRowColor(sheet))
         assertEquals(ACCENT_A.toArgb() and 0x00FFFFFF, bandRgb(sheet))
-    }
-
-    @Test
-    @Config(qualifiers = DEVICE_QUALIFIERS)
-    fun `3 項目を指定しない今日なしの選択面は変更前と同じ色になる`() {
-        val sheet = openSheet(
-            spinnerCell(),
-            theme = Theme(backgroundColor = BACKGROUND, cellAccentColor = ACCENT_A),
-        )
-        assertNull(sheet.todayView)
-        assertEquals(ACCENT_A.toArgb(), sheet.cancelView.currentTextColor)
-        assertEquals(ACCENT_A.toArgb(), confirmPillColor(sheet))
-        assertEquals(BACKGROUND.toArgb(), sheet.confirmView.currentTextColor)
-        assertEquals(ACCENT_A.toArgb(), selectedRowColor(sheet))
-    }
-
-    @Test
-    @Config(qualifiers = DEVICE_QUALIFIERS)
-    fun `androidButtonColor は取消の字と確定の塗りだけを変え今日の字と確定の字は変えない`() {
-        val sheet = openSheet(
-            spinnerCell(todayText = "今日", androidButtonColor = BUTTON_COLOR),
-            theme = Theme(backgroundColor = BACKGROUND, cellAccentColor = ACCENT_A),
-        )
-        assertEquals(BUTTON_COLOR.toArgb(), sheet.cancelView.currentTextColor)
-        assertEquals(BUTTON_COLOR.toArgb(), confirmPillColor(sheet))
-        assertEquals(BACKGROUND.toArgb(), sheet.confirmView.currentTextColor)
-        assertEquals(ACCENT_A.toArgb(), sheet.todayView!!.currentTextColor)
-        assertEquals(ACCENT_A.toArgb(), todayBorderColor(sheet))
-        assertEquals(ACCENT_A.toArgb(), selectedRowColor(sheet))
     }
 
     @Test

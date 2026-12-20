@@ -635,7 +635,7 @@ class PickerSelectionSheetTest {
     }
 
     @Test
-    fun `取消ボタンの文字色と選択印は強調色で描画される`() {
+    fun `取消ボタンの文字色と確定ボタンの塗りと選択印は強調色で描画される`() {
         val theme = Theme(
             backgroundColor = Color(0xFFF2EFE6),
             cellAccentColor = Color(0xFFCC9900),
@@ -649,6 +649,7 @@ class PickerSelectionSheetTest {
             theme = theme,
         )
         assertEquals(Color(0xFFCC9900).toArgb(), sheet.cancelView.currentTextColor)
+        assertEquals(Color(0xFFCC9900).toArgb(), confirmPillColor(sheet))
         assertEquals(Color(0xFFCC9900).toArgb(), sheet.bindRow(0).checkView.color)
     }
 
@@ -670,18 +671,6 @@ class PickerSelectionSheetTest {
     private fun confirmPillColor(sheet: PickerSelectionSheet): Int {
         val ripple = sheet.confirmView.background as android.graphics.drawable.RippleDrawable
         return (ripple.getDrawable(0) as android.graphics.drawable.GradientDrawable).color!!.defaultColor
-    }
-
-    @Test
-    fun `3 項目を指定しない複数選択の確定の塗りは強調色になる`() {
-        val sheet = openSheet(
-            multiColorCell(),
-            theme = Theme(backgroundColor = SHEET_BACKGROUND, cellAccentColor = ACCENT_A),
-        )
-        assertEquals(ACCENT_A.toArgb(), sheet.cancelView.currentTextColor)
-        assertEquals(ACCENT_A.toArgb(), confirmPillColor(sheet))
-        assertEquals(SHEET_BACKGROUND.toArgb(), sheet.confirmView.currentTextColor)
-        assertEquals(ACCENT_A.toArgb(), sheet.bindRow(0).checkView.color)
     }
 
     @Test

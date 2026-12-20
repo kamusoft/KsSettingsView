@@ -329,57 +329,51 @@ final class PickerSelectionScreenTests: XCTestCase {
 
     // MARK: - ナビゲーションバーへのスタイル適用
 
-    func test_選択面_単一選択のCancelへ解決値が反映される() throws {
-        let vc = try makeScreenViaWiring(cell: singleCell(accentColor: .red))
-        vc.loadViewIfNeeded()
+    /// 強調色を Cell 固有 → CellStyle → Theme の順に解決するときの、それぞれで決まる場合の指定と
+    /// 解決される色。Theme の選択面の 2 項目は指定しない。
+    private var accentTierCases: [(name: String, style: CellStyle, accent: UIColor?, expected: UIColor)] {
+        [
+            ("Cell 固有", CellStyle(accentColor: .purple), .red, .red),
+            ("CellStyle", CellStyle(accentColor: .purple), nil, .purple),
+            ("Theme", CellStyle(), nil, .brown),
+        ]
+    }
 
-        XCTAssertEqual(vc.navigationItem.leftBarButtonItem?.tintColor, UIColor.red)
-        XCTAssertEqual(vc.navigationItem.leftBarButtonItem?.tintColor, vc._resolvedAccentColor)
-        XCTAssertNil(vc.navigationItem.rightBarButtonItem, "単一選択に確定ボタンは無い")
+    func test_選択面_単一選択のCancelへ解決値が反映される() throws {
+        for c in accentTierCases {
+            let vc = try makeScreenViaWiring(
+                cell: singleCell(style: c.style, accentColor: c.accent),
+                theme: Theme(cellAccentColor: .brown)
+            )
+            vc.loadViewIfNeeded()
+
+            XCTAssertEqual(vc.navigationItem.leftBarButtonItem?.tintColor, c.expected, "\(c.name): 取消")
+            XCTAssertEqual(vc.navigationItem.leftBarButtonItem?.tintColor, vc._resolvedAccentColor, "\(c.name)")
+            XCTAssertNil(vc.navigationItem.rightBarButtonItem, "単一選択に確定ボタンは無い")
+        }
     }
 
     func test_選択面_複数選択のCancelと確定とタイトルへ解決値が反映される() throws {
         let theme = Theme(cellAccentColor: .brown, cellTitleColor: .red)
-        let vc = try makeScreenViaWiring(cell: multiCell(), theme: theme)
-        vc.loadViewIfNeeded()
+        for c in accentTierCases {
+            let vc = try makeScreenViaWiring(
+                cell: multiCell(style: c.style, accentColor: c.accent),
+                theme: theme
+            )
+            vc.loadViewIfNeeded()
 
-        XCTAssertEqual(vc.navigationItem.leftBarButtonItem?.tintColor, UIColor.brown)
-        XCTAssertEqual(vc.navigationItem.rightBarButtonItem?.tintColor, UIColor.brown)
-        XCTAssertEqual(vc.navigationItem.rightBarButtonItem?.tintColor, vc._resolvedAccentColor)
+            XCTAssertEqual(vc.navigationItem.leftBarButtonItem?.tintColor, c.expected, "\(c.name): 取消")
+            XCTAssertEqual(vc.navigationItem.rightBarButtonItem?.tintColor, c.expected, "\(c.name): 完了")
+            XCTAssertEqual(vc.navigationItem.rightBarButtonItem?.tintColor, vc._resolvedAccentColor, "\(c.name)")
+            XCTAssertEqual(vc.tableView.tintColor, c.expected, "\(c.name): 選択印")
 
-        let titleColor = vc.navigationItem.standardAppearance?
-            .titleTextAttributes[.foregroundColor] as? UIColor
-        XCTAssertEqual(titleColor, UIColor.red)
+            let titleColor = vc.navigationItem.standardAppearance?
+                .titleTextAttributes[.foregroundColor] as? UIColor
+            XCTAssertEqual(titleColor, UIColor.red, "\(c.name): タイトル")
+        }
     }
 
     // MARK: - 選択面の文字と確定ボタンの色 (Theme の 2 項目)
-
-    func test_選択面_2項目を指定しないと取消と完了は3段解決の強調色になる() throws {
-        // 3 段解決の各段から解決される場合を、単一選択と複数選択の両方で比べる。
-        let cases: [(name: String, theme: Theme, style: CellStyle, accent: UIColor?, expected: UIColor)] = [
-            ("Cell 固有", Theme(cellAccentColor: .brown), CellStyle(accentColor: .purple), .red, .red),
-            ("CellStyle", Theme(cellAccentColor: .brown), CellStyle(accentColor: .purple), nil, .purple),
-            ("Theme", Theme(cellAccentColor: .brown), CellStyle(), nil, .brown),
-        ]
-        for c in cases {
-            let single = try makeScreenViaWiring(
-                cell: singleCell(style: c.style, accentColor: c.accent),
-                theme: c.theme
-            )
-            single.loadViewIfNeeded()
-            XCTAssertEqual(single.navigationItem.leftBarButtonItem?.tintColor, c.expected, "\(c.name): 単一選択の取消")
-            XCTAssertEqual(single.tableView.tintColor, c.expected, "\(c.name): 単一選択の選択印")
-
-            let multi = try makeScreenViaWiring(
-                cell: multiCell(style: c.style, accentColor: c.accent),
-                theme: c.theme
-            )
-            multi.loadViewIfNeeded()
-            XCTAssertEqual(multi.navigationItem.leftBarButtonItem?.tintColor, c.expected, "\(c.name): 複数選択の取消")
-            XCTAssertEqual(multi.navigationItem.rightBarButtonItem?.tintColor, c.expected, "\(c.name): 複数選択の完了")
-            XCTAssertEqual(multi.tableView.tintColor, c.expected, "\(c.name): 複数選択の選択印")
-        }
-    }
 
     func test_選択面_字の色と確定の色を指定すると取消と完了に効き選択印は強調色のまま() throws {
         let theme = Theme(

@@ -60,13 +60,13 @@
 
 ## 5. 画面での照合
 
-- [ ] 5.1 実装後の画面で、モック (`ui/mock/approved.png`) と照合する。対象はライトとダークの全形式で、3 項目を指定しないときと復習帳の値を指定したとき
+- [x] 5.1 実装後の画面で、モック (`ui/mock/approved.png`) と照合する。対象はライトとダークの全形式で、3 項目を指定しないときと復習帳の値を指定したとき
   - Android: シート型のリスト・ホイール・「今日」つき、カレンダー型
   - iOS: PickerCell・ホイール型のツールバー・カレンダー型を、iOS 26 以降と iOS 25 以前の Simulator で。カレンダー型はモックに描いていないので、`ui/brief.md`「iOS のカレンダー型の照合の基準」の部位ごとの基準で照合する
   - Sample は変えない (proposal.md の What Changes)。撮影のときだけ Sample の Theme に一時的に値を足し、撮影後に元へ戻す
   - スクリーンショットは `ui/verification/` に置き、照合の結果を brief.md に記録する
   - (→ Requirement: Android のシート型の選択面の字と確定ボタンの色 / Android のカレンダー型の選択面の字の色 / iOS の PickerCell の選択面のボタンの色 / iOS のホイール型のツールバーのボタンの色 / iOS のカレンダー型のボタンの色)
-- [ ] 5.2 MAUI の実際の Binding と Gateway で、両 OS の選択面に届くことを確認する。実行の手順は handbook の maui の検証ホストの規約に従い、一時的な変更は残さない。手順と期待:
+- [x] 5.2 MAUI の実際の Binding と Gateway で、両 OS の選択面に届くことを確認する。実行の手順は handbook の maui の検証ホストの規約に従い、一時的な変更は残さない。手順と期待:
   - 3 つのプロパティを指定して開くと、Android では 3 つとも、iOS では `PickerAccentTextColor` と `PickerConfirmButtonColor` が効く (iOS 26 以降は完了の塗り、iOS 25 以前は完了の字が `PickerAccentTextColor`)
   - iOS で `AndroidPickerConfirmButtonTextColor` だけを指定しても、見た目が変わらない
   - `AppThemeBinding` でライトとダークに別の色を書き、表示中に外観を切り替えてから選択面を開き直すと、切り替えたあとの外観の色で描かれる

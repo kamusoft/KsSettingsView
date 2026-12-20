@@ -6,11 +6,14 @@ import android.widget.FrameLayout
 import androidx.activity.ComponentActivity
 import androidx.compose.material3.DisplayMode
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.runtime.Composable
 import androidx.compose.ui.graphics.toArgb
+import androidx.compose.ui.platform.ComposeView
 import androidx.test.core.app.ApplicationProvider
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNotEquals
 import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
@@ -36,7 +39,8 @@ import androidx.compose.ui.graphics.Color as ComposeColor
  *
  * 選択日・表示月・表示モードの操作は、カレンダー上の操作と同じ状態（[DateCalendarDialog.state]）を
  * 通す。Compose の描画そのものへの操作（日付セルのタップ・モード切替アイコン・操作行のボタン）は
- * 実機での視覚確認が担う。
+ * 実機での視覚確認が担う。色ロールから Material3 の配色への写像（操作行のボタンと `DatePicker` の
+ * 配色）は、選択面を提示せずに組み立てだけを composition の中で評価して確かめる。
  */
 @OptIn(ExperimentalMaterial3Api::class)
 @RunWith(RobolectricTestRunner::class)
@@ -63,12 +67,17 @@ class DateCalendarDialogTest {
 
     private var controller: ActivityController<HostActivity>? = null
 
+    /** 配色の組み立てを composition の中で評価したテストが使う駆動器。 */
+    private var frameDriver: ComposeFrameDriver? = null
+
     /** 既定のタイムゾーン（テストで差し替えた場合に戻す）。 */
     private val defaultTimeZone: TimeZone = TimeZone.getDefault()
 
     @After
     fun tearDown() {
         TimeZone.setDefault(defaultTimeZone)
+        frameDriver?.stop()
+        frameDriver = null
         controller?.close()
         controller = null
     }
@@ -664,5 +673,73 @@ class DateCalendarDialogTest {
 
         assertEquals(textB.toArgb(), dialog.colors.actionText)
         assertEquals(ComposeColor(0xFFDBA529).toArgb(), dialog.colors.accent)
+    }
+
+    // MARK: - 色ロールから Material3 の配色への写像
+
+    /**
+     * [producer] を実際の composition の中で評価し、返した値を取り出す。
+     *
+     * 配色の組み立ては Material3 の既定（`DatePickerDefaults` / `ButtonDefaults`）を通るため
+     * composition の外では呼べない。選択面そのものは提示しない（提示した選択面の Compose は
+     * フレームを要求し続け、メインスレッドのキューを流し切れなくなるため）。
+     */
+    private fun <T : Any> evaluateInComposition(producer: @Composable () -> T): T {
+        val ctrl = Robolectric.buildActivity(HostActivity::class.java).setup()
+        controller = ctrl
+        val activity = ctrl.get()
+        val driver = ComposeFrameDriver()
+        frameDriver = driver
+        driver.installOn(activity.container)
+        var captured: T? = null
+        activity.container.addView(ComposeView(activity).apply { setContent { captured = producer() } })
+        driver.frame()
+        return requireNotNull(captured) { "composition が作られていない" }
+    }
+
+    /** 強調色・字の色・アクセント上の文字色がすべて異なる値になる色ロール。 */
+    private fun colorsWithDistinctActionText(): PickerDialogColors {
+        val theme = Theme(
+            backgroundColor = ComposeColor(0xFFF2EFE6),
+            cellAccentColor = ComposeColor(0xFFDBA529),
+            pickerAccentTextColor = ComposeColor(0xFF8F6500),
+        )
+        val cell = DatePickerCell(title = "予約日", todayText = "今日")
+        val effective = EffectiveStyle.from(theme, CellStyle(), darkTheme = false)
+        val colors = viewHolder().resolveDialogColors(cell, theme, effective)
+        // 写像の取り違えを検出できるように、比べる色どうしが同じ値でないことを先に確かめる。
+        assertEquals(3, setOf(colors.accent, colors.actionText, colors.onAccent).size)
+        assertNotEquals(colors.disabledAccent, colors.disabledActionText)
+        return colors
+    }
+
+    @Test
+    fun `操作行の取消 今日 確定の字は字の色で確定できない確定の字は字の色を減光した色になる`() {
+        val colors = colorsWithDistinctActionText()
+
+        val buttonColors = evaluateInComposition { colors.toActionButtonColors() }
+
+        assertEquals(colors.actionText, buttonColors.contentColor.toArgb())
+        assertEquals(colors.disabledActionText, buttonColors.disabledContentColor.toArgb())
+    }
+
+    /**
+     * 年の一覧の「今年」は字の色、選択中の年は強調色の塗りにアクセント上の文字色で描く配色になる。
+     *
+     * 今年が選択中の年でもあるときにどちらの字の色で描くかは Material3 の `DatePicker` が決める
+     * （選択中の年の字の色を優先する）。ここでは 3 つの色が別々の値として渡ることまでを確かめる。
+     */
+    @Test
+    fun `年の一覧の今年は字の色で選択中の年は強調色の塗りとアクセント上の文字色になる`() {
+        val colors = colorsWithDistinctActionText()
+
+        val pickerColors = evaluateInComposition { colors.toDatePickerColors() }
+
+        assertEquals(colors.actionText, pickerColors.currentYearContentColor.toArgb())
+        assertEquals(colors.onAccent, pickerColors.selectedYearContentColor.toArgb())
+        assertEquals(colors.accent, pickerColors.selectedYearContainerColor.toArgb())
+        // 選択日の塗りと今日の枠は、字の色を指定しても強調色のまま。
+        assertEquals(colors.accent, pickerColors.selectedDayContainerColor.toArgb())
+        assertEquals(colors.accent, pickerColors.todayDateBorderColor.toArgb())
     }
 }

@@ -60,3 +60,30 @@ mock/picker-text-color.html を採用 (approved.png) — 2026-12-20 オーナー
 - `approved.png` は 1 枚にライトとダークの全形式 (Android のシート型 3 つ・カレンダー型、iOS の PickerCell 2 つ・ホイール型のツールバー 2 つ) を、未指定と復習帳の値の 2 列で並べている
 - 承認は Native の 3 項目の名前 (`pickerAccentTextColor`・`pickerConfirmButtonColor`・`pickerConfirmButtonTextColor`) を含む。MAUI での名前 (`PickerAccentTextColor`・`PickerConfirmButtonColor`・`AndroidPickerConfirmButtonTextColor`) は maui/ADR-0004 の規則から導いたもので、オーナーには個別に聞いていない
 - 現行との照合 (lessons spec-review L-003): 左の列の各部位の色を、上の「デザイントークン参照」に挙げたソースと照合した。iOS のホイール型のツールバーは「iOS の描画の実測」の結果の 4 と照合した
+
+## 照合の結果
+
+2026-12-20 に依頼元が撮影し、照合した (tasks 5.1・5.2)。リポジトリの写しを一時フォルダに作って撮影したので、Sample と検証ホストのファイルは変えていない。
+
+- 画像 (`ui/verification/`):
+  - `native-light.png`・`native-dark.png`: Native の全形式。未指定と復習帳の値の 2 列
+  - `android-calendar-states-light.png`: 今年が選択中の年である年の一覧と、確定できない状態の操作行
+  - `maui.png`: MAUI
+  - `cellAccentColor` はすべて #DBA529
+- 環境: Android は API 36 の Emulator、iOS は 18.6 と 26.0 の Simulator
+- モック (`mock/approved.png`) との照合:
+  - ライトとダークの全形式で、効く部位と効かない部位の色がモックと一致した
+  - iOS のカレンダー型は、上の「iOS のカレンダー型の照合の基準」の部位ごとの基準と一致した
+  - 選択の印・ホイールの帯・「今日」の枠・カレンダーの選択日と選択中の年の塗り・今日の日付の枠は、指定してもアクセントの色のまま
+  - 今年が選択中の年でもあるときは、指定しても黒い字のまま
+  - 確定できない状態の確定の字は、指定した色を減光した色
+- 変更前との比較: 3 項目を指定しない画面と、変更前のコード (848a066) の画面を画素単位で比較した (Android 10 組、iOS 16 組。ステータスバーは除外)
+  - Android は 10 組とも完全に一致した
+  - iOS は 12 組が完全に一致し、3 組は 1/255 の差だけ、1 組はホームインジケーター (OS が描く部分) だけが違った
+- MAUI (検証ホストの写し。3 つのプロパティは XAML の `AppThemeBinding` で指定):
+  - 指定した値がライトとダークの両方で反映される
+  - `AndroidPickerConfirmButtonTextColor` だけを指定すると、Android の確定の字だけが変わり、iOS の見た目は変わらない
+  - `null` に戻して開くと、未指定と同じ色に戻る
+  - 表示中に外観を切り替えてから開くと、切り替えたあとの外観の色になる (ライト→ダーク、ダーク→ライトの両方)
+- モックとの違いは文言の言語だけ (撮影した端末の言語の都合で、取消と確定が英語)
+- オーナーの最終確認: まだ (依頼元が報告と一緒に画像を見せる)

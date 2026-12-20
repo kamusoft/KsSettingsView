@@ -100,14 +100,6 @@ class ThemeTest {
     }
 
     @Test
-    fun `選択面の 3 色は既定で未指定`() {
-        val theme = Theme()
-        assertEquals(Color.Unspecified, theme.pickerAccentTextColor)
-        assertEquals(Color.Unspecified, theme.pickerConfirmButtonColor)
-        assertEquals(Color.Unspecified, theme.pickerConfirmButtonTextColor)
-    }
-
-    @Test
     fun `選択面の 3 色のどれか 1 つだけが違う Theme は等しくない`() {
         val base = Theme(cellAccentColor = Color(0xFFDBA529))
         val variants = listOf(
