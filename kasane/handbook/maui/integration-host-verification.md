@@ -108,6 +108,8 @@ xcrun simctl install <simulator-udid> \
 xcrun simctl launch <simulator-udid> jp.kamusoft.kssettingsview.mauihost
 ```
 
+`Info.plist` だけを変えたときは、`bin` と `obj` を捨ててからビルドする。差分ビルドでは、アプリの中の `Info.plist` が前の内容のまま残ることがある。ビルドした `.app` の中の `Info.plist` を `plutil -p` で開き、変えた内容が入っていることを確認してから起動する。
+
 ### Android
 
 ```bash

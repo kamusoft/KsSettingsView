@@ -3,6 +3,7 @@ id: 0026
 title: 主行の幅配分は title を守り valueText を省略する (両 platform)
 status: accepted
 date: 2026-08-22
+amended-by: 0039
 ---
 
 ## Context
