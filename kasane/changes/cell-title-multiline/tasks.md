@@ -45,11 +45,15 @@
 
 ## 5. 画面での照合
 
-- [ ] 5.1 両 OS の Simulator / Emulator で、モック (`ui/mock/approved.png`・`approved-row-large.png`・`approved-row-max.png`) と照合する。折り返す文字の位置は照合の対象にせず、幅の分け方・縦のそろえ方・余白・省略の有無を見る。Sample は変えず、撮影のときだけリポジトリの写しで行を差し替える。画像は `ui/verification/` に置き、結果を `ui/brief.md` に記録する (→ 両 OS の幅の分け方と折り返しの Requirement)
-- [ ] 5.2 起票の「復習帳が取り込むときの条件」を、両 OS の実際の画面で確認する: `SwitchCell`・`CommandCell`・`PickerCell`・`TimePickerCell`・`ButtonCell` の title が折り返す / icon とアクセサリが縦の中央にある / 端末の文字の大きさが最大でも title が最後まで読める / 表示中に画面の幅 (回転) を変える、端末の文字の大きさを変えてアプリが新しい大きさの `Theme` を渡す (iOS)・画面が作り直される (Android) と高さが合い直す (→ 両 OS の折り返した行の高さの追随)
-- [ ] 5.3 比率を指定しない Sample の画面を、変更前のコードの画面と画素で比べ、違いがないことを両 OS で確認する (→ 両 OS の比率を指定しない行の描画の維持)
+- [x] 5.1 両 OS の Simulator / Emulator で、モック (`ui/mock/approved.png`・`approved-row-large.png`・`approved-row-max.png`) と照合する。折り返す文字の位置は照合の対象にせず、幅の分け方・縦のそろえ方・余白・省略の有無を見る。Sample は変えず、撮影のときだけリポジトリの写しで行を差し替える。画像は `ui/verification/` に置き、結果を `ui/brief.md` に記録する (→ 両 OS の幅の分け方と折り返しの Requirement)
+- [x] 5.2 起票の「復習帳が取り込むときの条件」を、両 OS の実際の画面で確認する: `SwitchCell`・`CommandCell`・`PickerCell`・`TimePickerCell`・`ButtonCell` の title が折り返す / icon とアクセサリが縦の中央にある / 端末の文字の大きさが最大でも title が最後まで読める / 表示中に画面の幅 (回転) を変える、端末の文字の大きさを変えてアプリが新しい大きさの `Theme` を渡す (iOS)・画面が作り直される (Android) と高さが合い直す (→ 両 OS の折り返した行の高さの追随)
+- [x] 5.3 比率を指定しない Sample の画面を、変更前のコードの画面と画素で比べ、違いがないことを両 OS で確認する (→ 両 OS の比率を指定しない行の描画の維持)
 - [x] 5.4 MAUI の検証ホストの写しで、両 OS で `CellTitleWrapRatio` の指定・表示中の変更・`null` への戻しが画面に届くことを確認する。手順は handbook の maui の規約に従う (→ Requirement: SettingsView の title の折り返しの指定 (Theme 段))
 
 ## 6. 完了の確認
 
-- [ ] 6.1 handbook の test-execution・swift6-language-mode-check に従い、両 OS と MAUI の全テスト・Swift 6 言語モードの確認・lint を通し、実行件数を記録する
+- [x] 6.1 handbook の test-execution・swift6-language-mode-check に従い、両 OS と MAUI の全テスト・Swift 6 言語モードの確認・lint を通し、実行件数を記録する
+  - iOS (iPhone 17 / iOS 27.0): 1307 tests / 0 failures。UI のテストターゲットだけを iOS 17.5・18.6 (884 件、スキップ 1、失敗 0)・26.0 (884 件、失敗 0) でも実行
+  - Swift 6 言語モード: error 0 件
+  - Android: debug 1699 件 / release 1699 件、失敗 0。lint のエラー 0
+  - MAUI: 643 tests / 0 failures。`net10.0-ios`・`net10.0-android` のビルドは error 0

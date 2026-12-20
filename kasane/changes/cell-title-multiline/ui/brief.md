@@ -33,3 +33,25 @@ mock/center.html を採用 (approved.png) — 2026-12-20 オーナー承認
 - モックはブラウザの文字組みで描いている。折り返す文字の位置と、単語が幅に収まらないときの切れ方は、OS の文字組みに従う (照合の対象にしない)
 - 現行との照合 (lessons spec-review L-003): 左の列 (指定なし) の余白・間隔・最低の高さ・icon の枠・省略のしかたを、上の「デザイントークン参照」に挙げたソースと照合した
 - 採らなかった案: `first-line` (題と値を 1 行目でそろえる)
+
+## 実装の画面との照合 (iOS / Android)
+
+2026-12-20、コミット 016843e で照合。**オーナーの最終承認は未了**。撮影用の行は Sample の写しだけに置いた。端末は iPhone 17e (iOS 27.0、幅 390) と API 36 の Emulator (幅 360dp に設定)。比率 0.7。
+
+| 画面 | 画像 | 照合する承認済みのモック |
+|---|---|---|
+| 標準 | `verification/ios-rows-standard.png`・`android-rows-standard.png` | `approved.png` |
+| 大 (iOS XXXL・Android 1.3 倍) | `verification/ios-rows-large.png`・`android-rows-large.png` | `approved-row-large.png` |
+| 最大 (iOS AX5・Android 2.0 倍。送りながら撮って横に並べた) | `verification/ios-rows-max.png`・`android-rows-max.png` | `approved-row-max.png` |
+| 5 種の Cell の長い title (標準・最大・横向き) | `verification/{ios,android}-conditions-{standard,max,landscape}.png` | なし (起票の条件の確認) |
+
+- 幅の分け方・縦のそろえ方・余白の決まり・省略の有無は、両 OS の 3 つの大きさで一致。title と値がどちらも長い行の title の幅は、分ける幅の 0.700。省略と切れは 0 件
+- icon とアクセサリの中心と、行の中心の差は最大 0.17 (画素の丸めの範囲)
+- モックと違う所は、どれも今のコードか OS の部品による差で、比率を指定しない画面でも同じ
+  - iOS のスイッチの幅は 63 (モックは 51)。このため title の幅が 12 狭い
+  - Android の矢印はモックより小さく描かれ、値の文字と矢印の枠の間に余白がない
+  - Android の入力欄の文字は、行の右端から少し内側に入る
+  - Android の本体行は 1dp 上に寄る (android/ADR-0004)
+  - 1 行の高さは OS の書体による。iOS はモックより低く、Android の日本語は高い
+- 合意済みの妥協: なし。トークン候補: なし
+- 画像に個人の情報が無いことを確認した
