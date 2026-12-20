@@ -3,6 +3,7 @@ package jp.kamusoft.kssettingsview.ui
 import android.annotation.SuppressLint
 import android.content.Context
 import android.graphics.Canvas
+import android.text.Layout
 import android.view.View
 import android.widget.TextView
 import kotlin.math.floor
@@ -47,6 +48,11 @@ internal class WrappedValueTextView(context: Context) : TextView(context) {
      */
     private fun offsetToEnd(): Int {
         val layout = layout ?: return 0
+        if (layout.lineCount == 1) {
+            // 折り返しの指定がない行の `Gravity.END` は、画面の向きではなく段落の書字方向の終わりの側に付く。
+            val space = (layout.width - layout.getLineMax(0).toInt()).coerceAtLeast(0)
+            return if (layout.getParagraphDirection(0) == Layout.DIR_RIGHT_TO_LEFT) -space else space
+        }
         val lines = 0 until layout.lineCount
         return if (layoutDirection == View.LAYOUT_DIRECTION_RTL) {
             -floor(lines.minOf(layout::getLineLeft)).toInt().coerceAtLeast(0)

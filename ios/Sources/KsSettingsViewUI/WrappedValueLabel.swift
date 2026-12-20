@@ -39,7 +39,10 @@ internal final class WrappedValueLabel: UILabel {
     private var blockWidth: CGFloat {
         let widthWithSpaces = textRect(forBounds: bounds, limitedToNumberOfLines: numberOfLines).width
         guard let text, let font else { return widthWithSpaces }
-        let storage = NSTextStorage(string: text, attributes: [.font: font])
+        // 行の分かれ方を label とそろえる。渡さないと、単語の途中で折らない言語 (韓国語など) で食い違う。
+        let paragraph = NSMutableParagraphStyle()
+        paragraph.lineBreakStrategy = lineBreakStrategy
+        let storage = NSTextStorage(string: text, attributes: [.font: font, .paragraphStyle: paragraph])
         let container = NSTextContainer(size: CGSize(width: bounds.width, height: .greatestFiniteMagnitude))
         container.lineFragmentPadding = 0
         let manager = NSLayoutManager()

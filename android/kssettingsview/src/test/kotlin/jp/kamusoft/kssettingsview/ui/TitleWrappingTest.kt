@@ -237,8 +237,16 @@ class TitleWrappingTest {
     @Test
     fun `1 行に並ぶ行の値は指定しないときと同じ位置に描かれる`() {
         // ヘブライ文字は、テスト環境でも幅に端数が出る。端数の扱いの違いを見るために入れる。
-        val cells = listOf("オン", "1,234.5 km", "Wi-Fi הביתית", "Wi-Fi הסנכרון", "末尾の空白  ")
+        val cells = listOf("オン", "1,234.5 km", "Wi-Fi הביתית", "Wi-Fi הסנכרון", "末尾の空白  ", "שלום", "הסנכרון Wi-Fi")
             .mapIndexed { index, text -> LabelCell(id = "$index", title = "通信", valueText = text) }
+        declareRtlSupport()
+        for (direction in listOf(View.LAYOUT_DIRECTION_LTR, View.LAYOUT_DIRECTION_RTL)) {
+            activity.container.layoutDirection = direction
+            assertSingleLineValuesMatchUnspecified(cells)
+        }
+    }
+
+    private fun assertSingleLineValuesMatchUnspecified(cells: List<LabelCell>) {
         val plain = Host(cells, theme(null))
         val host = Host(cells, theme(0.7))
         for (width in listOf(320, 333, 390)) {
@@ -249,8 +257,11 @@ class TitleWrappingTest {
                 cells.indices.any { host.row(it).value.layout.getLineRight(0) % 1f != 0f },
             )
             for (position in cells.indices) {
+                val value = host.row(position).value
+                assertEquals("前提: 1 行の値", 1, value.lineCount)
+                assertTrue("前提: 値の列に余白がある", value.layout.width - value.layout.getLineMax(0) > value.textSize)
                 assertTrue(
-                    "${cells[position].valueText} 幅 $width",
+                    "${cells[position].valueText} 幅 $width 向き ${host.view.layoutDirection}",
                     draw(plain.row(position)).sameAs(draw(host.row(position))),
                 )
             }

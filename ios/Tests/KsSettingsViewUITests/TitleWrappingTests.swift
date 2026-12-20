@@ -251,6 +251,22 @@ final class TitleWrappingTests: XCTestCase {
         XCTAssertTrue(sawTrailingSpace, "前提: 行末に空白が残る折れ方がある")
     }
 
+    /// 韓国語は単語の途中で折らない。行の分かれ方が label と食い違うと、行末の空白の分が残る。
+    func test_韓国語の値も見える文字がtrailingの端に届く() throws {
+        for width in stride(from: 300.0, through: 400.0, by: 10) {
+            let row = standaloneRow(
+                CommandCell(title: Self.veryLongTitle, valueText: "기기 설정을 그대로 사용하기"),
+                theme: makeTheme(ratio: 0.7), width: width
+            )
+            let value = try XCTUnwrap(valueLabel(row) as? WrappedValueLabel)
+            let end = try XCTUnwrap(inkExtents(value).map(\.maxX).max())
+            value.blockEdge = nil
+            let expected = try XCTUnwrap(inkExtents(value).map(\.maxX).max())
+            // 空白の幅 (16pt の書体で約 4pt) より小さく、ハングルの字形の右の空きより大きい差まで許す。
+            XCTAssertEqual(end, expected, accuracy: 2, "幅 \(width)")
+        }
+    }
+
     /// 1 行に収まる値は、並ぶ行でも title を折り返した行でも trailing の端に付く。
     func test_1行の値はtrailingの端に付く() throws {
         for title in ["通信", Self.veryLongTitle] {

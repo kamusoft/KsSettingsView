@@ -53,7 +53,7 @@
 ## 6. 完了の確認
 
 - [x] 6.1 handbook の test-execution・swift6-language-mode-check に従い、両 OS と MAUI の全テスト・Swift 6 言語モードの確認・lint を通し、実行件数を記録する
-  - iOS (iPhone 17 / iOS 27.0): 1313 tests / 0 failures。UI のテストターゲットだけを iOS 17.5・18.6 (890 件、スキップ 1、失敗 0)・26.0 (890 件、失敗 0) でも実行
+  - iOS (iPhone 17 / iOS 27.0): 1314 tests / 0 failures。UI のテストターゲットだけを iOS 17.5・18.6 (891 件、スキップ 1、失敗 0)・26.0 (891 件、失敗 0) でも実行
   - Swift 6 言語モード: error 0 件
   - Android: debug 1704 件 / release 1704 件、失敗 0。lint のエラー 0
   - MAUI: 643 tests / 0 failures。`net10.0-ios`・`net10.0-android` のビルドは error 0
