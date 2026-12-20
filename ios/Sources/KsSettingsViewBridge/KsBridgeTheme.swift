@@ -91,6 +91,8 @@ public final class KsBridgeTheme: NSObject {
     @objc public var cellIconSize: NSNumber?
     /// アイコン既定角丸半径 (pt)
     @objc public var cellIconRadius: NSNumber?
+    /// title と valueText を折り返すときの、title に割り当てる幅の比率
+    @objc public var cellTitleWrapRatio: NSNumber?
 
     // MARK: - Section 装飾
 
@@ -157,6 +159,7 @@ public final class KsBridgeTheme: NSObject {
             cellPlaceholderColor: KsBridgeColor.uiColor(cellPlaceholderColor),
             cellIconSize: cellIconSize.map { CGFloat($0.doubleValue) },
             cellIconRadius: cellIconRadius.map { CGFloat($0.doubleValue) },
+            cellTitleWrapRatio: cellTitleWrapRatio?.doubleValue,
             sectionMargin: resolvedSectionMargin(),
             sectionCornerRadius: sectionCornerRadius.map { CGFloat($0.doubleValue) },
             sectionBorderWidth: sectionBorderWidth.map { CGFloat($0.doubleValue) },

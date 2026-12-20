@@ -68,6 +68,9 @@ internal struct EffectiveStyle {
     let isFixedHeight: Bool
     /// タイトル色が CellStyle / Theme いずれかで「明示指定」されたかを示すフラグ。
     let titleColorIsExplicit: Bool
+    /// title と `valueText` を折り返すときの、title の幅の比率（正規化済み）。
+    /// `nil` は折り返しの指定がないことを表し、1 行 + 末尾省略で描画する。
+    let titleWrapRatio: CGFloat?
 
     /// `Theme` と `CellStyle` を合成して `EffectiveStyle` を生成する。
     /// - Parameters:
@@ -103,6 +106,8 @@ internal struct EffectiveStyle {
 
         self.effectiveCellHeight = Self.effectiveCellHeight(cellStyle: cellStyle, theme: theme)
         self.isFixedHeight = !theme.hasUnevenRows
+
+        self.titleWrapRatio = Self.effectiveTitleWrapRatio(theme: theme)
     }
 }
 
@@ -278,6 +283,17 @@ extension EffectiveStyle {
         }
         return max(baseHeight, Self.minRowHeight)
     }
+
+    /// title の折り返しの比率を解決する。`Theme` の段だけの項目で、`CellStyle` には対応する指定がない。
+    ///
+    /// 非有限値は未指定として扱い、有限値は `titleWrapRatioRange` へ丸める。
+    static func effectiveTitleWrapRatio(theme: Theme) -> CGFloat? {
+        guard let ratio = theme.cellTitleWrapRatio, ratio.isFinite else { return nil }
+        return CGFloat(min(max(ratio, titleWrapRatioRange.lowerBound), titleWrapRatioRange.upperBound))
+    }
+
+    /// 描画に使う折り返しの比率の範囲。端の指定でも、title と行内の値の取り分がどちらも残る。
+    private static let titleWrapRatioRange: ClosedRange<Double> = 0.1...0.9
 
     /// `ButtonCell.titleColor` 用の 4 段優先タイトル色解決。
     ///
