@@ -92,6 +92,9 @@ class KsBridgeThemeTest {
             "cellHintTextColor" to applied.cellHintTextColor,
             "cellPlaceholderColor" to applied.cellPlaceholderColor,
             "sectionBorderColor" to applied.sectionBorderColor,
+            "pickerAccentTextColor" to applied.pickerAccentTextColor,
+            "pickerConfirmButtonColor" to applied.pickerConfirmButtonColor,
+            "pickerConfirmButtonTextColor" to applied.pickerConfirmButtonTextColor,
         )
         for ((name, value) in colors) {
             assertEquals("$name は未指定のまま native へ渡る", Color.Unspecified, value)
@@ -130,6 +133,38 @@ class KsBridgeThemeTest {
         fixture.bridge.setTheme(KsBridgeTheme())
 
         assertEquals(Color.Unspecified, fixture.bridge.store.theme.value.cellPlaceholderColor)
+    }
+
+    /** 選択面の 3 色が、それぞれ Native の Theme の同名の項目へ写される。 */
+    @Test
+    fun `setTheme の選択面の 3 色が Theme の同名の項目へ変換される`() {
+        val fixture = KsBridgeFixture.standard()
+
+        fixture.bridge.setTheme(
+            KsBridgeTheme().apply {
+                pickerAccentTextColor = OPAQUE_RED
+                pickerConfirmButtonColor = OPAQUE_GREEN
+                pickerConfirmButtonTextColor = OPAQUE_BLUE
+            },
+        )
+
+        val applied = fixture.bridge.store.theme.value
+        assertEquals(Color(OPAQUE_RED), applied.pickerAccentTextColor)
+        assertEquals(Color(OPAQUE_GREEN), applied.pickerConfirmButtonColor)
+        assertEquals(Color(OPAQUE_BLUE), applied.pickerConfirmButtonTextColor)
+    }
+
+    /** 選択面の 3 色の未指定 (null) は、Native の Theme の未指定になる。 */
+    @Test
+    fun `setTheme の選択面の 3 色の未指定は Theme 側の未指定になる`() {
+        val fixture = KsBridgeFixture.standard()
+
+        fixture.bridge.setTheme(KsBridgeTheme().apply { cellAccentColor = OPAQUE_RED })
+
+        val applied = fixture.bridge.store.theme.value
+        assertEquals(Color.Unspecified, applied.pickerAccentTextColor)
+        assertEquals(Color.Unspecified, applied.pickerConfirmButtonColor)
+        assertEquals(Color.Unspecified, applied.pickerConfirmButtonTextColor)
     }
 
     /** 余白の論理 4 成分は方向対応型へ組み立てられ、残る 3 属性もそのまま写される。 */
@@ -358,6 +393,9 @@ class KsBridgeThemeTest {
 
         /** 不透明な赤（ARGB）を表す輸送値。 */
         const val OPAQUE_RED: Int = 0xFFFF0000.toInt()
+
+        /** 不透明な青（ARGB）を表す輸送値。 */
+        const val OPAQUE_BLUE: Int = 0xFF0000FF.toInt()
 
         /** 標準構成で Cell "A" が並ぶ位置（0 は Section header "S1"）。 */
         const val CELL_A_POSITION: Int = 1

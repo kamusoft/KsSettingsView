@@ -195,7 +195,7 @@ internal class SheetHeaderView(
 
         cancelView.apply {
             text = context.getString(android.R.string.cancel)
-            setTextColor(style.accentColor)
+            setTextColor(style.cancelTextColor)
             typeface = style.itemTypeface
             textSize = style.headerActionTextSizeSp
             isSingleLine = true
@@ -224,7 +224,7 @@ internal class SheetHeaderView(
 
         confirmView.apply {
             text = context.getString(android.R.string.ok)
-            setTextColor(style.onAccentTextColor)
+            setTextColor(style.confirmButtonTextColor)
             typeface = style.itemTypeface.toBold()
             textSize = style.headerActionTextSizeSp
             isSingleLine = true
@@ -238,7 +238,7 @@ internal class SheetHeaderView(
             val pill = GradientDrawable().apply {
                 shape = GradientDrawable.RECTANGLE
                 cornerRadius = context.sheetDp(SheetMetrics.CONFIRM_CORNER_RADIUS_DP).toFloat()
-                setColor(style.accentColor)
+                setColor(style.confirmButtonColor)
             }
             background = RippleDrawable(ColorStateList.valueOf(style.rippleColor), pill, null)
             isClickable = true

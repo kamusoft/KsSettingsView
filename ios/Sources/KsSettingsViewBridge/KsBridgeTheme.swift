@@ -111,6 +111,13 @@ public final class KsBridgeTheme: NSObject {
     /// Section の箱のボーダー色 (ARGB)
     @objc public var sectionBorderColor: NSNumber?
 
+    // MARK: - 選択面
+
+    /// 選択面の地に直接載る操作の文字色 (ARGB)
+    @objc public var pickerAccentTextColor: NSNumber?
+    /// 選択面の塗りで描かれる確定ボタンの塗りの色 (ARGB)
+    @objc public var pickerConfirmButtonColor: NSNumber?
+
     /// 全項目が未指定の DTO を生成する。
     @objc public override init() {
         super.init()
@@ -153,7 +160,9 @@ public final class KsBridgeTheme: NSObject {
             sectionMargin: resolvedSectionMargin(),
             sectionCornerRadius: sectionCornerRadius.map { CGFloat($0.doubleValue) },
             sectionBorderWidth: sectionBorderWidth.map { CGFloat($0.doubleValue) },
-            sectionBorderColor: KsBridgeColor.uiColor(sectionBorderColor)
+            sectionBorderColor: KsBridgeColor.uiColor(sectionBorderColor),
+            pickerAccentTextColor: KsBridgeColor.uiColor(pickerAccentTextColor),
+            pickerConfirmButtonColor: KsBridgeColor.uiColor(pickerConfirmButtonColor)
         )
     }
 

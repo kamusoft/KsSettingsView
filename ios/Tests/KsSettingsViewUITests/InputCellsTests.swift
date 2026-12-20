@@ -1650,6 +1650,268 @@ final class InputCellsTests: XCTestCase {
         XCTAssertEqual(ymdText(bound), "2025-6-14", "Binding へ値が書き戻される")
         XCTAssertEqual(log.events, ["completed(2025-6-14)"])
     }
+
+    // MARK: - 選択面の文字と確定ボタンの色 (Theme の 2 項目)
+
+    func test_Themeの選択面の2項目は既定で未指定() {
+        let theme = Theme()
+        XCTAssertNil(theme.pickerAccentTextColor)
+        XCTAssertNil(theme.pickerConfirmButtonColor)
+    }
+
+    func test_Themeの選択面の2項目のどれか1つだけ異なると非同値() {
+        XCTAssertNotEqual(Theme(), Theme(pickerAccentTextColor: .systemTeal))
+        XCTAssertNotEqual(Theme(pickerAccentTextColor: .systemTeal), Theme(pickerAccentTextColor: .systemPink))
+        XCTAssertNotEqual(Theme(), Theme(pickerConfirmButtonColor: .systemIndigo))
+        XCTAssertNotEqual(Theme(pickerConfirmButtonColor: .systemIndigo), Theme(pickerConfirmButtonColor: .systemPink))
+        // 同じ色を別の項目に指定しただけの Theme も区別する。
+        XCTAssertNotEqual(Theme(pickerAccentTextColor: .systemTeal), Theme(pickerConfirmButtonColor: .systemTeal))
+        XCTAssertEqual(
+            Theme(pickerAccentTextColor: .systemTeal, pickerConfirmButtonColor: .systemIndigo),
+            Theme(pickerAccentTextColor: .systemTeal, pickerConfirmButtonColor: .systemIndigo)
+        )
+    }
+
+    // MARK: - 選択面の文字と確定ボタンの色 (ホイール型のツールバー)
+
+    /// ツールバーのボタンを位置と表示文字列で取り出す（[取消] … [今日?] [固定幅?] [完了]）。
+    private struct ToolbarButtons {
+        let toolbar: UIToolbar
+        let cancel: UIBarButtonItem
+        let done: UIBarButtonItem
+        let today: UIBarButtonItem?
+    }
+
+    private func toolbarButtons(
+        _ toolbar: UIToolbar?,
+        todayText: String? = nil,
+        file: StaticString = #filePath,
+        line: UInt = #line
+    ) throws -> ToolbarButtons {
+        let toolbar = try XCTUnwrap(toolbar, "ツールバーが紐づいている", file: file, line: line)
+        let items = toolbar.items ?? []
+        let cancel = try XCTUnwrap(items.first, file: file, line: line)
+        let done = try XCTUnwrap(items.last, file: file, line: line)
+        let today = todayText.flatMap { text in items.first { $0.title == text } }
+        if todayText != nil {
+            XCTAssertNotNil(today, "今日のボタンがある", file: file, line: line)
+        }
+        return ToolbarButtons(toolbar: toolbar, cancel: cancel, done: done, today: today)
+    }
+
+    /// ホイール型の 3 つの Cell（`wheels` 形式の DatePickerCell は `todayText` の有無の 2 通り）を
+    /// 同じ Theme で描画し、それぞれのツールバーを返す。
+    private func renderWheelToolbars(
+        theme: Theme,
+        accentColor: UIColor?,
+        style: CellStyle = CellStyle()
+    ) throws -> [(name: String, buttons: ToolbarButtons)] {
+        let number = NumberPickerCellView()
+        number.render(
+            cell: NumberPickerCell(style: style, title: "数", value: 1, accentColor: accentColor),
+            theme: theme
+        )
+        let time = TimePickerCellView()
+        time.render(
+            cell: TimePickerCell(style: style, title: "時刻", time: Date(), accentColor: accentColor),
+            theme: theme
+        )
+        let dateWithToday = DatePickerCellView()
+        dateWithToday.render(
+            cell: DatePickerCell(
+                style: style, title: "日付", date: Date(), accentColor: accentColor, todayText: "今日"
+            ),
+            theme: theme
+        )
+        let dateWithoutToday = DatePickerCellView()
+        dateWithoutToday.render(
+            cell: DatePickerCell(style: style, title: "日付", date: Date(), accentColor: accentColor),
+            theme: theme
+        )
+        return [
+            ("NumberPickerCell", try toolbarButtons(number._toolbar)),
+            ("TimePickerCell", try toolbarButtons(time._toolbar)),
+            ("DatePickerCell (今日あり)", try toolbarButtons(dateWithToday._wheelsToolbar, todayText: "今日")),
+            ("DatePickerCell (今日なし)", try toolbarButtons(dateWithoutToday._wheelsToolbar)),
+        ]
+    }
+
+    /// 何も指定しない UIToolbar の tint（親の無い状態でシステム既定へ解決された値）。
+    private var unspecifiedToolbarTint: UIColor { UIToolbar().tintColor }
+
+    func test_ホイール型_2項目を指定しないとツールバー全体のtintだけが変更前と同じに付く() throws {
+        // Theme と CellStyle のアクセントの色は、ツールバーには効かない。
+        let theme = Theme(cellAccentColor: .brown)
+        let style = CellStyle(accentColor: .purple)
+
+        for (name, b) in try renderWheelToolbars(theme: theme, accentColor: .red, style: style) {
+            XCTAssertEqual(b.toolbar.tintColor, UIColor.red, "\(name): Cell の accentColor がツールバー全体の tint")
+            XCTAssertNil(b.cancel.tintColor, "\(name): 取消にボタンごとの tint は付かない")
+            XCTAssertNil(b.done.tintColor, "\(name): 完了にボタンごとの tint は付かない")
+            XCTAssertNil(b.today?.tintColor, "\(name): 今日にボタンごとの tint は付かない")
+        }
+        for (name, b) in try renderWheelToolbars(theme: theme, accentColor: nil, style: style) {
+            XCTAssertEqual(b.toolbar.tintColor, unspecifiedToolbarTint, "\(name): accentColor が無ければ tint を指定しない")
+            XCTAssertNil(b.cancel.tintColor, "\(name)")
+            XCTAssertNil(b.done.tintColor, "\(name)")
+            XCTAssertNil(b.today?.tintColor, "\(name)")
+        }
+    }
+
+    func test_ホイール型_字の色を指定すると取消と今日にボタンごとに付く() throws {
+        let theme = Theme(cellAccentColor: .brown, pickerAccentTextColor: .systemTeal)
+
+        for (name, b) in try renderWheelToolbars(theme: theme, accentColor: nil) {
+            XCTAssertEqual(b.cancel.tintColor, UIColor.systemTeal, "\(name): 取消")
+            if let today = b.today {
+                XCTAssertEqual(today.tintColor, UIColor.systemTeal, "\(name): 今日")
+            }
+            // 塗りの完了には字の色は付かず、文字だけの完了には付く。
+            if Theme.drawsFilledConfirmButton {
+                XCTAssertNil(b.done.tintColor, "\(name): 塗りの完了は変更前のまま")
+            } else {
+                XCTAssertEqual(b.done.tintColor, UIColor.systemTeal, "\(name): 文字だけの完了")
+            }
+            XCTAssertEqual(b.toolbar.tintColor, unspecifiedToolbarTint, "\(name): ツールバー全体の tint は変えない")
+        }
+    }
+
+    func test_ホイール型_確定の色を指定すると塗りの完了にだけ付く() throws {
+        let theme = Theme(cellAccentColor: .brown, pickerConfirmButtonColor: .systemIndigo)
+
+        for (name, b) in try renderWheelToolbars(theme: theme, accentColor: .red) {
+            XCTAssertNil(b.cancel.tintColor, "\(name): 取消は変更前のまま")
+            XCTAssertNil(b.today?.tintColor, "\(name): 今日は変更前のまま")
+            if Theme.drawsFilledConfirmButton {
+                XCTAssertEqual(b.done.tintColor, UIColor.systemIndigo, "\(name): 塗りの完了")
+            } else {
+                XCTAssertNil(b.done.tintColor, "\(name): 文字だけの完了には効かない")
+            }
+            XCTAssertEqual(b.toolbar.tintColor, UIColor.red, "\(name): ツールバー全体の tint は Cell の accentColor のまま")
+        }
+    }
+
+    func test_ホイール型_2項目はCell固有のaccentColorより優先する() throws {
+        let theme = Theme(pickerAccentTextColor: .systemTeal, pickerConfirmButtonColor: .systemIndigo)
+
+        for (name, b) in try renderWheelToolbars(theme: theme, accentColor: .red) {
+            XCTAssertEqual(b.cancel.tintColor, UIColor.systemTeal, "\(name): 取消")
+            XCTAssertEqual(b.done.tintColor, Theme.drawsFilledConfirmButton ? .systemIndigo : .systemTeal, "\(name): 完了")
+            if let today = b.today {
+                XCTAssertEqual(today.tintColor, UIColor.systemTeal, "\(name): 今日")
+            }
+        }
+    }
+
+    func test_ホイール型_完了の色は描き方に応じて選び分ける() throws {
+        let target = NSObject()
+        for isFilled in [true, false] {
+            let built = EmbeddedPickerToolbar.build(
+                title: nil,
+                todayText: "今日",
+                accentColor: .red,
+                pickerAccentTextColor: .systemTeal,
+                pickerConfirmButtonColor: .systemIndigo,
+                drawsFilledConfirmButton: isFilled,
+                cancelTarget: target,
+                cancelAction: #selector(NSObject.copy),
+                doneTarget: target,
+                doneAction: #selector(NSObject.copy),
+                todayTarget: target,
+                todayAction: #selector(NSObject.copy)
+            )
+            XCTAssertEqual(built.cancelButton.tintColor, UIColor.systemTeal, "塗り=\(isFilled): 取消")
+            XCTAssertEqual(built.todayButton?.tintColor, UIColor.systemTeal, "塗り=\(isFilled): 今日")
+            XCTAssertEqual(
+                built.doneButton.tintColor,
+                isFilled ? UIColor.systemIndigo : UIColor.systemTeal,
+                "塗り=\(isFilled): 完了"
+            )
+            XCTAssertEqual(built.toolbar.tintColor, UIColor.red, "塗り=\(isFilled): ツールバー全体")
+        }
+    }
+
+    func test_ホイール型_Themeを変えたあとに開いたホイールは新しい値で描かれる() throws {
+        let cell = NumberPickerCell(title: "数", value: 1)
+        let view = NumberPickerCellView()
+        view.render(cell: cell, theme: Theme(pickerAccentTextColor: .systemTeal))
+        XCTAssertEqual(try toolbarButtons(view._toolbar).cancel.tintColor, UIColor.systemTeal)
+
+        // Theme の適用で表示中の行が描き直されると、次に開くホイールのツールバーは新しい値で組み直される。
+        view.render(cell: cell, theme: Theme(pickerAccentTextColor: .systemPink))
+        XCTAssertEqual(try toolbarButtons(view._toolbar).cancel.tintColor, UIColor.systemPink)
+
+        view.render(cell: cell, theme: Theme())
+        let reset = try toolbarButtons(view._toolbar)
+        XCTAssertNil(reset.cancel.tintColor, "未指定に戻すとボタンごとの tint は付かない")
+        XCTAssertNil(reset.done.tintColor)
+    }
+
+    // MARK: - 選択面の文字と確定ボタンの色 (カレンダー型)
+
+    private func makeCalendarSheet(
+        theme: Theme,
+        accentColor: UIColor?,
+        todayText: String? = "今日"
+    ) throws -> DatePickerCalendarSheetController {
+        let view = DatePickerCellView()
+        view.render(
+            cell: DatePickerCell(
+                title: "日付", date: Date(), accentColor: accentColor, uiStyle: .calendar, todayText: todayText
+            ),
+            theme: theme
+        )
+        let vc = try XCTUnwrap(view._makeCalendarSheetControllerForTesting())
+        vc.loadViewIfNeeded()
+        return vc
+    }
+
+    func test_カレンダー型_字の色を指定しないと取消と完了はaccentColorで今日はシステム既定() throws {
+        let theme = Theme(cellAccentColor: .brown, pickerConfirmButtonColor: .systemIndigo)
+        let vc = try makeCalendarSheet(theme: theme, accentColor: .red)
+
+        XCTAssertEqual(vc._cancelButton?.tintColor, UIColor.red)
+        XCTAssertEqual(vc._doneButton?.tintColor, UIColor.red, "確定の色はカレンダー型に効かない")
+        let today = try XCTUnwrap(vc._todayButton)
+        XCTAssertNotEqual(today.tintColor, UIColor.red, "今日は Cell の accentColor を見ない")
+        XCTAssertEqual(today.tintColor, vc.view.tintColor, "今日は親の tint (システム既定) のまま")
+        XCTAssertEqual(vc._datePicker.tintColor, UIColor.red)
+    }
+
+    func test_カレンダー型_accentColorも無ければ3つのボタンはシステム既定() throws {
+        let vc = try makeCalendarSheet(theme: Theme(cellAccentColor: .brown), accentColor: nil)
+
+        XCTAssertEqual(vc._cancelButton?.tintColor, vc.view.tintColor)
+        XCTAssertEqual(vc._doneButton?.tintColor, vc.view.tintColor)
+        XCTAssertEqual(vc._todayButton?.tintColor, vc.view.tintColor)
+        XCTAssertNotEqual(vc._cancelButton?.tintColor, UIColor.brown, "Theme のアクセントの色は見ない")
+    }
+
+    func test_カレンダー型_字の色は3つのボタンに効きカレンダー本体はaccentColorのまま() throws {
+        let theme = Theme(cellAccentColor: .brown, pickerAccentTextColor: .systemTeal)
+        let vc = try makeCalendarSheet(theme: theme, accentColor: .red)
+
+        XCTAssertEqual(vc._cancelButton?.tintColor, UIColor.systemTeal)
+        XCTAssertEqual(vc._todayButton?.tintColor, UIColor.systemTeal)
+        XCTAssertEqual(vc._doneButton?.tintColor, UIColor.systemTeal)
+        XCTAssertEqual(vc._datePicker.tintColor, UIColor.red, "カレンダー本体は Cell の accentColor のまま")
+    }
+
+    func test_カレンダー型_Themeを変えたあとに開いたシートは新しい字の色で描かれる() throws {
+        let cell = DatePickerCell(title: "日付", date: Date(), uiStyle: .calendar, todayText: "今日")
+        let view = DatePickerCellView()
+        view.render(cell: cell, theme: Theme(pickerAccentTextColor: .systemTeal))
+        let before = try XCTUnwrap(view._makeCalendarSheetControllerForTesting())
+        before.loadViewIfNeeded()
+
+        view.render(cell: cell, theme: Theme(pickerAccentTextColor: .systemPink))
+        let after = try XCTUnwrap(view._makeCalendarSheetControllerForTesting())
+        after.loadViewIfNeeded()
+
+        XCTAssertEqual(after._cancelButton?.tintColor, UIColor.systemPink)
+        XCTAssertEqual(after._todayButton?.tintColor, UIColor.systemPink)
+        XCTAssertEqual(before._cancelButton?.tintColor, UIColor.systemTeal, "開いていたシートは変わらない")
+    }
 }
 
 /// 射影経路の検証に使う要素型。

@@ -25,10 +25,18 @@ internal final class PickerListViewController: UITableViewController {
     /// 呼び出し元 Cell の `Theme` / `CellStyle` から解決した実効スタイル。
     /// 候補行の文字色・フォント、行と面の背景、区切り線、タップハイライトの供給源。
     private let effective: EffectiveStyle
-    /// 選択印・ナビゲーションバーのボタンへ適用する解決済み強調色。
+    /// 選択印へ適用する解決済み強調色。
     /// 3 段解決（`PickerCell.accentColor` → `CellStyle.accentColor` → `Theme.cellAccentColor`）の結果値で、
-    /// ナビゲーションバーは `Theme` を別途参照せずこの値を共有する。
+    /// ナビゲーションバーのボタンは Theme の選択面の色が未指定のときにこの値へ倒れる。
     private let resolvedAccentColor: UIColor
+    /// 取消ボタンの色。`Theme.pickerAccentTextColor` → 3 段解決の強調色。
+    private let cancelButtonColor: UIColor
+    /// 完了ボタン（複数選択のみ）の色。
+    /// 塗りで描かれるとき（iOS 26 以降。`UIDesignRequiresCompatibility` を `true` にしたアプリの
+    /// iOS 26 を除く）は `Theme.pickerConfirmButtonColor`、文字だけで描かれるときは
+    /// `Theme.pickerAccentTextColor` を優先し、未指定なら 3 段解決の強調色へ倒れる
+    /// （判定は `Theme.drawsFilledConfirmButton`）。
+    private let doneButtonColor: UIColor
 
     /// 単一選択モードの初期 index。
     private var currentSingle: Int?
@@ -85,7 +93,10 @@ internal final class PickerListViewController: UITableViewController {
         let effective = EffectiveStyle(theme: theme, cellStyle: cellStyle)
         self.effective = effective
         self.scrollIndicatorVisible = theme.scrollIndicatorVisible
-        self.resolvedAccentColor = cellAccentColor ?? effective.accentColor
+        let resolvedAccentColor = cellAccentColor ?? effective.accentColor
+        self.resolvedAccentColor = resolvedAccentColor
+        self.cancelButtonColor = theme.pickerAccentTextColor ?? resolvedAccentColor
+        self.doneButtonColor = theme.pickerConfirmButtonTint() ?? resolvedAccentColor
         self.onSingleDone = onSingleDone
         self.onMultiDone = onMultiDone
         self.onSingleCompleted = onSingleCompleted
@@ -116,18 +127,21 @@ internal final class PickerListViewController: UITableViewController {
             // 単一選択は Cancel のみ navigation bar に置く（選択時即時 dismiss）
             navigationItem.leftBarButtonItem = makeBarButtonItem(
                 systemItem: .cancel,
+                color: cancelButtonColor,
                 action: #selector(handleCancel)
             )
         case .multiple:
             tableView.allowsMultipleSelection = true
             navigationItem.leftBarButtonItem = makeBarButtonItem(
                 systemItem: .cancel,
+                color: cancelButtonColor,
                 action: #selector(handleCancel)
             )
             // `.done` システムアイテムを利用することで、OS の自動ローカライズ
             //（Done / 完了 / 完了 / 완료 / 完成 など）に追従する。
             navigationItem.rightBarButtonItem = makeBarButtonItem(
                 systemItem: .done,
+                color: doneButtonColor,
                 action: #selector(handleDone)
             )
         }
@@ -145,13 +159,16 @@ internal final class PickerListViewController: UITableViewController {
     // MARK: - スタイル適用
 
     /// ナビゲーションバー用のボタンを生成する。
-    /// ボタン色は選択印と同一の解決済み強調色を使う（フォントサイズはシステム既定のまま）。
+    /// ボタン色は解決済みの色をボタンごとに付ける（フォントサイズはシステム既定のまま）。
+    /// 塗りで描かれる完了（iOS 26 以降。`UIDesignRequiresCompatibility` を `true` にしたアプリの
+    /// iOS 26 を除く）では、この色は塗りに効き、上に載る ✓ の色はシステムが決める。
     private func makeBarButtonItem(
         systemItem: UIBarButtonItem.SystemItem,
+        color: UIColor,
         action: Selector
     ) -> UIBarButtonItem {
         let item = UIBarButtonItem(barButtonSystemItem: systemItem, target: self, action: action)
-        item.tintColor = resolvedAccentColor
+        item.tintColor = color
         return item
     }
 
@@ -362,7 +379,7 @@ internal final class PickerListViewController: UITableViewController {
     internal func _simulateCancel() { handleCancel() }
     /// 配線検証用: 呼び出し元から受け取った Theme / CellStyle の合成結果。
     internal var _effectiveStyle: EffectiveStyle { effective }
-    /// 配線検証用: 3 段解決後の強調色（選択印とナビゲーションバーのボタンが共有する値）。
+    /// 配線検証用: 3 段解決後の強調色（選択印の色。ボタンの色が未指定のときの倒れ先）。
     internal var _resolvedAccentColor: UIColor { resolvedAccentColor }
     /// 配線検証用: 初期スクロールの対象行（端部クランプに影響されない計算結果そのもの）。
     internal var _initialScrollTargetRow: Int? { initialScrollTargetRow }

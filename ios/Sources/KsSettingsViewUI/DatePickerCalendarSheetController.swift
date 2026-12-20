@@ -24,12 +24,22 @@ internal final class DatePickerCalendarSheetController: UIViewController, UIAdap
     private let maximumDate: Date?
     private let pickerTitle: String?
     private let todayText: String?
+    /// Cell の `accentColor`。カレンダー本体の tint と、`pickerAccentTextColor` が未指定のときの
+    /// 取消・完了の tint に使う（`nil` ならシステム既定）。
     private let accentColor: UIColor?
+    /// `Theme.pickerAccentTextColor`。指定時は取消・今日・完了の tint に使う。
+    /// 未指定のときの今日には tint を付けない（システム既定のまま）。
+    private let pickerAccentTextColor: UIColor?
     private var locale: Locale
     private let onDone: (Date) -> Void
     private let onDismissed: (() -> Void)?
     /// 確定（完了ボタン）で閉じ切った後に、確定した日付を届ける callback。
     private let onDoneCompleted: ((Date) -> Void)?
+
+    /// 下部ボタンバーのボタン（`viewDidLoad` で組み立てる）。今日は `todayText` 指定時だけ非 nil。
+    private var cancelButton: UIButton?
+    private var doneButton: UIButton?
+    private var todayButton: UIButton?
 
     /// Sheet の高さ（detent custom 値）。`.inline` カレンダー grid + ボタンバー + 上下マージン。
     private static let sheetHeight: CGFloat = 480
@@ -49,6 +59,7 @@ internal final class DatePickerCalendarSheetController: UIViewController, UIAdap
         pickerTitle: String?,
         todayText: String?,
         accentColor: UIColor?,
+        pickerAccentTextColor: UIColor? = nil,
         locale: Locale = UserInterfaceLocale.current,
         onDone: @escaping (Date) -> Void,
         onDismissed: (() -> Void)? = nil,
@@ -60,6 +71,7 @@ internal final class DatePickerCalendarSheetController: UIViewController, UIAdap
         self.pickerTitle = pickerTitle
         self.todayText = todayText
         self.accentColor = accentColor
+        self.pickerAccentTextColor = pickerAccentTextColor
         self.locale = locale
         self.onDone = onDone
         self.onDismissed = onDismissed
@@ -130,11 +142,13 @@ internal final class DatePickerCalendarSheetController: UIViewController, UIAdap
         doneBtn.addTarget(self, action: #selector(handleDone), for: .touchUpInside)
 
         var buttonViews: [UIView] = [cancelBtn]
+        var todayBtn: UIButton?
         if let todayText = todayText, !todayText.isEmpty {
-            let todayBtn = UIButton(type: .system)
-            todayBtn.setTitle(todayText, for: .normal)
-            todayBtn.addTarget(self, action: #selector(handleToday), for: .touchUpInside)
-            buttonViews.append(todayBtn)
+            let btn = UIButton(type: .system)
+            btn.setTitle(todayText, for: .normal)
+            btn.addTarget(self, action: #selector(handleToday), for: .touchUpInside)
+            buttonViews.append(btn)
+            todayBtn = btn
         }
         buttonViews.append(doneBtn)
 
@@ -143,10 +157,18 @@ internal final class DatePickerCalendarSheetController: UIViewController, UIAdap
         buttonBar.distribution = .equalSpacing
         buttonBar.alignment = .center
 
-        if let c = accentColor {
+        // 取消・完了は `pickerAccentTextColor` → Cell の `accentColor` → システム既定。
+        // 今日は `pickerAccentTextColor` → システム既定で、Cell の `accentColor` を見ない。
+        if let c = pickerAccentTextColor ?? accentColor {
             cancelBtn.tintColor = c
             doneBtn.tintColor = c
         }
+        if let c = pickerAccentTextColor {
+            todayBtn?.tintColor = c
+        }
+        cancelButton = cancelBtn
+        doneButton = doneBtn
+        todayButton = todayBtn
 
         // 全体縦スタック
         let stack = UIStackView()
@@ -233,6 +255,10 @@ internal final class DatePickerCalendarSheetController: UIViewController, UIAdap
 
     internal var _currentDate: Date { datePicker.date }
     internal var _pickerLocale: Locale? { datePicker.locale }
+    internal var _datePicker: UIDatePicker { datePicker }
+    internal var _cancelButton: UIButton? { cancelButton }
+    internal var _doneButton: UIButton? { doneButton }
+    internal var _todayButton: UIButton? { todayButton }
     internal func _simulateChange(to newDate: Date) { datePicker.date = newDate }
     internal func _simulateDone() { handleDone() }
     internal func _simulateCancel() { handleCancel() }

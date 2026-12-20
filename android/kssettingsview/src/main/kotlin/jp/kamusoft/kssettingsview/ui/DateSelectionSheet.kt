@@ -295,7 +295,8 @@ internal class DateCandidates(
  * @param todayText 「今日」へジャンプする操作のラベル（`null` / 空文字なら操作を提示しない）
  * @param today 「今日」の取得（端末の既定タイムゾーンにおける今日。テストから注入できる）
  * @param sheetStyle 解決済みのスタイル値（強調色は Cell → CellStyle → Theme の段階解決済み）
- * @param actionColor ヘッダーの確定・取消操作の色（`androidButtonColor` 指定時はその色）
+ * @param headerButtonColor ヘッダーの取消の文字と確定の塗りを差し替える色（`androidButtonColor` の指定。
+ *   `null` なら [sheetStyle] の値のまま）。確定の上の文字・「今日」の文字・ホイールの文字には効かない
  * @param onConfirmed 確定 callback（確定操作でのみ発火する）
  */
 internal class DateSelectionSheet(
@@ -306,7 +307,7 @@ internal class DateSelectionSheet(
     todayText: String?,
     private val today: () -> LocalDate,
     private val sheetStyle: PickerSheetStyle,
-    @ColorInt actionColor: Int,
+    @ColorInt headerButtonColor: Int?,
     private val onConfirmed: (LocalDate) -> Unit,
 ) : BottomSheetDialog(hostContext.ksThemedContext()) {
 
@@ -367,10 +368,10 @@ internal class DateSelectionSheet(
         seriesLabel = candidates.labels.dayName,
     )
 
-    /** ヘッダー（取消 / タイトル / 確定）。操作色だけ [actionColor] へ差し替えた値で描く。 */
+    /** ヘッダー（取消 / タイトル / 確定）。取消の文字と確定の塗りだけ `headerButtonColor` へ差し替えて描く。 */
     internal val headerView: SheetHeaderView = SheetHeaderView(
         context = context,
-        style = sheetStyle.copy(accentColor = actionColor),
+        style = headerButtonColor?.let(sheetStyle::withHeaderButtonColor) ?: sheetStyle,
         title = sheetTitle,
         showConfirm = true,
         onCancel = { cancel() },
@@ -536,7 +537,7 @@ internal class DateSelectionSheet(
     /** 「今日」へジャンプする outline chip。 */
     private fun buildTodayChip(label: String): TextView = TextView(context).apply {
         text = label
-        setTextColor(sheetStyle.accentColor)
+        setTextColor(sheetStyle.accentTextColor)
         typeface = sheetStyle.itemTypeface.toBold()
         textSize = sheetStyle.headerActionTextSizeSp
         isSingleLine = true

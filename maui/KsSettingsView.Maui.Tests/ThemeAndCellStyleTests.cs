@@ -352,6 +352,103 @@ public class ThemeAndCellStyleTests
             Is.EqualTo(unchecked((int)0xFF008000)));
     }
 
+    // ---- 選択面の字と確定ボタンの色 ----
+
+    /// <summary>
+    /// 接続前に指定した選択面の 3 つの色は、接続したときに Theme の写しのそれぞれの項目として届く。
+    /// </summary>
+    [Test]
+    public void PickerColorsAreCarriedByTheme()
+    {
+        SettingsView view = new()
+        {
+            PickerAccentTextColor = Colors.Red,
+            PickerConfirmButtonColor = Colors.Blue,
+            AndroidPickerConfirmButtonTextColor = Colors.Green,
+        };
+
+        GatewayScope scope = GatewayScope.Connect(view);
+
+        KsThemeSnapshot theme = scope.All<GatewayCall.SetTheme>().Last().Theme;
+        Assert.That(theme.PickerAccentTextColor, Is.EqualTo(unchecked((int)0xFFFF0000)));
+        Assert.That(theme.PickerConfirmButtonColor, Is.EqualTo(unchecked((int)0xFF0000FF)));
+        Assert.That(theme.AndroidPickerConfirmButtonTextColor, Is.EqualTo(unchecked((int)0xFF008000)));
+    }
+
+    /// <summary>選択面の色の透明度も ARGB のまま運ばれる。</summary>
+    [Test]
+    public void PickerColorsKeepAlpha()
+    {
+        SettingsView view = new() { PickerAccentTextColor = Color.FromRgba(0x12, 0x34, 0x56, 0x78) };
+
+        GatewayScope scope = GatewayScope.Connect(view);
+
+        Assert.That(
+            scope.All<GatewayCall.SetTheme>().Last().Theme.PickerAccentTextColor,
+            Is.EqualTo(0x78123456));
+    }
+
+    /// <summary>指定しない選択面の色は Theme でも未指定のまま運ばれる。</summary>
+    [Test]
+    public void UnspecifiedPickerColorsAreCarriedAsUnspecified()
+    {
+        SettingsView view = new();
+
+        GatewayScope scope = GatewayScope.Connect(view);
+
+        KsThemeSnapshot theme = scope.All<GatewayCall.SetTheme>().Last().Theme;
+        Assert.That(theme.PickerAccentTextColor, Is.Null);
+        Assert.That(theme.PickerConfirmButtonColor, Is.Null);
+        Assert.That(theme.AndroidPickerConfirmButtonTextColor, Is.Null);
+    }
+
+    /// <summary>
+    /// 表示中に選択面の色を 1 つだけ変えると、変えた値だけが違う写しが Theme の適用に渡る。
+    /// </summary>
+    [TestCase(nameof(SettingsView.PickerAccentTextColor))]
+    [TestCase(nameof(SettingsView.PickerConfirmButtonColor))]
+    [TestCase(nameof(SettingsView.AndroidPickerConfirmButtonTextColor))]
+    public void SinglePickerColorChangeWhileConnectedIsApplied(string propertyName)
+    {
+        SettingsView view = new()
+        {
+            CellAccentColor = Colors.Black,
+            PickerAccentTextColor = Colors.Red,
+            PickerConfirmButtonColor = Colors.Blue,
+            AndroidPickerConfirmButtonTextColor = Colors.Green,
+        };
+        GatewayScope scope = GatewayScope.Connect(view);
+        KsThemeSnapshot before = scope.All<GatewayCall.SetTheme>().Last().Theme;
+        scope.Reset();
+
+        typeof(SettingsView).GetProperty(propertyName)!.SetValue(view, Colors.Yellow);
+
+        KsThemeSnapshot after = scope.Single<GatewayCall.SetTheme>().Theme;
+        int yellow = unchecked((int)0xFFFFFF00);
+        KsThemeSnapshot expected = propertyName switch
+        {
+            nameof(SettingsView.PickerAccentTextColor) => before with { PickerAccentTextColor = yellow },
+            nameof(SettingsView.PickerConfirmButtonColor) => before with { PickerConfirmButtonColor = yellow },
+            _ => before with { AndroidPickerConfirmButtonTextColor = yellow },
+        };
+        Assert.That(after, Is.EqualTo(expected));
+        Assert.That(after, Is.Not.EqualTo(before));
+    }
+
+    /// <summary>指定した選択面の色を null に戻すと、未指定の写しが Theme の適用に渡る。</summary>
+    [Test]
+    public void PickerColorResetToNullIsAppliedAsUnspecified()
+    {
+        SettingsView view = new() { PickerAccentTextColor = Colors.Red };
+        GatewayScope scope = GatewayScope.Connect(view).Reset();
+
+        view.PickerAccentTextColor = null;
+
+        Assert.That(scope.Single<GatewayCall.SetTheme>().Theme.PickerAccentTextColor, Is.Null);
+        // 何も指定しない SettingsView と同じ写しに戻っていること。
+        Assert.That(scope.Gateway.Theme, Is.EqualTo(new KsThemeSnapshot()));
+    }
+
     // ---- 表示中の色プロパティの変更 ----
 
     /// <summary>表示中に設定したタイトル色は、その Cell だけの置き換えとして色ごと届く。</summary>

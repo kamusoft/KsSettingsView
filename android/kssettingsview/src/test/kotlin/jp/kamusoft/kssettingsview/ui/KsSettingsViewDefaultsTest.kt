@@ -39,6 +39,9 @@ class KsSettingsViewDefaultsTest {
             "cellHintTextColor" to theme.cellHintTextColor,
             "cellPlaceholderColor" to theme.cellPlaceholderColor,
             "sectionBorderColor" to theme.sectionBorderColor,
+            "pickerAccentTextColor" to theme.pickerAccentTextColor,
+            "pickerConfirmButtonColor" to theme.pickerConfirmButtonColor,
+            "pickerConfirmButtonTextColor" to theme.pickerConfirmButtonTextColor,
         )
         for ((name, value) in colors) {
             assertEquals("$name は未指定", Color.Unspecified, value)
@@ -113,6 +116,15 @@ class KsSettingsViewDefaultsTest {
     }
 
     @Test
+    fun `どちらのセットも選択面の 3 色を未指定にする`() {
+        for (theme in listOf(KsSettingsViewDefaults.lightTheme(), KsSettingsViewDefaults.darkTheme())) {
+            assertEquals(Color.Unspecified, theme.pickerAccentTextColor)
+            assertEquals(Color.Unspecified, theme.pickerConfirmButtonColor)
+            assertEquals(Color.Unspecified, theme.pickerConfirmButtonTextColor)
+        }
+    }
+
+    @Test
     fun `light と dark は同じロールで異なる値を持つ`() {
         val light = KsSettingsViewDefaults.lightTheme()
         val dark = KsSettingsViewDefaults.darkTheme()
@@ -154,6 +166,31 @@ class KsSettingsViewDefaultsTest {
         assertEquals(Color.Unspecified, resolved.cellHintTextColor)
         assertEquals(Color.Unspecified, resolved.cellPlaceholderColor)
         assertEquals(Color.Unspecified, resolved.sectionBorderColor)
+    }
+
+    @Test
+    fun `解決は選択面の 3 色をどちらの外観でも未指定のまま残す`() {
+        for (darkTheme in listOf(false, true)) {
+            val resolved = Theme().resolvedFor(darkTheme)
+            assertEquals("darkTheme=$darkTheme", Color.Unspecified, resolved.pickerAccentTextColor)
+            assertEquals("darkTheme=$darkTheme", Color.Unspecified, resolved.pickerConfirmButtonColor)
+            assertEquals("darkTheme=$darkTheme", Color.Unspecified, resolved.pickerConfirmButtonTextColor)
+        }
+    }
+
+    @Test
+    fun `解決は明示した選択面の 3 色を外観で置き換えない`() {
+        val explicit = Theme(
+            pickerAccentTextColor = Color(0xFF8F6500),
+            pickerConfirmButtonColor = Color(0xFFBE8B00),
+            pickerConfirmButtonTextColor = Color(0xFFFFFFFF),
+        )
+        for (darkTheme in listOf(false, true)) {
+            val resolved = explicit.resolvedFor(darkTheme)
+            assertEquals("darkTheme=$darkTheme", Color(0xFF8F6500), resolved.pickerAccentTextColor)
+            assertEquals("darkTheme=$darkTheme", Color(0xFFBE8B00), resolved.pickerConfirmButtonColor)
+            assertEquals("darkTheme=$darkTheme", Color(0xFFFFFFFF), resolved.pickerConfirmButtonTextColor)
+        }
     }
 
     @Test

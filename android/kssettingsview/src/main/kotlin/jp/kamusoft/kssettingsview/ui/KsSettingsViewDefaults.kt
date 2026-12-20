@@ -26,6 +26,8 @@ import androidx.compose.ui.graphics.takeOrElse
  * - value テキスト・hint テキストの文字色 — それぞれタイトル・accent の色を引き継ぐ
  * - 入力欄の placeholder 文字色 — プラットフォームの既定
  * - Section 枠線の色 — 透明（枠線なし）
+ * - 選択面の操作と強調の文字色・確定ボタンの塗りの色 — accent の色を引き継ぐ
+ * - 選択面の確定ボタンの文字色 — list 下地の色を引き継ぐ
  *
  * これらの色を固定したい場合は、返された [Theme] を `copy` して該当フィールドへ明示的に指定する。
  */
@@ -87,6 +89,9 @@ public object KsSettingsViewDefaults {
  * - `cellValueTextColor` / `cellHintTextColor` — 他フィールド（タイトル・accent）へのフォールバック
  * - `cellPlaceholderColor` — 同梱テーマの hint 色（platform 既定。現在の外観で解決）
  * - `sectionBorderColor` — 実効透明
+ * - `pickerAccentTextColor` / `pickerConfirmButtonColor` / `pickerConfirmButtonTextColor` — 選択面の
+ *   スタイル解決が、未指定ならアクセントの色・`backgroundColor` の解決値へ倒す。ここで外観の既定色を
+ *   埋めると、Cell の `accentColor` と `CellStyle.accentColor` より優先されて段階解決が効かなくなる
  *
  * 描画に関わる箇所へは本関数の結果だけを渡す。各消費者が個別に既定へ倒すと、埋め忘れが
  * `Color.Unspecified` の ARGB 変換（透明な黒）として表面化する。

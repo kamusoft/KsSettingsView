@@ -200,6 +200,29 @@ public class AppearanceBindingTests
         Assert.That(update.Text, Is.EqualTo("夜"));
     }
 
+    /// <summary>
+    /// SettingsView の選択面の色の AppThemeBinding は、外観の変更で再評価され、Theme の適用として届く。
+    /// </summary>
+    [Test]
+    public void ReevaluatedPickerAccentTextColorIsDeliveredAsATheme()
+    {
+        ContentPage page = PlaceSection(new Section());
+        SettingsView view = (SettingsView)page.Content;
+        view.SetAppThemeColor(SettingsView.PickerAccentTextColorProperty, Colors.Black, Colors.White);
+        GatewayScope scope = GatewayScope.Connect(view);
+
+        Assert.That(
+            scope.All<GatewayCall.SetTheme>().Last().Theme.PickerAccentTextColor,
+            Is.EqualTo(KsWireValues.Color(Colors.Black)));
+
+        scope.Reset();
+        _application!.UserAppTheme = AppTheme.Dark;
+
+        Assert.That(
+            scope.All<GatewayCall.SetTheme>().Last().Theme.PickerAccentTextColor,
+            Is.EqualTo(KsWireValues.Color(Colors.White)));
+    }
+
     /// <summary>この Cell を、アプリまで辿れるページに載せた SettingsView の中へ置く。</summary>
     /// <param name="cell">置く Cell</param>
     private ContentPage Place(CellBase cell)

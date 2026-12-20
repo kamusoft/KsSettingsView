@@ -355,12 +355,13 @@ internal class DateCalendarDialog(
     /**
      * 操作行。「今日」は左端に置き、`todayText` が指定されたときだけ現れる。
      * 右側は取消・確定の順で、現行のカレンダー選択面と同じ並びにする。
+     * 文字は操作の文字ロールで描き、確定できない状態の確定はその色を減光して描く。
      */
     @Composable
     private fun ActionRow() {
         val actionColors = ButtonDefaults.textButtonColors(
-            contentColor = Color(colors.accent),
-            disabledContentColor = Color(colors.disabledAccent),
+            contentColor = Color(colors.actionText),
+            disabledContentColor = Color(colors.disabledActionText),
         )
         Row(
             modifier = Modifier
@@ -422,6 +423,7 @@ internal class DateCalendarDialog(
      * - 強調ロール: 選択日の塗り・今日の枠・年選択の選択状態・入力欄の枠とキャレット
      * - 通常文字ロール: ヘッダ・曜日・日付数字・年月表示・入力ラベル（範囲外はアルファを落とす）
      * - アクセント上文字ロール: 選択日の数字・選択中の年の文字
+     * - 操作の文字ロール: 年選択の「今年」の文字（選択中の年の文字にはアクセント上文字ロールを渡したまま変えない）
      *
      * ここに現れない部位は Material3 の既定のままにする。
      */
@@ -429,6 +431,7 @@ internal class DateCalendarDialog(
     private fun datePickerColors(): DatePickerColors {
         val background = Color(colors.background)
         val accent = Color(colors.accent)
+        val actionText = Color(colors.actionText)
         val onAccent = Color(colors.onAccent)
         val text = Color(colors.text)
         val disabledText = Color(colors.disabledText)
@@ -443,7 +446,7 @@ internal class DateCalendarDialog(
             navigationContentColor = text,
             yearContentColor = text,
             disabledYearContentColor = disabledText,
-            currentYearContentColor = accent,
+            currentYearContentColor = actionText,
             selectedYearContentColor = onAccent,
             disabledSelectedYearContentColor = disabledText,
             selectedYearContainerColor = accent,

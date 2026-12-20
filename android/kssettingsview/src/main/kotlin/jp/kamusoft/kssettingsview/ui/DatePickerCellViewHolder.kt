@@ -4,6 +4,7 @@ import android.view.View
 import android.view.ViewGroup
 import android.widget.FrameLayout
 import androidx.appcompat.widget.AppCompatImageView
+import androidx.compose.ui.graphics.isSpecified
 import androidx.compose.ui.graphics.toArgb
 import java.time.LocalDate
 import java.time.ZoneOffset
@@ -77,6 +78,7 @@ internal class DatePickerCellViewHolder(
      * - 強調: `DatePickerCell.accentColor` → `CellStyle.accentColor` → `Theme.cellAccentColor`
      *   （後半 2 段は [EffectiveStyle] の既存解決をそのまま使う）
      * - 通常文字: `CellStyle.titleColor` → `Theme.cellTitleColor` → 外観（ライト / ダーク）の既定
+     * - 操作の文字（操作行の取消・今日・確定と「今年」）: `Theme.pickerAccentTextColor` → 強調
      */
     internal fun resolveDialogColors(
         cell: DatePickerCell,
@@ -121,8 +123,10 @@ internal class DatePickerCellViewHolder(
      * （[DateCandidates]）で、表示文字列は端末 Locale から導出する。提示できない指定
      * （[DateCandidates.of] が `null`）では選択面を出さない。
      *
-     * ヘッダーの確定 / 取消操作の色は `androidButtonColor` を最優先し、未指定なら強調色の
-     * 段階解決（Cell → CellStyle → Theme）に従う。
+     * ヘッダーの取消の文字と確定の塗りは `androidButtonColor` を最優先し、未指定なら
+     * `Theme.pickerAccentTextColor` / `Theme.pickerConfirmButtonColor` → 強調色の段階解決
+     * （Cell → CellStyle → Theme）に従う。`androidButtonColor` は確定の上の文字・「今日」の文字・
+     * ホイールの文字には効かない。
      *
      * 閉じ切り callback は選択面が閉じたことを知る dismiss 経路で、選択面が控えた確定日付が
      * あるときだけ発火する。
@@ -130,7 +134,6 @@ internal class DatePickerCellViewHolder(
     private fun showDateSelectionSheet(cell: DatePickerCell, theme: Theme, effective: EffectiveStyle) {
         val ctx = views.root.context
         val candidates = DateCandidates.of(cell, DateWheelLabels(ctx.primaryLocale())) ?: return
-        val sheetStyle = PickerSheetStyle.from(cell, theme, effective)
         val sheet = DateSelectionSheet(
             hostContext = ctx,
             sheetTitle = cell.pickerTitle ?: cell.title,
@@ -138,8 +141,8 @@ internal class DatePickerCellViewHolder(
             initialDate = cell.date,
             todayText = cell.todayText,
             today = todayProvider,
-            sheetStyle = sheetStyle,
-            actionColor = cell.androidButtonColor.toArgbOrElse(sheetStyle.accentColor),
+            sheetStyle = PickerSheetStyle.from(cell, theme, effective),
+            headerButtonColor = cell.androidButtonColor.takeIf { it.isSpecified }?.toArgb(),
             onConfirmed = { newDate -> cell.onValueChanged?.invoke(newDate) },
         )
         sheet.showAnchoredTo(views.root) {
@@ -228,6 +231,7 @@ internal fun LocalDate.toEpochMilliUtc(): Long =
  * - 強調: `DatePickerCell.accentColor` → `CellStyle.accentColor` → `Theme.cellAccentColor`
  *   （後半 2 段は [EffectiveStyle] の既存解決をそのまま使う）
  * - 通常文字: `CellStyle.titleColor` → `Theme.cellTitleColor` → 外観（ライト / ダーク）の既定
+ * - 操作の文字（操作行の取消・今日・確定と「今年」）: `Theme.pickerAccentTextColor` → 強調
  *
  * 行タップからの表示と Activity 再生成後の復元が同じ解決規則を使うため、ViewHolder の
  * 外側に置く。
@@ -236,8 +240,12 @@ internal fun resolveDatePickerDialogColors(
     cell: DatePickerCell,
     theme: Theme,
     effective: EffectiveStyle,
-): PickerDialogColors = PickerDialogColors(
-    background = theme.backgroundColor.toArgb(),
-    accent = cell.accentColor.toArgbOrElse(effective.accentColor),
-    text = effective.titleColor,
-)
+): PickerDialogColors {
+    val accent = cell.accentColor.toArgbOrElse(effective.accentColor)
+    return PickerDialogColors(
+        background = theme.backgroundColor.toArgb(),
+        accent = accent,
+        text = effective.titleColor,
+        actionText = theme.pickerAccentTextColor.toArgbOrElse(accent),
+    )
+}

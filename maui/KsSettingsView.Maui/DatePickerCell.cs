@@ -142,8 +142,16 @@ public class DatePickerCell : CellBase
         set => SetValue(UIStyleProperty, value);
     }
 
-    /// <summary>Android の選択面の OK / CANCEL 操作の色。null で Native 既定。</summary>
-    /// <remarks>Android 固有の指定であり、他の platform では表示・挙動に影響しない。</remarks>
+    /// <summary>
+    /// Android のホイール形式の選択面で、ヘッダーの取消の文字と確定ボタンの塗りの色。null で指定なし。
+    /// </summary>
+    /// <remarks>
+    /// Android 固有の指定であり、他の platform では表示・挙動に影響しない。
+    /// <see cref="SettingsView.PickerAccentTextColor"/> と <see cref="SettingsView.PickerConfirmButtonColor"/>
+    /// より優先する。確定ボタンの上の文字・「今日」の文字・ホイールの文字と、カレンダー形式の選択面には
+    /// 効かない。null のときは、取消の文字は <see cref="SettingsView.PickerAccentTextColor"/>、確定の塗りは
+    /// <see cref="SettingsView.PickerConfirmButtonColor"/> に従い、それらも未指定なら強調色で描く。
+    /// </remarks>
     public Color? AndroidButtonColor
     {
         get => (Color?)GetValue(AndroidButtonColorProperty);

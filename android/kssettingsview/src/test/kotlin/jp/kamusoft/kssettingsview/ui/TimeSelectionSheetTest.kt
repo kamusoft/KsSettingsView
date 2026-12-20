@@ -468,11 +468,100 @@ class TimeSelectionSheetTest {
         assertEquals(themeAccent.toArgb(), fromTheme.cancelView.currentTextColor)
     }
 
+    // MARK: - 選択面の字と確定ボタンの色
+
+    /** ダイアログの実 View 階層を画面サイズで measure / layout する（ホイールの行を実体化する）。 */
+    private fun layoutDialog(sheet: TimeSelectionSheet) {
+        val container = sheet.findViewById<FrameLayout>(
+            com.google.android.material.R.id.design_bottom_sheet,
+        )!!
+        val coordinator = container.parent as android.view.ViewGroup
+        val metrics = ctx.resources.displayMetrics
+        coordinator.measure(
+            android.view.View.MeasureSpec.makeMeasureSpec(
+                metrics.widthPixels,
+                android.view.View.MeasureSpec.EXACTLY,
+            ),
+            android.view.View.MeasureSpec.makeMeasureSpec(
+                metrics.heightPixels,
+                android.view.View.MeasureSpec.EXACTLY,
+            ),
+        )
+        coordinator.layout(0, 0, metrics.widthPixels, metrics.heightPixels)
+    }
+
+    /** 全系列の選択中の行の文字色（系列ごとの色の一覧）。 */
+    private fun selectedRowColors(sheet: TimeSelectionSheet): List<Int> {
+        layoutDialog(sheet)
+        return sheet.orderedWheels.map { it.rowViewAt(it.selectedIndex)!!.currentTextColor }
+    }
+
+    /** 確定ボタンの塗りの色。 */
+    private fun confirmPillColor(sheet: TimeSelectionSheet): Int {
+        val ripple = sheet.confirmView.background as android.graphics.drawable.RippleDrawable
+        return (ripple.getDrawable(0) as android.graphics.drawable.GradientDrawable).color!!.defaultColor
+    }
+
+    @Test
+    @Config(qualifiers = "+w411dp-h891dp-xxhdpi")
+    fun `3 項目を指定しない 24 時間制と 12 時間制のホイールは文字と確定の塗りが強調色になる`() {
+        for (is24Hour in listOf(true, false)) {
+            val sheet = openSheet(
+                timeCell(is24Hour = is24Hour),
+                theme = Theme(backgroundColor = BACKGROUND, cellAccentColor = ACCENT_A),
+            )
+            val label = "is24Hour=$is24Hour"
+            assertEquals(label, ACCENT_A.toArgb(), sheet.cancelView.currentTextColor)
+            assertEquals(label, ACCENT_A.toArgb(), confirmPillColor(sheet))
+            assertEquals(label, BACKGROUND.toArgb(), sheet.confirmView.currentTextColor)
+            assertEquals(label, List(if (is24Hour) 2 else 3) { ACCENT_A.toArgb() }, selectedRowColors(sheet))
+            sheet.dismiss()
+        }
+    }
+
+    @Test
+    @Config(qualifiers = "+w411dp-h891dp-xxhdpi")
+    fun `指定した 3 項目が 24 時間制と 12 時間制のホイールの各部位に効く`() {
+        for (is24Hour in listOf(true, false)) {
+            val sheet = openSheet(
+                timeCell(is24Hour = is24Hour),
+                theme = Theme(
+                    backgroundColor = BACKGROUND,
+                    cellAccentColor = ACCENT_A,
+                    pickerAccentTextColor = TEXT_B,
+                    pickerConfirmButtonColor = FILL_D,
+                    pickerConfirmButtonTextColor = ON_FILL_E,
+                ),
+            )
+            val label = "is24Hour=$is24Hour"
+            assertEquals(label, TEXT_B.toArgb(), sheet.cancelView.currentTextColor)
+            assertEquals(label, FILL_D.toArgb(), confirmPillColor(sheet))
+            assertEquals(label, ON_FILL_E.toArgb(), sheet.confirmView.currentTextColor)
+            assertEquals(label, List(if (is24Hour) 2 else 3) { TEXT_B.toArgb() }, selectedRowColors(sheet))
+            sheet.dismiss()
+        }
+    }
+
     private companion object {
         /**
          * シート内容におけるホイール行の位置
          * （ドラッグハンドル → ヘッダー → 区切り線 → **ホイール行** → 下余白）。
          */
         const val WHEEL_ROW_INDEX: Int = 3
+
+        /** 選択面の色の検証に使う list 下地色。 */
+        val BACKGROUND = Color(0xFFF2EFE6)
+
+        /** Theme の強調色（色 A）。 */
+        val ACCENT_A = Color(0xFFDBA529)
+
+        /** Theme の選択面の字の色（色 B）。 */
+        val TEXT_B = Color(0xFF8F6500)
+
+        /** Theme の確定ボタンの塗り（色 D）。 */
+        val FILL_D = Color(0xFFBE8B00)
+
+        /** Theme の確定ボタンの字の色（色 E）。 */
+        val ON_FILL_E = Color(0xFFFFFFFE)
     }
 }

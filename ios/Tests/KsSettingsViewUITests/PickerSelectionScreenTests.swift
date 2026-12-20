@@ -352,6 +352,179 @@ final class PickerSelectionScreenTests: XCTestCase {
         XCTAssertEqual(titleColor, UIColor.red)
     }
 
+    // MARK: - 選択面の文字と確定ボタンの色 (Theme の 2 項目)
+
+    func test_選択面_2項目を指定しないと取消と完了は3段解決の強調色になる() throws {
+        // 3 段解決の各段から解決される場合を、単一選択と複数選択の両方で比べる。
+        let cases: [(name: String, theme: Theme, style: CellStyle, accent: UIColor?, expected: UIColor)] = [
+            ("Cell 固有", Theme(cellAccentColor: .brown), CellStyle(accentColor: .purple), .red, .red),
+            ("CellStyle", Theme(cellAccentColor: .brown), CellStyle(accentColor: .purple), nil, .purple),
+            ("Theme", Theme(cellAccentColor: .brown), CellStyle(), nil, .brown),
+        ]
+        for c in cases {
+            let single = try makeScreenViaWiring(
+                cell: singleCell(style: c.style, accentColor: c.accent),
+                theme: c.theme
+            )
+            single.loadViewIfNeeded()
+            XCTAssertEqual(single.navigationItem.leftBarButtonItem?.tintColor, c.expected, "\(c.name): 単一選択の取消")
+            XCTAssertEqual(single.tableView.tintColor, c.expected, "\(c.name): 単一選択の選択印")
+
+            let multi = try makeScreenViaWiring(
+                cell: multiCell(style: c.style, accentColor: c.accent),
+                theme: c.theme
+            )
+            multi.loadViewIfNeeded()
+            XCTAssertEqual(multi.navigationItem.leftBarButtonItem?.tintColor, c.expected, "\(c.name): 複数選択の取消")
+            XCTAssertEqual(multi.navigationItem.rightBarButtonItem?.tintColor, c.expected, "\(c.name): 複数選択の完了")
+            XCTAssertEqual(multi.tableView.tintColor, c.expected, "\(c.name): 複数選択の選択印")
+        }
+    }
+
+    func test_選択面_字の色と確定の色を指定すると取消と完了に効き選択印は強調色のまま() throws {
+        let theme = Theme(
+            cellAccentColor: .brown,
+            pickerAccentTextColor: .systemTeal,
+            pickerConfirmButtonColor: .systemIndigo
+        )
+        let vc = try makeScreenViaWiring(cell: multiCell(), theme: theme)
+        vc.loadViewIfNeeded()
+
+        XCTAssertEqual(vc.navigationItem.leftBarButtonItem?.tintColor, UIColor.systemTeal, "取消は字の色")
+        // 完了は、塗りで描かれるときは確定の色、文字だけで描かれるときは字の色。
+        let expectedDone: UIColor = Theme.drawsFilledConfirmButton ? .systemIndigo : .systemTeal
+        XCTAssertEqual(vc.navigationItem.rightBarButtonItem?.tintColor, expectedDone)
+        XCTAssertEqual(vc.tableView.tintColor, UIColor.brown, "選択印は強調色のまま")
+        XCTAssertEqual(vc._resolvedAccentColor, UIColor.brown)
+    }
+
+    func test_選択面_Themeの2項目はCell固有とCellStyleの強調色より優先する() throws {
+        let theme = Theme(
+            cellAccentColor: .brown,
+            pickerAccentTextColor: .systemTeal,
+            pickerConfirmButtonColor: .systemIndigo
+        )
+        let vc = try makeScreenViaWiring(
+            cell: multiCell(style: CellStyle(accentColor: .purple), accentColor: .red),
+            theme: theme
+        )
+        vc.loadViewIfNeeded()
+
+        XCTAssertEqual(vc.navigationItem.leftBarButtonItem?.tintColor, UIColor.systemTeal)
+        let expectedDone: UIColor = Theme.drawsFilledConfirmButton ? .systemIndigo : .systemTeal
+        XCTAssertEqual(vc.navigationItem.rightBarButtonItem?.tintColor, expectedDone)
+        XCTAssertEqual(vc.tableView.tintColor, UIColor.red, "選択印は Cell 固有の強調色のまま")
+    }
+
+    func test_選択面_字の色だけを指定すると塗りの完了は強調色のまま() throws {
+        let theme = Theme(cellAccentColor: .brown, pickerAccentTextColor: .systemTeal)
+        let vc = try makeScreenViaWiring(cell: multiCell(), theme: theme)
+        vc.loadViewIfNeeded()
+
+        XCTAssertEqual(vc.navigationItem.leftBarButtonItem?.tintColor, UIColor.systemTeal)
+        let expectedDone: UIColor = Theme.drawsFilledConfirmButton ? .brown : .systemTeal
+        XCTAssertEqual(vc.navigationItem.rightBarButtonItem?.tintColor, expectedDone)
+    }
+
+    func test_選択面_確定の色だけを指定すると取消は強調色のまま() throws {
+        let theme = Theme(cellAccentColor: .brown, pickerConfirmButtonColor: .systemIndigo)
+        let vc = try makeScreenViaWiring(cell: multiCell(), theme: theme)
+        vc.loadViewIfNeeded()
+
+        XCTAssertEqual(vc.navigationItem.leftBarButtonItem?.tintColor, UIColor.brown, "取消は強調色のまま")
+        // 文字だけで描かれる完了には確定の色は効かない。
+        let expectedDone: UIColor = Theme.drawsFilledConfirmButton ? .systemIndigo : .brown
+        XCTAssertEqual(vc.navigationItem.rightBarButtonItem?.tintColor, expectedDone)
+    }
+
+    func test_選択面_単一選択の取消に字の色が効く() throws {
+        let theme = Theme(
+            cellAccentColor: .brown,
+            pickerAccentTextColor: .systemTeal,
+            pickerConfirmButtonColor: .systemIndigo
+        )
+        let vc = try makeScreenViaWiring(cell: singleCell(accentColor: .red), theme: theme)
+        vc.loadViewIfNeeded()
+
+        XCTAssertEqual(vc.navigationItem.leftBarButtonItem?.tintColor, UIColor.systemTeal)
+        XCTAssertNil(vc.navigationItem.rightBarButtonItem, "単一選択に確定ボタンは無い")
+        XCTAssertEqual(vc.tableView.tintColor, UIColor.red)
+    }
+
+    func test_選択面_完了の色は描き方に応じてThemeの項目を選び分ける() {
+        let theme = Theme(pickerAccentTextColor: .systemTeal, pickerConfirmButtonColor: .systemIndigo)
+        XCTAssertEqual(theme.pickerConfirmButtonTint(isFilled: true), UIColor.systemIndigo, "塗りの完了は確定の色")
+        XCTAssertEqual(theme.pickerConfirmButtonTint(isFilled: false), UIColor.systemTeal, "文字だけの完了は字の色")
+        XCTAssertNil(Theme().pickerConfirmButtonTint(isFilled: true))
+        XCTAssertNil(Theme().pickerConfirmButtonTint(isFilled: false))
+        XCTAssertNil(Theme(pickerAccentTextColor: .systemTeal).pickerConfirmButtonTint(isFilled: true))
+        XCTAssertNil(Theme(pickerConfirmButtonColor: .systemIndigo).pickerConfirmButtonTint(isFilled: false))
+    }
+
+    func test_選択面_完了の描き分けは実行中のOSとアプリの設定から判定される() {
+        let expected = Theme.drawsFilledConfirmButton(
+            osMajorVersion: ProcessInfo.processInfo.operatingSystemVersion.majorVersion,
+            requiresCompatibility: Theme.requiresDesignCompatibility(infoDictionary: Bundle.main.infoDictionary)
+        )
+        XCTAssertEqual(Theme.drawsFilledConfirmButton, expected)
+    }
+
+    func test_選択面_完了の描き分け_iOS25以前は文字だけ() {
+        XCTAssertFalse(Theme.drawsFilledConfirmButton(osMajorVersion: 18, requiresCompatibility: false))
+        XCTAssertFalse(Theme.drawsFilledConfirmButton(osMajorVersion: 25, requiresCompatibility: false))
+        XCTAssertFalse(Theme.drawsFilledConfirmButton(osMajorVersion: 18, requiresCompatibility: true))
+    }
+
+    func test_選択面_完了の描き分け_iOS26で互換の設定が無ければ塗り() {
+        XCTAssertTrue(Theme.drawsFilledConfirmButton(osMajorVersion: 26, requiresCompatibility: false))
+    }
+
+    func test_選択面_完了の描き分け_iOS26で互換の設定がtrueなら文字だけ() {
+        XCTAssertFalse(Theme.drawsFilledConfirmButton(osMajorVersion: 26, requiresCompatibility: true))
+    }
+
+    func test_選択面_完了の描き分け_iOS27以降は互換の設定がtrueでも塗り() {
+        XCTAssertTrue(Theme.drawsFilledConfirmButton(osMajorVersion: 27, requiresCompatibility: true))
+        XCTAssertTrue(Theme.drawsFilledConfirmButton(osMajorVersion: 28, requiresCompatibility: true))
+    }
+
+    func test_選択面_完了の描き分け_iOS27以降で互換の設定が無ければ塗り() {
+        XCTAssertTrue(Theme.drawsFilledConfirmButton(osMajorVersion: 27, requiresCompatibility: false))
+    }
+
+    func test_選択面_互換の設定はInfoplistの値から読む() {
+        XCTAssertFalse(Theme.requiresDesignCompatibility(infoDictionary: nil))
+        XCTAssertFalse(Theme.requiresDesignCompatibility(infoDictionary: [:]))
+        XCTAssertTrue(Theme.requiresDesignCompatibility(infoDictionary: ["UIDesignRequiresCompatibility": true]))
+        XCTAssertFalse(Theme.requiresDesignCompatibility(infoDictionary: ["UIDesignRequiresCompatibility": false]))
+        XCTAssertTrue(Theme.requiresDesignCompatibility(infoDictionary: ["UIDesignRequiresCompatibility": "YES"]))
+        XCTAssertFalse(Theme.requiresDesignCompatibility(infoDictionary: ["UIDesignRequiresCompatibility": "NO"]))
+        XCTAssertFalse(Theme.requiresDesignCompatibility(infoDictionary: ["UIDesignRequiresCompatibility": 1.5]),
+                       "真偽値でも文字列でもない値は設定なしとして扱う")
+    }
+
+    func test_選択面_互換の設定があるiOS26では文字だけの完了に字の色が効く() {
+        // 文字だけと判定された完了には確定の色ではなく字の色を付ける。
+        let theme = Theme(pickerAccentTextColor: .systemTeal, pickerConfirmButtonColor: .systemIndigo)
+        let isFilled = Theme.drawsFilledConfirmButton(osMajorVersion: 26, requiresCompatibility: true)
+        XCTAssertEqual(theme.pickerConfirmButtonTint(isFilled: isFilled), UIColor.systemTeal)
+    }
+
+    func test_選択面_Themeを変えたあとに開いた選択面は新しい字の色で描かれる() throws {
+        let view = PickerCellView()
+        let cell = multiCell()
+        view.render(cell: cell, theme: Theme(pickerAccentTextColor: .systemTeal))
+        let before = try XCTUnwrap(view._makeListViewControllerForTesting())
+        before.loadViewIfNeeded()
+        XCTAssertEqual(before.navigationItem.leftBarButtonItem?.tintColor, UIColor.systemTeal)
+
+        view.render(cell: cell, theme: Theme(pickerAccentTextColor: .systemPink))
+        let after = try XCTUnwrap(view._makeListViewControllerForTesting())
+        after.loadViewIfNeeded()
+        XCTAssertEqual(after.navigationItem.leftBarButtonItem?.tintColor, UIColor.systemPink)
+        XCTAssertEqual(before.navigationItem.leftBarButtonItem?.tintColor, UIColor.systemTeal, "開いていた選択面は変わらない")
+    }
+
     // MARK: - タイトル解決
 
     func test_選択面_pageTitleが指定されていればそれを表示する() throws {

@@ -73,6 +73,51 @@ final class KsBridgeThemeTests: XCTestCase {
         XCTAssertNil(fixture.bridge.store.theme.cellPlaceholderColor)
     }
 
+    /// 選択面の 2 項目の輸送値が Native の `Theme` の同名の項目へ写される。
+    func test_setTheme_の選択面の2項目がThemeへ変換される() {
+        let fixture = KsBridgeFixture.standard()
+
+        let theme = KsBridgeTheme()
+        theme.pickerAccentTextColor = NSNumber(value: Int32(bitPattern: 0xFF8F6500))
+        theme.pickerConfirmButtonColor = NSNumber(value: Int32(bitPattern: 0xFFBE8B00))
+        fixture.bridge.setTheme(theme)
+
+        let applied = fixture.bridge.store.theme
+        XCTAssertEqual(
+            applied.pickerAccentTextColor,
+            UIColor(red: 0x8F / 255.0, green: 0x65 / 255.0, blue: 0, alpha: 1)
+        )
+        XCTAssertEqual(
+            applied.pickerConfirmButtonColor,
+            UIColor(red: 0xBE / 255.0, green: 0x8B / 255.0, blue: 0, alpha: 1)
+        )
+    }
+
+    /// 選択面の 2 項目を `nil` にした DTO は Native 側でも未指定になる。
+    func test_setTheme_の選択面の2項目のnilはTheme側の未指定になる() {
+        let fixture = KsBridgeFixture.standard()
+
+        let theme = KsBridgeTheme()
+        theme.pickerAccentTextColor = nil
+        theme.pickerConfirmButtonColor = nil
+        fixture.bridge.setTheme(theme)
+
+        XCTAssertNil(fixture.bridge.store.theme.pickerAccentTextColor)
+        XCTAssertNil(fixture.bridge.store.theme.pickerConfirmButtonColor)
+    }
+
+    /// 選択面の 2 項目は互いに独立して写される (片方だけの指定はもう片方を未指定のまま残す)。
+    func test_setTheme_の選択面の2項目は片方だけを写せる() {
+        let fixture = KsBridgeFixture.standard()
+
+        let theme = KsBridgeTheme()
+        theme.pickerConfirmButtonColor = Self.opaqueGreen
+        fixture.bridge.setTheme(theme)
+
+        XCTAssertNil(fixture.bridge.store.theme.pickerAccentTextColor)
+        XCTAssertEqual(fixture.bridge.store.theme.pickerConfirmButtonColor, UIColor(red: 0, green: 1, blue: 0, alpha: 1))
+    }
+
     /// 未指定 (nil) の項目は Theme 側の未指定として扱われる。
     func test_setTheme_の未指定項目はTheme側の未指定になる() {
         let fixture = KsBridgeFixture.standard()

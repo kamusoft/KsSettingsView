@@ -32,10 +32,12 @@ class KsWheelViewTest {
 
     private fun wheelStyle(
         accentColor: Int = ACCENT,
+        selectedTextColor: Int = SELECTED_TEXT,
         itemTextColor: Int = ITEM_TEXT,
         itemTypeface: Typeface = Typeface.DEFAULT,
     ): KsWheelStyle = KsWheelStyle(
         accentColor = accentColor,
+        selectedTextColor = selectedTextColor,
         surfaceColor = Color.WHITE,
         itemTextColor = itemTextColor,
         itemTypeface = itemTypeface,
@@ -123,11 +125,11 @@ class KsWheelViewTest {
     // MARK: - 強調と減衰
 
     @Test
-    fun `選択中行だけが強調色の太字で描画される`() {
+    fun `選択中行だけが選択中の文字色の太字で描画される`() {
         val wheel = buildWheel(initialIndex = 2)
 
         val selected = wheel.rowViewAt(2)!!
-        assertEquals(ACCENT, selected.currentTextColor)
+        assertEquals(SELECTED_TEXT, selected.currentTextColor)
         assertEquals("選択中行が太字でない", Typeface.BOLD, selected.typeface.style)
 
         listOf(0, 1, 3, 4).forEach { index ->
@@ -204,7 +206,7 @@ class KsWheelViewTest {
 
         assertEquals(3, wheel.selectedIndex)
         assertEquals("75", wheel.selectedDisplayText())
-        assertEquals(ACCENT, wheel.rowViewAt(3)!!.currentTextColor)
+        assertEquals(SELECTED_TEXT, wheel.rowViewAt(3)!!.currentTextColor)
         assertEquals(ITEM_TEXT, wheel.rowViewAt(2)!!.currentTextColor)
     }
 
@@ -478,7 +480,7 @@ class KsWheelViewTest {
         assertTrue(handled)
         assertEquals(3, wheel.selectedIndex)
         assertEquals("20 px", nodeInfoOf(wheel).contentDescription?.toString())
-        assertEquals(ACCENT, wheel.rowViewAt(3)!!.currentTextColor)
+        assertEquals(SELECTED_TEXT, wheel.rowViewAt(3)!!.currentTextColor)
     }
 
     @Test
@@ -566,6 +568,9 @@ class KsWheelViewTest {
 
     private companion object {
         const val ACCENT: Int = 0xFFCC9900.toInt()
+
+        /** 選択中の行の文字色。帯の強調色と取り違えたことが分かるよう、[ACCENT] と別の色にする。 */
+        const val SELECTED_TEXT: Int = 0xFF8F6500.toInt()
         const val ITEM_TEXT: Int = 0xFF1C1B1F.toInt()
 
         /** 行間で止めるドラッグの移動量（行高に対する比）。 */

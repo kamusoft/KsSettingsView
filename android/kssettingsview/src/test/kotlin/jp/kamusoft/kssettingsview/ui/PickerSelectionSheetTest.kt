@@ -652,6 +652,144 @@ class PickerSelectionSheetTest {
         assertEquals(Color(0xFFCC9900).toArgb(), sheet.bindRow(0).checkView.color)
     }
 
+    // MARK: - 選択面の字と確定ボタンの色
+
+    /** 複数選択の PickerCell（確定ボタンを持つ）。 */
+    private fun multiColorCell(
+        accentColor: Color = Color.Unspecified,
+        style: CellStyle = CellStyle(),
+    ): PickerCell = PickerCell(
+        title = "言語",
+        items = listOf("A", "B"),
+        selectedIndices = setOf(0),
+        accentColor = accentColor,
+        style = style,
+    )
+
+    /** 確定ボタンの塗りの色。 */
+    private fun confirmPillColor(sheet: PickerSelectionSheet): Int {
+        val ripple = sheet.confirmView.background as android.graphics.drawable.RippleDrawable
+        return (ripple.getDrawable(0) as android.graphics.drawable.GradientDrawable).color!!.defaultColor
+    }
+
+    @Test
+    fun `3 項目を指定しない複数選択の確定の塗りは強調色になる`() {
+        val sheet = openSheet(
+            multiColorCell(),
+            theme = Theme(backgroundColor = SHEET_BACKGROUND, cellAccentColor = ACCENT_A),
+        )
+        assertEquals(ACCENT_A.toArgb(), sheet.cancelView.currentTextColor)
+        assertEquals(ACCENT_A.toArgb(), confirmPillColor(sheet))
+        assertEquals(SHEET_BACKGROUND.toArgb(), sheet.confirmView.currentTextColor)
+        assertEquals(ACCENT_A.toArgb(), sheet.bindRow(0).checkView.color)
+    }
+
+    @Test
+    fun `指定した 3 項目が取消 確定の塗り 確定の字に効き選択印は強調色のまま`() {
+        val sheet = openSheet(
+            multiColorCell(),
+            theme = Theme(
+                backgroundColor = SHEET_BACKGROUND,
+                cellAccentColor = ACCENT_A,
+                pickerAccentTextColor = TEXT_B,
+                pickerConfirmButtonColor = FILL_D,
+                pickerConfirmButtonTextColor = ON_FILL_E,
+            ),
+        )
+        assertEquals(TEXT_B.toArgb(), sheet.cancelView.currentTextColor)
+        assertEquals(FILL_D.toArgb(), confirmPillColor(sheet))
+        assertEquals(ON_FILL_E.toArgb(), sheet.confirmView.currentTextColor)
+        assertEquals(ACCENT_A.toArgb(), sheet.bindRow(0).checkView.color)
+    }
+
+    @Test
+    fun `字の色だけを指定すると確定の塗りと確定の字は変わらない`() {
+        val sheet = openSheet(
+            multiColorCell(),
+            theme = Theme(
+                backgroundColor = SHEET_BACKGROUND,
+                cellAccentColor = ACCENT_A,
+                pickerAccentTextColor = TEXT_B,
+            ),
+        )
+        assertEquals(TEXT_B.toArgb(), sheet.cancelView.currentTextColor)
+        assertEquals(ACCENT_A.toArgb(), confirmPillColor(sheet))
+        assertEquals(SHEET_BACKGROUND.toArgb(), sheet.confirmView.currentTextColor)
+        assertEquals(ACCENT_A.toArgb(), sheet.bindRow(0).checkView.color)
+    }
+
+    @Test
+    fun `確定の塗りだけを指定すると取消の字と確定の字は変わらない`() {
+        val sheet = openSheet(
+            multiColorCell(),
+            theme = Theme(
+                backgroundColor = SHEET_BACKGROUND,
+                cellAccentColor = ACCENT_A,
+                pickerConfirmButtonColor = FILL_D,
+            ),
+        )
+        assertEquals(ACCENT_A.toArgb(), sheet.cancelView.currentTextColor)
+        assertEquals(FILL_D.toArgb(), confirmPillColor(sheet))
+        assertEquals(SHEET_BACKGROUND.toArgb(), sheet.confirmView.currentTextColor)
+        assertEquals(ACCENT_A.toArgb(), sheet.bindRow(0).checkView.color)
+    }
+
+    @Test
+    fun `確定の字だけを指定すると取消の字と確定の塗りは変わらない`() {
+        val sheet = openSheet(
+            multiColorCell(),
+            theme = Theme(
+                backgroundColor = SHEET_BACKGROUND,
+                cellAccentColor = ACCENT_A,
+                pickerConfirmButtonTextColor = ON_FILL_E,
+            ),
+        )
+        assertEquals(ACCENT_A.toArgb(), sheet.cancelView.currentTextColor)
+        assertEquals(ACCENT_A.toArgb(), confirmPillColor(sheet))
+        assertEquals(ON_FILL_E.toArgb(), sheet.confirmView.currentTextColor)
+    }
+
+    @Test
+    fun `Cell の accentColor より Theme の字の色と確定の塗りが優先し選択印は Cell の色になる`() {
+        val sheet = openSheet(
+            multiColorCell(accentColor = ACCENT_C),
+            theme = Theme(
+                cellAccentColor = ACCENT_A,
+                pickerAccentTextColor = TEXT_B,
+                pickerConfirmButtonColor = FILL_D,
+            ),
+        )
+        assertEquals(TEXT_B.toArgb(), sheet.cancelView.currentTextColor)
+        assertEquals(FILL_D.toArgb(), confirmPillColor(sheet))
+        assertEquals(ACCENT_C.toArgb(), sheet.bindRow(0).checkView.color)
+    }
+
+    @Test
+    fun `CellStyle の accentColor より Theme の字の色と確定の塗りが優先する`() {
+        val sheet = openSheet(
+            multiColorCell(style = CellStyle(accentColor = ACCENT_C)),
+            theme = Theme(
+                cellAccentColor = ACCENT_A,
+                pickerAccentTextColor = TEXT_B,
+                pickerConfirmButtonColor = FILL_D,
+            ),
+        )
+        assertEquals(TEXT_B.toArgb(), sheet.cancelView.currentTextColor)
+        assertEquals(FILL_D.toArgb(), confirmPillColor(sheet))
+        assertEquals(ACCENT_C.toArgb(), sheet.bindRow(0).checkView.color)
+    }
+
+    @Test
+    fun `単一選択の取消は字の色で描かれ確定は出さない`() {
+        val sheet = openSheet(
+            PickerCell(title = "言語", items = listOf("A", "B"), selectedIndex = 0),
+            theme = Theme(cellAccentColor = ACCENT_A, pickerAccentTextColor = TEXT_B),
+        )
+        assertEquals(TEXT_B.toArgb(), sheet.cancelView.currentTextColor)
+        assertEquals(View.GONE, sheet.confirmView.visibility)
+        assertEquals(ACCENT_A.toArgb(), sheet.bindRow(0).checkView.color)
+    }
+
     @Test
     fun `シート面の色は Theme の cellBackgroundColor で tint される`() {
         val theme = Theme(cellBackgroundColor = Color(0xFF102030))
@@ -1636,5 +1774,23 @@ class PickerSelectionSheetTest {
 
         /** リスト面ドラッグの移動量（px）。 */
         const val LIST_DRAG_DISTANCE_PX = 400f
+
+        /** 選択面の色の検証に使う list 下地色。 */
+        val SHEET_BACKGROUND = Color(0xFFF2EFE6)
+
+        /** Theme の強調色（色 A）。 */
+        val ACCENT_A = Color(0xFFDBA529)
+
+        /** Theme の選択面の字の色（色 B）。 */
+        val TEXT_B = Color(0xFF8F6500)
+
+        /** Cell 固有・CellStyle の強調色（色 C）。 */
+        val ACCENT_C = Color(0xFF1E88E5)
+
+        /** Theme の確定ボタンの塗り（色 D）。 */
+        val FILL_D = Color(0xFFBE8B00)
+
+        /** Theme の確定ボタンの字の色（色 E）。 */
+        val ON_FILL_E = Color(0xFFFFFFFE)
     }
 }

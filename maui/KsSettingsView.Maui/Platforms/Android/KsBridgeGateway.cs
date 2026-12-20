@@ -531,6 +531,9 @@ internal sealed class KsBridgeGateway : IKsSettingsGateway
         SectionCornerRadius = Number(theme.SectionCornerRadius),
         SectionBorderWidth = Number(theme.SectionBorderWidth),
         SectionBorderColor = Number(theme.SectionBorderColor),
+        PickerAccentTextColor = Number(theme.PickerAccentTextColor),
+        PickerConfirmButtonColor = Number(theme.PickerConfirmButtonColor),
+        PickerConfirmButtonTextColor = Number(theme.AndroidPickerConfirmButtonTextColor),
     };
 
     /// <summary>フォントの記述子を輸送側の表現へ写す。未指定なら null。</summary>

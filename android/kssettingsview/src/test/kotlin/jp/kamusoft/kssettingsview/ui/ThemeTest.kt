@@ -100,6 +100,28 @@ class ThemeTest {
     }
 
     @Test
+    fun `選択面の 3 色は既定で未指定`() {
+        val theme = Theme()
+        assertEquals(Color.Unspecified, theme.pickerAccentTextColor)
+        assertEquals(Color.Unspecified, theme.pickerConfirmButtonColor)
+        assertEquals(Color.Unspecified, theme.pickerConfirmButtonTextColor)
+    }
+
+    @Test
+    fun `選択面の 3 色のどれか 1 つだけが違う Theme は等しくない`() {
+        val base = Theme(cellAccentColor = Color(0xFFDBA529))
+        val variants = listOf(
+            "pickerAccentTextColor" to base.copy(pickerAccentTextColor = Color(0xFF8F6500)),
+            "pickerConfirmButtonColor" to base.copy(pickerConfirmButtonColor = Color(0xFFBE8B00)),
+            "pickerConfirmButtonTextColor" to base.copy(pickerConfirmButtonTextColor = Color.White),
+        )
+        for ((name, variant) in variants) {
+            assertNotEquals("$name だけが違う Theme が等しいと判定された", base, variant)
+            assertNotEquals("$name だけが違う Theme のハッシュが一致した", base.hashCode(), variant.hashCode())
+        }
+    }
+
+    @Test
     fun `cellTitleFont に TextStyle を渡せる`() {
         val font = TextStyle(fontWeight = FontWeight.Bold)
         val theme = Theme(cellTitleFont = font)

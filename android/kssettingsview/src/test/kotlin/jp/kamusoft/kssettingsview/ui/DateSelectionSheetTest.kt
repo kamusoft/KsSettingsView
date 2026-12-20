@@ -755,6 +755,122 @@ class DateSelectionSheetTest {
         return (ripple.getDrawable(0) as GradientDrawable).color!!.defaultColor
     }
 
+    /** 「今日」の枠の色。 */
+    private fun todayBorderColor(sheet: DateSelectionSheet): Int {
+        val ripple = requireNotNull(sheet.todayView) { "「今日」操作が提示されていない" }.background as RippleDrawable
+        return shadowOf(ripple.getDrawable(0) as GradientDrawable).strokeColor
+    }
+
+    /** 3列を横断する選択中の帯の色（アルファを除いた RGB）。 */
+    private fun bandRgb(sheet: DateSelectionSheet): Int {
+        val wheelRow = sheet.contentRoot.getChildAt(WHEEL_ROW_INDEX) as FrameLayout
+        val band = wheelRow.getChildAt(0).background as GradientDrawable
+        return band.color!!.defaultColor and 0x00FFFFFF
+    }
+
+    // MARK: - 選択面の字と確定ボタンの色
+
+    @Test
+    @Config(qualifiers = DEVICE_QUALIFIERS)
+    fun `3 項目を指定しない今日つきの選択面は変更前と同じ色になる`() {
+        val sheet = openSheet(
+            spinnerCell(todayText = "今日"),
+            theme = Theme(backgroundColor = BACKGROUND, cellAccentColor = ACCENT_A),
+        )
+        assertEquals(ACCENT_A.toArgb(), sheet.cancelView.currentTextColor)
+        assertEquals(ACCENT_A.toArgb(), confirmPillColor(sheet))
+        assertEquals(BACKGROUND.toArgb(), sheet.confirmView.currentTextColor)
+        assertEquals(ACCENT_A.toArgb(), sheet.todayView!!.currentTextColor)
+        assertEquals(ACCENT_A.toArgb(), todayBorderColor(sheet))
+        assertEquals(ACCENT_A.toArgb(), selectedRowColor(sheet))
+        assertEquals(ACCENT_A.toArgb() and 0x00FFFFFF, bandRgb(sheet))
+    }
+
+    @Test
+    @Config(qualifiers = DEVICE_QUALIFIERS)
+    fun `3 項目を指定しない今日なしの選択面は変更前と同じ色になる`() {
+        val sheet = openSheet(
+            spinnerCell(),
+            theme = Theme(backgroundColor = BACKGROUND, cellAccentColor = ACCENT_A),
+        )
+        assertNull(sheet.todayView)
+        assertEquals(ACCENT_A.toArgb(), sheet.cancelView.currentTextColor)
+        assertEquals(ACCENT_A.toArgb(), confirmPillColor(sheet))
+        assertEquals(BACKGROUND.toArgb(), sheet.confirmView.currentTextColor)
+        assertEquals(ACCENT_A.toArgb(), selectedRowColor(sheet))
+    }
+
+    @Test
+    @Config(qualifiers = DEVICE_QUALIFIERS)
+    fun `androidButtonColor は取消の字と確定の塗りだけを変え今日の字と確定の字は変えない`() {
+        val sheet = openSheet(
+            spinnerCell(todayText = "今日", androidButtonColor = BUTTON_COLOR),
+            theme = Theme(backgroundColor = BACKGROUND, cellAccentColor = ACCENT_A),
+        )
+        assertEquals(BUTTON_COLOR.toArgb(), sheet.cancelView.currentTextColor)
+        assertEquals(BUTTON_COLOR.toArgb(), confirmPillColor(sheet))
+        assertEquals(BACKGROUND.toArgb(), sheet.confirmView.currentTextColor)
+        assertEquals(ACCENT_A.toArgb(), sheet.todayView!!.currentTextColor)
+        assertEquals(ACCENT_A.toArgb(), todayBorderColor(sheet))
+        assertEquals(ACCENT_A.toArgb(), selectedRowColor(sheet))
+    }
+
+    @Test
+    @Config(qualifiers = DEVICE_QUALIFIERS)
+    fun `字の色の項目は取消と今日とホイールの字だけを変え枠と帯は強調色のまま`() {
+        val sheet = openSheet(
+            spinnerCell(todayText = "今日"),
+            theme = Theme(
+                backgroundColor = BACKGROUND,
+                cellAccentColor = ACCENT_A,
+                pickerAccentTextColor = TEXT_B,
+            ),
+        )
+        assertEquals(TEXT_B.toArgb(), sheet.cancelView.currentTextColor)
+        assertEquals(TEXT_B.toArgb(), sheet.todayView!!.currentTextColor)
+        assertEquals(TEXT_B.toArgb(), selectedRowColor(sheet))
+        assertEquals(ACCENT_A.toArgb(), todayBorderColor(sheet))
+        assertEquals(ACCENT_A.toArgb() and 0x00FFFFFF, bandRgb(sheet))
+        // 確定の 2 色は指定していないので変わらない。
+        assertEquals(ACCENT_A.toArgb(), confirmPillColor(sheet))
+        assertEquals(BACKGROUND.toArgb(), sheet.confirmView.currentTextColor)
+    }
+
+    @Test
+    @Config(qualifiers = DEVICE_QUALIFIERS)
+    fun `androidButtonColor は Theme の 3 項目よりヘッダーで優先し今日とホイールは字の色になる`() {
+        val sheet = openSheet(
+            spinnerCell(todayText = "今日", androidButtonColor = BUTTON_COLOR),
+            theme = Theme(
+                backgroundColor = BACKGROUND,
+                cellAccentColor = ACCENT_A,
+                pickerAccentTextColor = TEXT_B,
+                pickerConfirmButtonColor = FILL_D,
+                pickerConfirmButtonTextColor = ON_FILL_E,
+            ),
+        )
+        assertEquals(BUTTON_COLOR.toArgb(), sheet.cancelView.currentTextColor)
+        assertEquals(BUTTON_COLOR.toArgb(), confirmPillColor(sheet))
+        assertEquals(ON_FILL_E.toArgb(), sheet.confirmView.currentTextColor)
+        assertEquals(TEXT_B.toArgb(), sheet.todayView!!.currentTextColor)
+        assertEquals(TEXT_B.toArgb(), selectedRowColor(sheet))
+        assertEquals(ACCENT_A.toArgb(), todayBorderColor(sheet))
+    }
+
+    @Test
+    @Config(qualifiers = DEVICE_QUALIFIERS)
+    fun `Cell の accentColor より Theme の字の色が優先し今日の枠と帯は Cell の色になる`() {
+        val sheet = openSheet(
+            spinnerCell(todayText = "今日", accentColor = ACCENT_C),
+            theme = Theme(cellAccentColor = ACCENT_A, pickerAccentTextColor = TEXT_B),
+        )
+        assertEquals(TEXT_B.toArgb(), sheet.cancelView.currentTextColor)
+        assertEquals(TEXT_B.toArgb(), sheet.todayView!!.currentTextColor)
+        assertEquals(TEXT_B.toArgb(), selectedRowColor(sheet))
+        assertEquals(ACCENT_C.toArgb(), todayBorderColor(sheet))
+        assertEquals(ACCENT_C.toArgb() and 0x00FFFFFF, bandRgb(sheet))
+    }
+
     // MARK: - 候補表示の Locale 追随
 
     @Test
@@ -950,6 +1066,33 @@ class DateSelectionSheetTest {
     private companion object {
         /** テストで固定する「今日」。 */
         val FIXED_TODAY: LocalDate = LocalDate.of(2026, 8, 2)
+
+        /**
+         * シート内容における3連ホイールの行の位置
+         * （ドラッグハンドル → ヘッダー → 区切り線 → **ホイール行** → …）。
+         */
+        const val WHEEL_ROW_INDEX: Int = 3
+
+        /** 選択面の色の検証に使う list 下地色。 */
+        val BACKGROUND = Color(0xFFF2EFE6)
+
+        /** Theme の強調色（色 A）。 */
+        val ACCENT_A = Color(0xFFDBA529)
+
+        /** Theme の選択面の字の色（色 B）。 */
+        val TEXT_B = Color(0xFF8F6500)
+
+        /** Cell 固有の強調色（色 C）。 */
+        val ACCENT_C = Color(0xFF1E88E5)
+
+        /** Theme の確定ボタンの塗り（色 D）。 */
+        val FILL_D = Color(0xFFBE8B00)
+
+        /** Theme の確定ボタンの字の色（色 E）。 */
+        val ON_FILL_E = Color(0xFFFFFFFE)
+
+        /** `androidButtonColor` に渡す色。 */
+        val BUTTON_COLOR = Color(0xFF00AAFF)
 
         /** 実機に近い画面条件（レイアウト実測を伴うテスト用）。 */
         // 先頭の "+" はクラス既定の qualifiers（ja）へ追記する指定。

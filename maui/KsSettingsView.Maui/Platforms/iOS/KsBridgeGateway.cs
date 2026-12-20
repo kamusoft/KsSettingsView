@@ -526,6 +526,11 @@ internal sealed class KsBridgeGateway : IKsSettingsGateway
         SectionCornerRadius = Number(theme.SectionCornerRadius),
         SectionBorderWidth = Number(theme.SectionBorderWidth),
         SectionBorderColor = Number(theme.SectionBorderColor),
+        PickerAccentTextColor = Number(theme.PickerAccentTextColor),
+        PickerConfirmButtonColor = Number(theme.PickerConfirmButtonColor),
+
+        // AndroidPickerConfirmButtonTextColor は運ばない。iOS の Native の Theme は確定ボタンの
+        // 上の文字色を持たない (塗りの完了の記号の色は OS が決める)。
     };
 
     /// <summary>フォントの記述子を輸送側の表現へ写す。未指定なら null。</summary>

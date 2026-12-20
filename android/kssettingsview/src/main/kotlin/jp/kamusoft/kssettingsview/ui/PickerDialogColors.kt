@@ -5,25 +5,28 @@ import androidx.annotation.ColorInt
 /**
  * 選択面（時刻シート / カレンダーダイアログ）へ適用する色ロールの束。
  *
- * 入力は「Theme / CellStyle / Cell から解決済みの 3 色」だけであり、
+ * 入力は「Theme / CellStyle / Cell から解決済みの 4 色」だけであり、
  * 派生色（アクセント上文字色・中間面・アクセントの淡い塗り・減光文字）は本クラスが導出する。
  * 色の生値をここに持ち込まないための境界であり、導出規則の SoT でもある。
  *
- * 3 色はいずれも利用側が渡す任意の `Color` であり、半透明でありうる。派生色は
+ * 4 色はいずれも利用側が渡す任意の `Color` であり、半透明でありうる。派生色は
  * [background] の面へ重ねた実効色として導出するため、半透明色を渡しても
  * 実際に描画される見た目と判定が食い違わない。
  *
- * 派生色のうち [disabledText] / [subduedText] / [disabledAccent] はカレンダー選択面の
- * 部位で使う。
+ * 派生色のうち [disabledText] / [subduedText] / [disabledAccent] / [disabledActionText] は
+ * カレンダー選択面の部位で使う。
  *
  * @property background 背景ロール（`Theme.backgroundColor` の解決値）
  * @property accent 強調ロール（`Cell.accentColor` → `CellStyle.accentColor` → `Theme.cellAccentColor`）
  * @property text 通常文字ロール（`CellStyle.titleColor` → `Theme.cellTitleColor` → 外観の既定）
+ * @property actionText 操作の文字ロール（操作行の取消・今日・確定と、年の一覧の「今年」の文字。
+ *   `Theme.pickerAccentTextColor` → [accent]）。省略すると [accent] と同じ色になる
  */
 internal data class PickerDialogColors(
     @ColorInt val background: Int,
     @ColorInt val accent: Int,
     @ColorInt val text: Int,
+    @ColorInt val actionText: Int = accent,
 ) {
     /**
      * アクセント面に直接載る文字の色。黒と白のうち [accentSurface] とのコントラスト比が高い方。
@@ -55,10 +58,20 @@ internal data class PickerDialogColors(
     val subduedText: Int
         get() = ColorRoles.blend(base = background, top = text, topAlpha = SUBDUED_ALPHA)
 
-    /** 無効状態の操作（確定できないときの OK など）に使う減光したアクセント色。 */
+    /** 無効状態の塗り（無効な選択日・無効な選択中の年）に使う減光したアクセント色。 */
     @get:ColorInt
     val disabledAccent: Int
         get() = ColorRoles.blend(base = background, top = accent, topAlpha = DISABLED_ALPHA)
+
+    /**
+     * 無効状態の操作の文字（確定できないときの OK）に使う減光した操作の文字色。
+     *
+     * 減光の規則は [disabledAccent] と同じで、重ねる色だけが [actionText] になる。
+     * [actionText] が [accent] と同じなら [disabledAccent] と一致する。
+     */
+    @get:ColorInt
+    val disabledActionText: Int
+        get() = ColorRoles.blend(base = background, top = actionText, topAlpha = DISABLED_ALPHA)
 
     internal companion object {
         /**

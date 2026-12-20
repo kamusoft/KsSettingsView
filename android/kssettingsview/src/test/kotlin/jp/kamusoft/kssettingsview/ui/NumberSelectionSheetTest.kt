@@ -491,6 +491,75 @@ class NumberSelectionSheetTest {
         return wheel.rowViewAt(wheel.selectedIndex)!!.currentTextColor
     }
 
+    // MARK: - 選択面の字と確定ボタンの色
+
+    /** 確定ボタンの塗りの色。 */
+    private fun confirmPillColor(sheet: NumberSelectionSheet): Int {
+        val ripple = sheet.confirmView.background as android.graphics.drawable.RippleDrawable
+        return (ripple.getDrawable(0) as android.graphics.drawable.GradientDrawable).color!!.defaultColor
+    }
+
+    /** ホイールの選択中の帯の色（アルファを除いた RGB）。 */
+    private fun bandRgb(sheet: NumberSelectionSheet): Int {
+        val band = sheet.wheelView.bandView.background as android.graphics.drawable.GradientDrawable
+        return band.color!!.defaultColor and 0x00FFFFFF
+    }
+
+    @Test
+    @Config(sdk = [33], qualifiers = DEVICE_QUALIFIERS)
+    fun `3 項目を指定しないホイールは文字と確定の塗りが強調色で確定の字が下地色になる`() {
+        val sheet = openSheet(
+            NumberPickerCell(title = "x", min = 0, max = 100, step = 25, value = 50),
+            theme = Theme(backgroundColor = BACKGROUND, cellAccentColor = ACCENT_A),
+        )
+        assertEquals(ACCENT_A.toArgb(), sheet.cancelView.currentTextColor)
+        assertEquals(ACCENT_A.toArgb(), selectedRowColor(sheet))
+        assertEquals(ACCENT_A.toArgb(), confirmPillColor(sheet))
+        assertEquals(BACKGROUND.toArgb(), sheet.confirmView.currentTextColor)
+        assertEquals(ACCENT_A.toArgb() and 0x00FFFFFF, bandRgb(sheet))
+    }
+
+    @Test
+    @Config(sdk = [33], qualifiers = DEVICE_QUALIFIERS)
+    fun `指定した 3 項目がホイールの各部位に効き帯は強調色のまま`() {
+        val sheet = openSheet(
+            NumberPickerCell(title = "x", min = 0, max = 100, step = 25, value = 50),
+            theme = Theme(
+                backgroundColor = BACKGROUND,
+                cellAccentColor = ACCENT_A,
+                pickerAccentTextColor = TEXT_B,
+                pickerConfirmButtonColor = FILL_D,
+                pickerConfirmButtonTextColor = ON_FILL_E,
+            ),
+        )
+        assertEquals(TEXT_B.toArgb(), sheet.cancelView.currentTextColor)
+        assertEquals(TEXT_B.toArgb(), selectedRowColor(sheet))
+        assertEquals(FILL_D.toArgb(), confirmPillColor(sheet))
+        assertEquals(ON_FILL_E.toArgb(), sheet.confirmView.currentTextColor)
+        assertEquals(ACCENT_A.toArgb() and 0x00FFFFFF, bandRgb(sheet))
+    }
+
+    @Test
+    @Config(sdk = [33], qualifiers = DEVICE_QUALIFIERS)
+    fun `Cell の accentColor より Theme の字の色が優先し帯は Cell の色になる`() {
+        val sheet = openSheet(
+            NumberPickerCell(
+                title = "x",
+                min = 0,
+                max = 100,
+                step = 25,
+                value = 50,
+                accentColor = ACCENT_C,
+            ),
+            theme = Theme(cellAccentColor = ACCENT_A, pickerAccentTextColor = TEXT_B),
+        )
+        assertEquals(TEXT_B.toArgb(), sheet.cancelView.currentTextColor)
+        assertEquals(TEXT_B.toArgb(), selectedRowColor(sheet))
+        // 確定の塗りは指定していないので Cell 固有の強調色のまま。
+        assertEquals(ACCENT_C.toArgb(), confirmPillColor(sheet))
+        assertEquals(ACCENT_C.toArgb() and 0x00FFFFFF, bandRgb(sheet))
+    }
+
     // MARK: - シート面
 
     @Test
@@ -509,5 +578,23 @@ class NumberSelectionSheetTest {
 
         /** ホイール面ドラッグの移動量（px）。 */
         const val WHEEL_DRAG_DISTANCE_PX = 300f
+
+        /** 選択面の色の検証に使う list 下地色。 */
+        val BACKGROUND = Color(0xFFF2EFE6)
+
+        /** Theme の強調色（色 A）。 */
+        val ACCENT_A = Color(0xFFDBA529)
+
+        /** Theme の選択面の字の色（色 B）。 */
+        val TEXT_B = Color(0xFF8F6500)
+
+        /** Cell 固有の強調色（色 C）。 */
+        val ACCENT_C = Color(0xFF1E88E5)
+
+        /** Theme の確定ボタンの塗り（色 D）。 */
+        val FILL_D = Color(0xFFBE8B00)
+
+        /** Theme の確定ボタンの字の色（色 E）。 */
+        val ON_FILL_E = Color(0xFFFFFFFE)
     }
 }

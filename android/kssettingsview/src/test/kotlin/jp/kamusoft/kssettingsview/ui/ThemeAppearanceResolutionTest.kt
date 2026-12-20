@@ -87,13 +87,17 @@ class ThemeAppearanceResolutionTest {
     )
 
     /** [theme] を渡した View を表示し、レイアウトまで済ませて返す。 */
-    private fun showView(theme: Theme = Theme(), root: SettingsRoot = sampleRoot()): KsSettingsView {
+    private fun showView(theme: Theme = Theme(), root: SettingsRoot = sampleRoot()): KsSettingsView =
+        showView(SettingsRootStore(initialRoot = root, initialTheme = theme))
+
+    /** [store] を bind した View を表示し、レイアウトまで済ませて返す。 */
+    private fun showView(store: SettingsRootStore): KsSettingsView {
         val ctrl = Robolectric.buildActivity(HostActivity::class.java).setup()
         controller = ctrl
         val activity = ctrl.get()
         val view = KsSettingsView(activity)
         activity.container.addView(view)
-        view.bind(SettingsRootStore(initialRoot = root, initialTheme = theme))
+        view.bind(store)
         awaitConvergence(view) { view.internalMainListAdapter().currentList.isNotEmpty() }
         layout(view)
         return view
@@ -572,8 +576,12 @@ class ThemeAppearanceResolutionTest {
         assertEquals(dark.cellBackgroundColor.toArgb(), style.sheetBackgroundColor)
         assertEquals(dark.separatorColor.toArgb(), style.separatorColor)
         assertEquals(dark.selectedColor.toArgb(), style.rippleColor)
-        assertEquals(dark.backgroundColor.toArgb(), style.onAccentTextColor)
+        assertEquals(dark.backgroundColor.toArgb(), style.confirmButtonTextColor)
         assertEquals(dark.cellAccentColor.toArgb(), style.accentColor)
+        // 選択面の 3 項目は解決済み Theme でも未指定のまま残るので、文字と確定の塗りも強調色になる。
+        assertEquals(dark.cellAccentColor.toArgb(), style.cancelTextColor)
+        assertEquals(dark.cellAccentColor.toArgb(), style.accentTextColor)
+        assertEquals(dark.cellAccentColor.toArgb(), style.confirmButtonColor)
         assertEquals(KsThemePalette.Dark.cellTitle.toArgb(), style.itemTextColor)
         assertEquals(KsThemePalette.Dark.cellDescription.toArgb(), style.itemSubTextColor)
     }
@@ -594,6 +602,7 @@ class ThemeAppearanceResolutionTest {
         assertEquals(dark.backgroundColor.toArgb(), colors.background)
         assertEquals(dark.cellAccentColor.toArgb(), colors.accent)
         assertEquals(KsThemePalette.Dark.cellTitle.toArgb(), colors.text)
+        assertEquals(dark.cellAccentColor.toArgb(), colors.actionText)
     }
 
     /**
@@ -657,6 +666,40 @@ class ThemeAppearanceResolutionTest {
                 effective = EffectiveStyle.from(view.internalTheme(), CellStyle(), darkTheme = true),
             ).sheetBackgroundColor,
         )
+    }
+
+    /**
+     * 開いたままの選択面は Theme の選択面の字の色を変えても描き直されず、閉じて開き直すと新しい色で描かれる。
+     *
+     * Theme の適用は行を新しい Theme で bind し直すが、表示中のシートは開いた時点のスタイルを持ち続ける。
+     */
+    @Test
+    @Config(qualifiers = "notnight")
+    fun `開いたままの選択面は字の色の変更で描き直されず開き直すと新しい色になる`() {
+        val colorB = Color(0xFF8F6500)
+        val colorF = Color(0xFF00897B)
+        val store = SettingsRootStore(
+            initialRoot = pickerRoot(),
+            initialTheme = Theme(pickerAccentTextColor = colorB),
+        )
+        val view = showView(store)
+        val sheet = openPickerSheet(view)
+        assertEquals(colorB.toArgb(), sheet.cancelView.currentTextColor)
+
+        store.applyTheme(Theme(pickerAccentTextColor = colorF))
+        awaitConvergence(view) { view.internalTheme().pickerAccentTextColor == colorF }
+        layout(view)
+
+        assertEquals(
+            "開いたままのシートの取消は開いた時点の色のまま",
+            colorB.toArgb(),
+            sheet.cancelView.currentTextColor,
+        )
+        sheet.dismiss()
+        idle()
+
+        val reopened = openPickerSheet(view)
+        assertEquals("開き直したシートの取消は新しい色", colorF.toArgb(), reopened.cancelView.currentTextColor)
     }
 
     /**
@@ -919,6 +962,52 @@ class ThemeAppearanceResolutionTest {
             Color.Unspecified,
             EffectiveStyle.effectivePlaceholderColor(CellStyle(), view.internalTheme()),
         )
+    }
+
+    /**
+     * 選択面の 3 色は外観の既定色を持たず、未指定のとき強調色と下地色の解決へ倒す。
+     *
+     * 解決済み Theme で埋めてしまうと、Cell の `accentColor` と `CellStyle.accentColor` より
+     * 優先されて段階解決が効かなくなる。
+     */
+    @Test
+    @Config(qualifiers = "night")
+    fun `選択面の 3 色は夜間の解決済み Theme でも未指定のまま残る`() {
+        assertPickerColorsUnspecified(showView().internalTheme())
+    }
+
+    @Test
+    @Config(qualifiers = "notnight")
+    fun `選択面の 3 色はライトの解決済み Theme でも未指定のまま残る`() {
+        assertPickerColorsUnspecified(showView().internalTheme())
+    }
+
+    private fun assertPickerColorsUnspecified(resolved: Theme) {
+        assertEquals(Color.Unspecified, resolved.pickerAccentTextColor)
+        assertEquals(Color.Unspecified, resolved.pickerConfirmButtonColor)
+        assertEquals(Color.Unspecified, resolved.pickerConfirmButtonTextColor)
+    }
+
+    /** 明示した選択面の字の色は、夜間へ切り替えたあとに開き直した選択面でもそのまま使われる。 */
+    @Test
+    @Config(qualifiers = "notnight")
+    fun `明示した選択面の字の色は夜間へ切り替えたあとも置き換わらない`() {
+        val fixed = Color(0xFF8F6500)
+        val view = showView(Theme(pickerAccentTextColor = fixed))
+        val cell = PickerCell(title = "選択", items = listOf("A", "B"))
+
+        switchToNight(view)
+
+        val style = PickerSheetStyle.from(
+            cell = cell,
+            theme = view.internalTheme(),
+            effective = EffectiveStyle.from(view.internalTheme(), CellStyle(), darkTheme = true),
+        )
+        assertEquals(fixed.toArgb(), style.cancelTextColor)
+        assertEquals(fixed.toArgb(), style.accentTextColor)
+        // 指定していない確定の 2 色は、夜間の解決（強調色・下地色）で描かれる。
+        assertEquals(dark.cellAccentColor.toArgb(), style.confirmButtonColor)
+        assertEquals(dark.backgroundColor.toArgb(), style.confirmButtonTextColor)
     }
 
     // MARK: - Section 装飾の枠線

@@ -596,4 +596,73 @@ class DateCalendarDialogTest {
         assertEquals(ComposeColor(0xFFF2EFE6).toArgb(), resolved.background)
         assertEquals(ComposeColor(0xFF555555).toArgb(), resolved.text)
     }
+
+    // MARK: - 操作の文字の色
+
+    @Test
+    fun `字の色を指定しないと操作の文字と確定できない確定の字は変更前と同じ強調色から導く`() {
+        val theme = Theme(backgroundColor = ComposeColor(0xFFF2EFE6), cellAccentColor = ComposeColor(0xFFDBA529))
+        val cell = DatePickerCell(title = "予約日", todayText = "今日")
+        val effective = EffectiveStyle.from(theme, CellStyle(), darkTheme = false)
+
+        val resolved = viewHolder().resolveDialogColors(cell, theme, effective)
+
+        assertEquals(ComposeColor(0xFFDBA529).toArgb(), resolved.actionText)
+        assertEquals(resolved.accent, resolved.actionText)
+        assertEquals(resolved.disabledAccent, resolved.disabledActionText)
+    }
+
+    @Test
+    fun `字の色は操作の文字だけに効き選択日の塗りと無効な塗りは強調色のまま`() {
+        val accentA = ComposeColor(0xFFDBA529)
+        val textB = ComposeColor(0xFF8F6500)
+        val theme = Theme(
+            backgroundColor = ComposeColor(0xFFF2EFE6),
+            cellAccentColor = accentA,
+            pickerAccentTextColor = textB,
+        )
+        val cell = DatePickerCell(title = "予約日", todayText = "今日")
+        val effective = EffectiveStyle.from(theme, CellStyle(), darkTheme = false)
+
+        val resolved = viewHolder().resolveDialogColors(cell, theme, effective)
+
+        assertEquals(textB.toArgb(), resolved.actionText)
+        assertEquals(accentA.toArgb(), resolved.accent)
+        // 確定できない状態の確定の字は字の色を減光し、無効な選択日・年の塗りは強調色を減光したまま。
+        assertEquals(
+            ColorRoles.blend(resolved.background, textB.toArgb(), PickerDialogColors.DISABLED_ALPHA),
+            resolved.disabledActionText,
+        )
+        assertEquals(
+            ColorRoles.blend(resolved.background, accentA.toArgb(), PickerDialogColors.DISABLED_ALPHA),
+            resolved.disabledAccent,
+        )
+    }
+
+    @Test
+    fun `字の色は Cell の accentColor より優先し強調は Cell の色のまま`() {
+        val accentC = ComposeColor(0xFF1E88E5)
+        val textB = ComposeColor(0xFF8F6500)
+        val cellStyle = CellStyle(accentColor = ComposeColor(0xFF00FF00))
+        val theme = Theme(cellAccentColor = ComposeColor(0xFF0000FF), pickerAccentTextColor = textB)
+        val cell = DatePickerCell(title = "予約日", style = cellStyle, accentColor = accentC)
+        val effective = EffectiveStyle.from(theme, cellStyle, darkTheme = false)
+
+        val resolved = viewHolder().resolveDialogColors(cell, theme, effective)
+
+        assertEquals(textB.toArgb(), resolved.actionText)
+        assertEquals(accentC.toArgb(), resolved.accent)
+    }
+
+    @Test
+    fun `行タップで開いたカレンダーは Theme の字の色で操作の文字を描く`() {
+        val textB = ComposeColor(0xFF8F6500)
+        val dialog = openDialog(
+            dateCell(todayText = "今日"),
+            theme = Theme(cellAccentColor = ComposeColor(0xFFDBA529), pickerAccentTextColor = textB),
+        )
+
+        assertEquals(textB.toArgb(), dialog.colors.actionText)
+        assertEquals(ComposeColor(0xFFDBA529).toArgb(), dialog.colors.accent)
+    }
 }

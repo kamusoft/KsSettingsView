@@ -12,6 +12,7 @@
 // - Header / Footer Font（`headerFont` / `footerFont`）および `headerHeight`
 // - `cellTitleFontSize`（`cellTitleFont` の pointSize を上書きする独立 `Double` フィールド）
 // - Section 装飾（`sectionMargin` / `sectionCornerRadius` / `sectionBorderWidth` / `sectionBorderColor`）
+// - 選択面のボタンの色（`pickerAccentTextColor` / `pickerConfirmButtonColor`）
 
 #if canImport(UIKit)
 import UIKit
@@ -142,6 +143,29 @@ public struct Theme: Equatable, @unchecked Sendable {
     /// `.modern` の Section の箱のボーダー色。`nil` は未指定 → 実効透明。
     public let sectionBorderColor: UIColor?
 
+    // MARK: - 選択面の文字と確定ボタン
+
+    /// PickerCell・NumberPickerCell・TimePickerCell・DatePickerCell の選択面で、地に直接載る
+    /// ボタンの文字色。`nil` は未指定。
+    ///
+    /// 効く所は、PickerCell の選択面の取消、ホイールの上のツールバーの取消と今日、カレンダーの
+    /// シートの取消・今日・完了と、文字だけで描かれる完了 (iOS 25 以前と、Info.plist の
+    /// `UIDesignRequiresCompatibility` を `true` にしたアプリの iOS 26)。指定すると Cell の
+    /// `accentColor` と `CellStyle.accentColor` より優先する。未指定のときは、各選択面の既定の
+    /// 色の決め方 (アクセントの色、またはシステム既定の色) のまま描く。
+    ///
+    /// 選択の印とカレンダーの選択日など、ボタン以外の部位の色は変えない。
+    public let pickerAccentTextColor: UIColor?
+    /// PickerCell の複数選択の選択面と、ホイールの上のツールバーで、塗りで描かれる完了ボタンの
+    /// 塗りの色。`nil` は未指定。
+    ///
+    /// iOS 26 以降の完了 (塗りの丸と ✓) にだけ効く。iOS 25 以前の完了は文字だけで描かれるので、
+    /// `pickerAccentTextColor` が効く。Info.plist の `UIDesignRequiresCompatibility` を `true` に
+    /// したアプリの iOS 26 も、完了は文字だけで描かれ `pickerAccentTextColor` が効く (iOS 27 以降は
+    /// この設定に関係なく塗りで描かれる)。✓ の色はシステムが決める。指定すると Cell の `accentColor`
+    /// と `CellStyle.accentColor` より優先する。未指定のときは、各選択面の既定の色の決め方のまま描く。
+    public let pickerConfirmButtonColor: UIColor?
+
     /// 任意フィールドを指定して `Theme` を生成する。
     public init(
         separatorColor: UIColor = Theme.defaultSeparatorColor,
@@ -177,7 +201,9 @@ public struct Theme: Equatable, @unchecked Sendable {
         sectionMargin: NSDirectionalEdgeInsets? = nil,
         sectionCornerRadius: CGFloat? = nil,
         sectionBorderWidth: CGFloat? = nil,
-        sectionBorderColor: UIColor? = nil
+        sectionBorderColor: UIColor? = nil,
+        pickerAccentTextColor: UIColor? = nil,
+        pickerConfirmButtonColor: UIColor? = nil
     ) {
         self.separatorColor = separatorColor
         self.backgroundColor = backgroundColor
@@ -213,6 +239,8 @@ public struct Theme: Equatable, @unchecked Sendable {
         self.sectionCornerRadius = sectionCornerRadius
         self.sectionBorderWidth = sectionBorderWidth
         self.sectionBorderColor = sectionBorderColor
+        self.pickerAccentTextColor = pickerAccentTextColor
+        self.pickerConfirmButtonColor = pickerConfirmButtonColor
     }
 
     // MARK: - Equatable 手動実装
@@ -252,6 +280,8 @@ public struct Theme: Equatable, @unchecked Sendable {
             && lhs.sectionCornerRadius == rhs.sectionCornerRadius
             && lhs.sectionBorderWidth == rhs.sectionBorderWidth
             && uiColorEqualOptional(lhs.sectionBorderColor, rhs.sectionBorderColor)
+            && uiColorEqualOptional(lhs.pickerAccentTextColor, rhs.pickerAccentTextColor)
+            && uiColorEqualOptional(lhs.pickerConfirmButtonColor, rhs.pickerConfirmButtonColor)
     }
 }
 
@@ -383,6 +413,67 @@ extension Theme {
     internal static let darkHeaderTextColorValue = Theme.opaqueColor(0x8E8E93)
     /// ダークの Footer 文字。
     internal static let darkFooterTextColorValue = Theme.opaqueColor(0x8E8E93)
+}
+
+// MARK: - 選択面の完了ボタンの色の選び分け
+
+extension Theme {
+    /// 実行中のアプリで `.done` のバーボタンが塗りの丸と ✓ で描かれるか。
+    ///
+    /// 実行中の OS のメジャーバージョンと、`Bundle.main` の Info.plist の
+    /// `UIDesignRequiresCompatibility` から `drawsFilledConfirmButton(osMajorVersion:requiresCompatibility:)`
+    /// で判定する。
+    internal static var drawsFilledConfirmButton: Bool {
+        return drawsFilledConfirmButton(
+            osMajorVersion: ProcessInfo.processInfo.operatingSystemVersion.majorVersion,
+            requiresCompatibility: requiresDesignCompatibility(infoDictionary: Bundle.main.infoDictionary)
+        )
+    }
+
+    /// `.done` のバーボタンが塗りの丸と ✓ で描かれるかを、OS のメジャーバージョンと
+    /// `UIDesignRequiresCompatibility` の値から判定する。
+    ///
+    /// - iOS 25 以前: 文字だけ
+    /// - iOS 26: 設定が `true` なら従来の見た目で文字だけ、それ以外は塗り
+    /// - iOS 27 以降: 設定は効かず、塗り
+    ///
+    /// ナビゲーションバーと `UIToolbar` (`inputAccessoryView` に載せたものを含む) の両方で
+    /// 同じ描き分けになる。古い SDK でビルドしたアプリが iOS 26 で従来の見た目になる場合は、
+    /// 実行時に判定する公開の手段が無いため扱わない (塗りとして判定する)。
+    internal static func drawsFilledConfirmButton(osMajorVersion: Int, requiresCompatibility: Bool) -> Bool {
+        if osMajorVersion >= 27 {
+            return true
+        }
+        if osMajorVersion == 26 {
+            return !requiresCompatibility
+        }
+        return false
+    }
+
+    /// Info.plist の `UIDesignRequiresCompatibility` が真かを読む。キーが無ければ `false`。
+    ///
+    /// 真偽値で書かれた値に加え、文字列で書かれた値 (`YES` / `true` など) も真として読む。
+    internal static func requiresDesignCompatibility(infoDictionary: [String: Any]?) -> Bool {
+        switch infoDictionary?["UIDesignRequiresCompatibility"] {
+        case let value as Bool:
+            return value
+        case let value as String:
+            return (value as NSString).boolValue
+        default:
+            return false
+        }
+    }
+
+    /// 選択面の完了ボタンへ付ける色の Theme の指定。どちらも未指定なら `nil` を返す。
+    ///
+    /// 塗りで描かれる完了は `pickerConfirmButtonColor`、文字だけで描かれる完了は
+    /// `pickerAccentTextColor` を使う。`nil` のときの色の決め方は呼び出し元の選択面が持つ。
+    ///
+    /// - Parameter isFilled: 完了ボタンが塗りで描かれるか。既定は実行中のアプリでの描き分け
+    ///   (`drawsFilledConfirmButton`)。
+    internal func pickerConfirmButtonTint(isFilled: Bool = Theme.drawsFilledConfirmButton) -> UIColor? {
+        return isFilled ? pickerConfirmButtonColor : pickerAccentTextColor
+    }
 }
 
 // MARK: - UIColor / UIFont 比較ヘルパ
