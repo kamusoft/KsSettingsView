@@ -9,4 +9,4 @@
 - 蒸留時に反映: handbook/maui/integration-host-verification.md — Info.plist だけを変えた差分ビルドでは、アプリの中の Info.plist が更新されないことがある。bin と obj を捨てて作り直す
 - 蒸留時に反映: concepts/core/styling/cell-row-layout.md — 折り返した値の行の始まりの側は、iOS は画面の向き、Android は段落の書字方向で決まる。画面と逆向きに書く文字の値 (右から左の画面の英語、左から右の画面のヘブライ語など) では、そろう側が両 OS で違う。画面と同じ向きの文字では同じになる
 - 蒸留時に反映: concepts/core/styling/cell-row-layout.md — 折り返した値は、label の幅を縮めずに描く位置だけを trailing 側へ寄せる (幅を縮めると折り返しが計算し直され、行の分かれ方と高さが測ったときと変わりうるため)
-- 蒸留時に反映: concepts/core/styling/cell-row-layout.md — iOS の右から左へ並べる画面では、折り返した値の最も長い行が空白の位置で折れると、かたまりが空白 1 つ分 (最大 5pt) だけ端から離れる。文字は欠けず、行の始まりはそろう (label が返す幅が空白を含み、組み直した幅と食い違うため)
+- 蒸留時に反映: concepts/core/styling/cell-row-layout.md — iOS の右から左へ並べる画面では、折り返した値の最も長い行が空白の位置で折れると、かたまりが空白 1 つ分 (標準の書体で最大 5pt、大きさ 53 で最大 15pt) だけ端から離れる。空の行 (改行が 2 つ続く所) を含む値は、端へ寄らない。どちらも文字は欠けず、行の始まりはそろう (label が返す幅が空白を含み、組み直した幅と食い違うため)
