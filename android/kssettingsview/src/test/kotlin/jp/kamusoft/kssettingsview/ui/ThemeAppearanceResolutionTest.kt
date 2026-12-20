@@ -23,8 +23,11 @@ import jp.kamusoft.kssettingsview.core.SettingsRoot
 import jp.kamusoft.kssettingsview.core.SettingsRootDiff
 import org.junit.After
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotEquals
+import org.junit.Assert.assertNotSame
 import org.junit.Assert.assertSame
+import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.Robolectric
@@ -703,14 +706,16 @@ class ThemeAppearanceResolutionTest {
     }
 
     /**
-     * 開いたままのカレンダーの選択面は、Theme の選択面の字の色を変えても開いた時点の色ロールのまま描かれる。
+     * 開いたままのカレンダーの選択面は、Theme の選択面の字の色を変えても開いた時点の色ロールのまま描かれ、
+     * 閉じて行をタップし直すと新しい色で開く。
      *
      * 提示中のカレンダーの選択面の Compose はフレームを要求し続けるため、提示した後はメインスレッドの
-     * キューを流し切らず、Theme が届くまでを 1 件ずつ進めて待つ。
+     * キューを流し切らず、Theme が届くまでを 1 件ずつ進めて待つ。開き直す前の行の描き直しも、
+     * キューを流さずに measure / layout を直接通して起こす。
      */
     @Test
     @Config(qualifiers = "notnight")
-    fun `開いたままのカレンダーの選択面は字の色の変更で描き直されない`() {
+    fun `開いたままのカレンダーの選択面は字の色の変更で描き直されず開き直すと新しい色になる`() {
         val colorB = Color(0xFF8F6500)
         val colorF = Color(0xFF00897B)
         val store = SettingsRootStore(
@@ -718,8 +723,7 @@ class ThemeAppearanceResolutionTest {
             initialTheme = Theme(pickerAccentTextColor = colorB),
         )
         val view = showView(store)
-        rowHolders(view).filterIsInstance<DatePickerCellViewHolder>().single().views.root.performClick()
-        val dialog = ShadowDialog.getLatestDialog() as DateCalendarDialog
+        val dialog = tapCalendarRow(view)
         assertEquals(colorB.toArgb(), dialog.colors.actionText)
 
         store.applyTheme(Theme(pickerAccentTextColor = colorF))
@@ -727,18 +731,32 @@ class ThemeAppearanceResolutionTest {
             view.internalTheme().pickerAccentTextColor == colorF
         }
 
+        assertSame("Theme が届いても同じ選択面が出たまま", dialog, ShadowDialog.getLatestDialog())
+        assertTrue("Theme が届いても選択面は閉じない", dialog.isShowing)
         assertEquals("開いたままのカレンダーの操作の字は開いた時点の色のまま", colorB.toArgb(), dialog.colors.actionText)
-        // 観測が空振りしていないことの確認: 届いた Theme から組み立て直した色ロールは新しい色になる。
-        val resolved = view.internalTheme()
-        assertEquals(
-            colorF.toArgb(),
-            resolveDatePickerDialogColors(
-                cell = DatePickerCell(title = "日付"),
-                theme = resolved,
-                effective = EffectiveStyle.from(resolved, CellStyle(), darkTheme = false),
-            ).actionText,
-        )
+
         dialog.cancel()
+        assertFalse(dialog.isShowing)
+        // Theme の適用は行の描き直しを通知するだけなので、レイアウトを通して行を新しい Theme で bind し直させる。
+        view.internalRecyclerView().requestLayout()
+        val metrics = view.resources.displayMetrics
+        val height = metrics.heightPixels * 3
+        view.measure(
+            View.MeasureSpec.makeMeasureSpec(metrics.widthPixels, View.MeasureSpec.EXACTLY),
+            View.MeasureSpec.makeMeasureSpec(height, View.MeasureSpec.EXACTLY),
+        )
+        view.layout(0, 0, metrics.widthPixels, height)
+
+        val reopened = tapCalendarRow(view)
+        assertNotSame("開き直した選択面は新しく作られる", dialog, reopened)
+        assertEquals("開き直したカレンダーの操作の字は新しい色", colorF.toArgb(), reopened.colors.actionText)
+        reopened.cancel()
+    }
+
+    /** カレンダーの行をタップし、提示された選択面を返す（提示した後はキューを流さない）。 */
+    private fun tapCalendarRow(view: KsSettingsView): DateCalendarDialog {
+        rowHolders(view).filterIsInstance<DatePickerCellViewHolder>().single().views.root.performClick()
+        return ShadowDialog.getLatestDialog() as DateCalendarDialog
     }
 
     /**

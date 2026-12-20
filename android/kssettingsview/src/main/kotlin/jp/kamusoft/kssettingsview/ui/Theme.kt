@@ -93,6 +93,7 @@ import androidx.compose.ui.unit.Dp
  *   `CellStyle.accentColor` より優先する（`DatePickerCell.androidButtonColor` を指定したホイール型の取消だけは
  *   `androidButtonColor` が優先する）。選択の印・ホイールの選択中の帯・「今日」の枠・カレンダーの選択日と
  *   選択中の年の塗り・今日の日付の枠・入力欄の枠とキャレットには効かず、アクセントの色のまま描く。
+ *   今年が選択中の年でもあるときは、指定しても選択中の年の文字の色（アクセントの色の塗りの上の黒か白）で描く。
  *   `Color.Unspecified` は未指定 → アクセントの色（Cell の `accentColor` → `CellStyle.accentColor` →
  *   `cellAccentColor`）。外観（ライト / ダーク）の変更でライブラリが置き換えることはない
  * @property pickerConfirmButtonColor 選択面の塗りで描かれる確定ボタン（複数選択の PickerCell・NumberPickerCell・

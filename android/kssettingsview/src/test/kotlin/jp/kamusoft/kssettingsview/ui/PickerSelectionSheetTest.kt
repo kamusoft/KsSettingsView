@@ -643,7 +643,8 @@ class PickerSelectionSheetTest {
         val sheet = openSheet(
             PickerCell(
                 title = "言語",
-                items = listOf("A", "B"),
+                items = listOf(PickerItem("A"), PickerItem("B")),
+                selectionMode = PickerSelectionMode.Multiple,
                 selectedIndices = setOf(0),
             ),
             theme = theme,
@@ -661,7 +662,8 @@ class PickerSelectionSheetTest {
         style: CellStyle = CellStyle(),
     ): PickerCell = PickerCell(
         title = "言語",
-        items = listOf("A", "B"),
+        items = listOf(PickerItem("A"), PickerItem("B")),
+        selectionMode = PickerSelectionMode.Multiple,
         selectedIndices = setOf(0),
         accentColor = accentColor,
         style = style,
@@ -685,6 +687,8 @@ class PickerSelectionSheetTest {
                 pickerConfirmButtonTextColor = ON_FILL_E,
             ),
         )
+        // 前提: 複数選択で開いていて、確定ボタンが表示されている。
+        assertEquals(View.VISIBLE, sheet.confirmView.visibility)
         assertEquals(TEXT_B.toArgb(), sheet.cancelView.currentTextColor)
         assertEquals(FILL_D.toArgb(), confirmPillColor(sheet))
         assertEquals(ON_FILL_E.toArgb(), sheet.confirmView.currentTextColor)

@@ -957,8 +957,9 @@ public class SettingsView : View
     /// <see cref="CellAccentColor"/> より優先する。Android のホイール形式の DatePickerCell の取消の文字では、
     /// <see cref="DatePickerCell.AndroidButtonColor"/> がこのプロパティより優先する。null のときは、
     /// 指定しないときの色 (多くの部位は強調色) で描く。選択の印・ホイールの帯・カレンダーの選択日の
-    /// 塗りなど、文字以外の強調表示は強調色のまま変わらない。値を変えると、そのあとに開いた選択面から
-    /// 新しい色で描かれる。
+    /// 塗りなど、文字以外の強調表示は強調色のまま変わらない。Android のカレンダーの年の一覧で、今年が
+    /// 選択中の年でもあるときは、このプロパティを指定しても選択中の年の文字の色 (強調色の塗りの上の
+    /// 黒か白) で描かれる。値を変えると、そのあとに開いた選択面から新しい色で描かれる。
     /// </remarks>
     public Color? PickerAccentTextColor
     {
