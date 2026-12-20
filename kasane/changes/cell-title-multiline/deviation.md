@@ -1,0 +1,6 @@
+# Deviation: cell-title-multiline
+
+- 蒸留時に反映: concepts の iOS の Cell の描画 — 主行の折り返しでは、label が自動で決める折り返しの幅に頼らず、幅を明示する (前回の幅が残り、行の幅が戻った後に文字が切れるため)
+- 蒸留時に反映: concepts の iOS の Cell の描画 — 横向きなどのセーフエリアの分は、行の高さを測った後に届くことがある。折り返す行は、測ったときと幅が違えば測り直しを求める
+- 蒸留時に反映: concepts/core/styling/cell-row-layout.md — Android で比率を指定した行の幅は、bind ではなく測る時点で決める (主行の幅は icon とアクセサリで変わり、bind の時点では決まらないため)
+- 蒸留時に反映: concepts/core/styling/cell-row-layout.md — Android の比率で分ける行は、title の代入が毎回測り直しを求める動きに頼っている。title の同値の代入を省くと、値だけの変更で幅が合わなくなる

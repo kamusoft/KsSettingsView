@@ -115,6 +115,9 @@ class KsBridgeTheme {
     /** アイコン既定角丸半径（dp） */
     var cellIconRadius: Double? = null
 
+    /** title と valueText を折り返すときの、title に割り当てる幅の比率 */
+    var cellTitleWrapRatio: Double? = null
+
     // MARK: - Section 装飾
 
     /**
@@ -201,6 +204,7 @@ class KsBridgeTheme {
             pickerAccentTextColor = KsBridgeColor.color(pickerAccentTextColor),
             pickerConfirmButtonColor = KsBridgeColor.color(pickerConfirmButtonColor),
             pickerConfirmButtonTextColor = KsBridgeColor.color(pickerConfirmButtonTextColor),
+            cellTitleWrapRatio = cellTitleWrapRatio,
         )
     }
 

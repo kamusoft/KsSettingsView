@@ -137,6 +137,7 @@ internal class ButtonCellViewHolder(
             // 行内 trailing が無いので title が主行の全幅を使う（titleAlignment の
             // 中央揃え・右揃えはこの配分に依存する）。
             applyTitleWidthMode(views, fillsRow = true)
+            applyTitleWrapping(views, effective.titleWrapRatio)
             views.titleView.visibility = View.VISIBLE
             views.titleView.text = cell.title
             views.titleView.typeface = effective.titleTypeface

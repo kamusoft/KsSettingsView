@@ -5,7 +5,7 @@
 ## 0. 両 OS での成立の確認 (スパイク)
 
 - [x] 0.1 iOS: 本実装の前に、行の幅が決まってから title と `valueText` の幅を決め、折り返した高さが self-sizing に反映される組み方を試す。確認する経路は、単体の `systemLayoutSizeFitting`、collection view の `preferredLayoutAttributesFitting`、`Theme` の差し替えと幅の変更による測り直し。前提が成り立たない (高さが食い違う・制約の競合が出る・測り直されない) ときは、本実装に進まずに止めて報告する (→ Requirement: iOS の title と valueText の幅の分け方と折り返し / iOS の折り返した行の高さの追随)
-- [ ] 0.2 Android: 同じく、`ConstraintLayout` の中の本体行 (`contentRow`) が、測る時点の幅から title と値の幅を決められ、`MinHeightConstraintLayout` の測り直しと `RecyclerView` の中でも高さが合うことを試す。止める条件は 0.1 と同じ (→ Requirement: Android の title と valueText の幅の分け方と折り返し / Android の折り返した行の高さの追随)
+- [x] 0.2 Android: 同じく、`ConstraintLayout` の中の本体行 (`contentRow`) が、測る時点の幅から title と値の幅を決められ、`MinHeightConstraintLayout` の測り直しと `RecyclerView` の中でも高さが合うことを試す。止める条件は 0.1 と同じ (→ Requirement: Android の title と valueText の幅の分け方と折り返し / Android の折り返した行の高さの追随)
 
 ## 1. iOS core
 
@@ -25,17 +25,17 @@
 
 ## 2. Android core
 
-- [ ] 2.1 `Theme` に `cellTitleWrapRatio` (`Double?`、既定 `null`) を末尾に足し、KDoc を 1.1 と同じ内容で書く。`KsSettingsViewDefaults` の factory と解決済みの `Theme` の処理が、値を落とさないことを確認する (→ Requirement: Android の title の折り返しの指定)
-- [ ] 2.2 `EffectiveStyle` で正規化した比率を解決し、幅の分け方の計算を 1.2 と同じ規則の関数として切り出す (→ Requirement: Android の title の折り返しの指定 / Android の title と valueText の幅の分け方と折り返し)
-- [ ] 2.3 `CellBaseLayout.kt` の本体行で、比率の指定があるときだけ title と `valueTextView` を折り返し、測る時点の幅から計算した幅を当てる。折り返した行の縦のそろえ方は中央、1 行に並ぶ行と指定のない行は今のベースラインのまま。bind のたびに再評価し、値が変わらないときは `requestLayout()` を呼ばない。KDoc の構造と幅配分の説明も合わせる (→ Requirement: Android の値のない行の title の折り返し / Android の title と valueText の幅の分け方と折り返し / Android の比率を指定しない行の描画の維持 / Android の折り返した行の高さの追随)
-- [ ] 2.4 `EntryCellViewHolder` の行 (`addFillingInlineTrailing`) で、title の上限だけを比率で決める (→ Requirement: Android の入力欄の行の title の折り返し)
-- [ ] 2.5 `ButtonCellViewHolder` のボタンスタイル (`applyCellBaseLayout` を通らない経路) でも折り返しを当て、`titleAlignment` が各行に効くようにする (→ Scenario: ボタンの行の長い title が折り返す)
-- [ ] 2.6 Android のテストを足す。観点は 1.6 と同じで、既存の `CellRowWidthAllocationTest` が期待値を変えずに通ることを含む。`RecyclerView` に載せた状態の高さの追随は、新しい ViewHolder への直接の bind で代用しない (→ Android の全 Requirement)
+- [x] 2.1 `Theme` に `cellTitleWrapRatio` (`Double?`、既定 `null`) を末尾に足し、KDoc を 1.1 と同じ内容で書く。`KsSettingsViewDefaults` の factory と解決済みの `Theme` の処理が、値を落とさないことを確認する (→ Requirement: Android の title の折り返しの指定)
+- [x] 2.2 `EffectiveStyle` で正規化した比率を解決し、幅の分け方の計算を 1.2 と同じ規則の関数として切り出す (→ Requirement: Android の title の折り返しの指定 / Android の title と valueText の幅の分け方と折り返し)
+- [x] 2.3 `CellBaseLayout.kt` の本体行で、比率の指定があるときだけ title と `valueTextView` を折り返し、測る時点の幅から計算した幅を当てる。折り返した行の縦のそろえ方は中央、1 行に並ぶ行と指定のない行は今のベースラインのまま。bind のたびに再評価し、値が変わらないときは `requestLayout()` を呼ばない。KDoc の構造と幅配分の説明も合わせる (→ Requirement: Android の値のない行の title の折り返し / Android の title と valueText の幅の分け方と折り返し / Android の比率を指定しない行の描画の維持 / Android の折り返した行の高さの追随)
+- [x] 2.4 `EntryCellViewHolder` の行 (`addFillingInlineTrailing`) で、title の上限だけを比率で決める (→ Requirement: Android の入力欄の行の title の折り返し)
+- [x] 2.5 `ButtonCellViewHolder` のボタンスタイル (`applyCellBaseLayout` を通らない経路) でも折り返しを当て、`titleAlignment` が各行に効くようにする (→ Scenario: ボタンの行の長い title が折り返す)
+- [x] 2.6 Android のテストを足す。観点は 1.6 と同じで、既存の `CellRowWidthAllocationTest` が期待値を変えずに通ることを含む。`RecyclerView` に載せた状態の高さの追随は、新しい ViewHolder への直接の bind で代用しない (→ Android の全 Requirement)
 
 ## 3. Bridge
 
 - [x] 3.1 iOS の `KsBridgeTheme` に `cellTitleWrapRatio` (`NSNumber?`) を足して native へ写し、`KsBridgeThemeTests` に値と `nil` のテストを足す (→ Requirement: iOS の Bridge の title の折り返しの指定の輸送)
-- [ ] 3.2 Android の `KsBridgeTheme` に `cellTitleWrapRatio` (`Double?`) を足して native へ写し、`KsBridgeThemeTest` に値と `null` のテストを足す。doc コメントは handbook の bridge-doc-comments に従う (→ Requirement: Android の Bridge の title の折り返しの指定の輸送)
+- [x] 3.2 Android の `KsBridgeTheme` に `cellTitleWrapRatio` (`Double?`) を足して native へ写し、`KsBridgeThemeTest` に値と `null` のテストを足す。doc コメントは handbook の bridge-doc-comments に従う (→ Requirement: Android の Bridge の title の折り返しの指定の輸送)
 
 ## 4. MAUI facade
 
