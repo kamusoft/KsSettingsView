@@ -20,10 +20,13 @@ import java.time.LocalDate
  *   iOS 側 `DatePickerCell` も同名 `uiStyle` プロパティを持つ（ケースは別、`wheels` / `calendar`）。
  * @property todayText 「今日」へジャンプする操作のラベル（任意）。`null` / 空文字で非表示
  *   （iOS と同じオプトイン）
- * @property androidButtonColor ホイール型（[DatePickerUIStyle.Spinner]）選択面のヘッダー操作色。
- *   `Color.Unspecified` は未指定を意味し、解決済みの強調色（[accentColor] の段階解決の結果）へ倒れる。
- *   カレンダー型（[DatePickerUIStyle.Material]）には効かず、そちらの操作色は強調ロール
- *   （[accentColor]）に従う
+ * @property androidButtonColor ホイール型（[DatePickerUIStyle.Spinner]）選択面のヘッダーの取消の文字と
+ *   確定ボタンの塗りの色。`Theme.pickerAccentTextColor` / `Theme.pickerConfirmButtonColor` より優先する。
+ *   確定ボタンの上の文字・「今日」の文字・ホイールの文字には効かない。
+ *   `Color.Unspecified` は未指定を意味し、取消の文字は `Theme.pickerAccentTextColor`、確定の塗りは
+ *   `Theme.pickerConfirmButtonColor` へ倒れ、それらも未指定なら解決済みの強調色（[accentColor] の
+ *   段階解決の結果）になる。カレンダー型（[DatePickerUIStyle.Material]）には効かず、そちらの操作の
+ *   文字は `Theme.pickerAccentTextColor` → 強調色に従う
  * @property accentColor 強調色。`Color.Unspecified` は未指定を意味し、
  *   `CellStyle.accentColor` → `Theme.cellAccentColor` の順に解決する
  * @property valueText 明示指定の valueText（`null` で `format` に従って自動表示）

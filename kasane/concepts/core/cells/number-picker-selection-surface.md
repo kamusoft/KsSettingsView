@@ -54,8 +54,18 @@ Android のホイール (`KsWheelView`) は RecyclerView + LinearSnapHelper に�
 
 選択面の内容は呼び出し元 Cell の実効 style を継承し、システム既定色のままにしない:
 
-- 選択中候補の強調 (Android のホイール中央行) と iOS ツールバーの操作ボタンは、`NumberPickerCell.accentColor` → `CellStyle.accentColor` → `Theme.cellAccentColor` の3段解決 ([スタイルの所有と実効値解決](../styling/style-resolution.md))
+- 選択中候補の強調 (Android のホイール中央の帯) と iOS ツールバーの操作ボタンは、`NumberPickerCell.accentColor` → `CellStyle.accentColor` → `Theme.cellAccentColor` の3段解決 ([スタイルの所有と実効値解決](../styling/style-resolution.md))
+- iOS のツールバーは今は `NumberPickerCell.accentColor` だけをツールバー全体の tint にしていて、無ければ OS 既定の tint になる。上の3段解決との食い違いは既知で、是正は起票済み (`kasane/changes/ios-picker-surface-contract-gaps/`)
 - Android のシート面・区切り線は `Theme.cellBackgroundColor` / `Theme.separatorColor`。ヘッダーの文字色・文字サイズの解決規則は `PickerSelectionSheet` と共有する ([PickerCell の選択面](picker-selection-surface.md))
+- 字と確定ボタンの色は Theme の項目で上書きできる (指定されれば `NumberPickerCell.accentColor` と `CellStyle.accentColor` より先に効く。[スタイルの所有と実効値解決](../styling/style-resolution.md#選択面の字と確定ボタンの色)):
+
+| 部位 | Android | iOS (ツールバー) |
+|---|---|---|
+| 取消の字 (iOS 26 以降は記号の ✕) | `Theme.pickerAccentTextColor` → 3段解決 | `Theme.pickerAccentTextColor` をボタンに付ける。未指定ならツールバー全体の tint のまま |
+| 確定 | 塗り: `Theme.pickerConfirmButtonColor` → 3段解決。塗りに載る字: `Theme.pickerConfirmButtonTextColor` → `Theme.backgroundColor` | 塗り丸 + ✓ で描かれるときは `Theme.pickerConfirmButtonColor`、字だけで描かれるときは `Theme.pickerAccentTextColor` (描かれ方は [スタイルの所有と実効値解決](../styling/style-resolution.md#選択面の字と確定ボタンの色) の表)。未指定ならツールバー全体の tint のまま |
+| ホイールで選択中の行の字 | `Theme.pickerAccentTextColor` → 3段解決 (中央の帯は3段解決のまま) | OS 既定のまま (項目は効かない) |
+
+iOS 26 以降はツールバー全体の tint が完了の塗りにしか効かず、✕ は OS 既定の字の色になる (Simulator での観測)。そのため `pickerAccentTextColor` はツールバー全体ではなくボタンごとに付ける。項目を指定しないボタンには付けず、項目が入る前と同じ見た目を保つ。
 
 ## 保証すること
 

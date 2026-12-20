@@ -1,7 +1,7 @@
 ---
 type: concept
 title: スタイルの MAUI 表現 (Theme / CellStyle / ListStyle)
-description: native の Theme / CellStyle / style 切替が KsSettingsView.Maui でどう公開されるか — 個別プロパティへの展開・Android で効く書体名・未設定の色と外観・Cell の色を外観ごとに変える手段とマルチウィンドウでの制約・Style が当たる範囲・ListStyle・Section 装飾 4 属性・プロパティ一覧
+description: native の Theme / CellStyle / style 切替が KsSettingsView.Maui でどう公開されるか — 個別プロパティへの展開・Android で効く書体名・未設定の色と外観・Cell の色を外観ごとに変える手段とマルチウィンドウでの制約・Style が当たる範囲・ListStyle・Section 装飾 4 属性・選択面の字と確定ボタンの色・プロパティ一覧
 tags: [maui, facade, styling, theme]
 timestamp: 2026-09-17
 ---
@@ -61,6 +61,18 @@ timestamp: 2026-09-17
 
 `SectionMargin` の `Left` / `Right` は MAUI 標準の物理座標ではなく **leading / trailing (論理方向)** として解釈し、RTL の左右解決は Native に委ねる (facade は `FlowDirection` を監視しない)。Classic では上下成分のみ適用され左右は無視される (Classic の Section 境界は画面の全幅を占める、という全幅契約 — [設定 list の外観](../../core/styling/list-appearance.md)) (maui/ADR-0024)。
 
+## 選択面の字と確定ボタンの色
+
+Picker 系 4 種の選択面の字と確定ボタンの色は、`SettingsView` の Theme のプロパティだけで指定する (Cell と CellStyle に当たるプロパティは無い — [core/ADR-0038](../../../decisions/core/0038-picker-surface-colors-theme-only.md))。意味と部位ごとの解決は native の Theme の同名の項目が持つ ([スタイル解決](../../core/styling/style-resolution.md#選択面の字と確定ボタンの色))。
+
+| プロパティ | 写す先 |
+|---|---|
+| `PickerAccentTextColor` | 両 OS の `Theme.pickerAccentTextColor` |
+| `PickerConfirmButtonColor` | 両 OS の `Theme.pickerConfirmButtonColor` |
+| `AndroidPickerConfirmButtonTextColor` | Android の `Theme.pickerConfirmButtonTextColor`。iOS は項目を持たず、指定しても届かない |
+
+Android だけに効く項目は platform の接頭辞を付けた名前にする (maui/ADR-0004)。ほかの Theme のプロパティと同じく、`null` は未指定として native へ渡り、`AppThemeBinding` で外観ごとに書け、表示中の変更は次に開く選択面から効く。
+
 ## プロパティ一覧
 
 各プロパティの意味の正は native の `Theme` / `CellStyle` の対応項目で、視覚的契約は [設定 list の外観](../../core/styling/list-appearance.md) と [スタイル解決](../../core/styling/style-resolution.md) が持つ。facade は名前を MAUI 向けに展開して公開するだけで、独自の意味は足さない。
@@ -70,6 +82,7 @@ timestamp: 2026-09-17
 | 分類 | プロパティ |
 |---|---|
 | 色・挙動 | `SeparatorColor`、`SelectedColor`、`CellBackgroundColor`、`CellAccentColor`、`DisabledTextColor`、`CellPlaceholderColor`、`ScrollIndicatorVisible`、`RowHeight`、`HasUnevenRows` |
+| 選択面の色 | `PickerAccentTextColor`、`PickerConfirmButtonColor`、`AndroidPickerConfirmButtonTextColor` (下記「選択面の字と確定ボタンの色」) |
 | Header 書式 | `HeaderTextColor`、`HeaderBackgroundColor`、`HeaderFontFamily`、`HeaderFontSize`、`HeaderFontAttributes`、`HeaderHeight` (画面全体の既定。Section ごとの固定高さは `Section.HeaderHeight` — [MAUI facade の公開契約](maui-facade.md)) |
 | Footer 書式 | `FooterTextColor`、`FooterBackgroundColor`、`FooterFontFamily`、`FooterFontSize`、`FooterFontAttributes` |
 | Cell タイトル既定 | `CellTitleColor`、`CellTitleFontFamily`、`CellTitleFontSize`、`CellTitleFontAttributes` |

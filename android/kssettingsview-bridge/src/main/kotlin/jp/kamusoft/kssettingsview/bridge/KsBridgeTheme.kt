@@ -142,6 +142,17 @@ class KsBridgeTheme {
     /** Section の箱のボーダー色（ARGB） */
     var sectionBorderColor: Int? = null
 
+    // MARK: - 選択面
+
+    /** 選択面の地に直接載る操作と強調の文字色（ARGB） */
+    var pickerAccentTextColor: Int? = null
+
+    /** 選択面の塗りで描かれる確定ボタンの塗りの色（ARGB） */
+    var pickerConfirmButtonColor: Int? = null
+
+    /** 選択面の塗りで描かれる確定ボタンの上に載る文字色（ARGB） */
+    var pickerConfirmButtonTextColor: Int? = null
+
     /**
      * DTO から Native の `Theme` を解決する。
      *
@@ -187,6 +198,9 @@ class KsBridgeTheme {
             sectionCornerRadius = sectionCornerRadius?.dp,
             sectionBorderWidth = sectionBorderWidth?.dp,
             sectionBorderColor = KsBridgeColor.color(sectionBorderColor),
+            pickerAccentTextColor = KsBridgeColor.color(pickerAccentTextColor),
+            pickerConfirmButtonColor = KsBridgeColor.color(pickerConfirmButtonColor),
+            pickerConfirmButtonTextColor = KsBridgeColor.color(pickerConfirmButtonTextColor),
         )
     }
 

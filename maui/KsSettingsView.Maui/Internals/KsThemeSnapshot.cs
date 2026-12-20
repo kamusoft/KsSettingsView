@@ -121,4 +121,17 @@ internal sealed record KsThemeSnapshot
 
     /// <summary>Section の箱のボーダー色 (ARGB)。</summary>
     public int? SectionBorderColor { get; init; }
+
+    /// <summary>選択面の地に直接載る操作と強調の文字色 (ARGB)。</summary>
+    public int? PickerAccentTextColor { get; init; }
+
+    /// <summary>選択面の塗りで描く確定ボタンの塗りの色 (ARGB)。</summary>
+    public int? PickerConfirmButtonColor { get; init; }
+
+    /// <summary>選択面の塗りで描く確定ボタンの上に載る文字色 (ARGB)。</summary>
+    /// <remarks>
+    /// Android の Native の Theme だけが持つ項目。iOS の Native の Theme には対応する項目が無いため、
+    /// iOS の gateway は運ばない。
+    /// </remarks>
+    public int? AndroidPickerConfirmButtonTextColor { get; init; }
 }

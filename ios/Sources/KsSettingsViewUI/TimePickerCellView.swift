@@ -73,7 +73,7 @@ internal final class TimePickerCellView: KsListCellBase, @MainActor KsCellRender
         }
 
         // Toolbar 組み直し
-        rebuildToolbar(for: tc)
+        rebuildToolbar(for: tc, theme: theme)
 
         if tc.isEnabled {
             let handler: @Sendable () -> Void = { [weak self] in
@@ -104,11 +104,13 @@ internal final class TimePickerCellView: KsListCellBase, @MainActor KsCellRender
         )
     }
 
-    private func rebuildToolbar(for cell: TimePickerCell) {
+    private func rebuildToolbar(for cell: TimePickerCell, theme: Theme) {
         let built = EmbeddedPickerToolbar.build(
             title: cell.pickerTitle,
             todayText: nil,
             accentColor: cell.accentColor,
+            pickerAccentTextColor: theme.pickerAccentTextColor,
+            pickerConfirmButtonColor: theme.pickerConfirmButtonColor,
             cancelTarget: self,
             cancelAction: #selector(handleCancel),
             doneTarget: self,
@@ -180,5 +182,7 @@ internal final class TimePickerCellView: KsListCellBase, @MainActor KsCellRender
     internal func _simulateChange(to newDate: Date) { datePicker.date = newDate }
     internal func _simulateDone() { handleDone() }
     internal func _simulateCancel() { handleCancel() }
+    /// テスト用: ホイールの上に出る Toolbar（`inputAccessoryView` に紐づけた現在の値）。
+    internal var _toolbar: UIToolbar? { embeddedField.inputAccessoryView as? UIToolbar }
 }
 #endif

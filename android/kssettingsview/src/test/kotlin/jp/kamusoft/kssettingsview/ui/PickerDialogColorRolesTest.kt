@@ -137,6 +137,27 @@ class PickerDialogColorRolesTest {
     }
 
     @Test
+    fun `操作の文字色を省略すると強調色と同じになり無効表示の操作の文字も無効な塗りと一致する`() {
+        assertEquals(mauiColors.accent, mauiColors.actionText)
+        assertEquals(mauiColors.disabledAccent, mauiColors.disabledActionText)
+    }
+
+    @Test
+    fun `無効表示の操作の文字は操作の文字色を背景へ 38 パーセントで重ねた色で無効な塗りは強調色から導いたまま`() {
+        val colors = PickerDialogColors(
+            background = 0xFFF2EFE6.toInt(),
+            accent = 0xFFFFBF00.toInt(),
+            text = 0xFF555555.toInt(),
+            actionText = 0xFF8F6500.toInt(),
+        )
+        // 242,239,230 に 143,101,0 を 38% → 204,186,142
+        assertEquals(0xFFCCBA8E.toInt(), colors.disabledActionText)
+        // 無効な選択日・無効な選択中の年の塗りは、操作の文字色に引きずられない。
+        assertEquals(0xFFF6DC8E.toInt(), colors.disabledAccent)
+        assertNotEquals(colors.disabledAccent, colors.disabledActionText)
+    }
+
+    @Test
     fun `補助表示の文字は無効表示より濃い`() {
         // 242,239,230 に 85,85,85 を 70% → 132,131,128
         assertEquals(0xFF848380.toInt(), mauiColors.subduedText)

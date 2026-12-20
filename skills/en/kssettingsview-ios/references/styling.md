@@ -64,6 +64,8 @@ These are all the fields of `Theme`, in declaration order. Arguments must be pas
 | Section box | `sectionCornerRadius` | `CGFloat?` | `nil` |
 | Section box | `sectionBorderWidth` | `CGFloat?` | `nil` (no border) |
 | Section box | `sectionBorderColor` | `UIColor?` | `nil` |
+| Selection surfaces | `pickerAccentTextColor` | `UIColor?` | `nil` |
+| Selection surfaces | `pickerConfirmButtonColor` | `UIColor?` | `nil` |
 
 `cellTitleFontSize` is an independent size that overrides the point size of whichever title font was resolved, and `headerFontSize` / `footerFontSize` do the same for headers and footers. Any of the three is only applied when it is positive.
 
@@ -209,9 +211,47 @@ EntryCell(
 )
 ```
 
+## Color the buttons of the selection surfaces
+
+The surfaces that `PickerCell`, `NumberPickerCell`, `TimePickerCell` and `DatePickerCell` open take two colors, and only `Theme` has them: `pickerAccentTextColor` for the text of the actions that sit directly on the surface, and `pickerConfirmButtonColor` for the fill of a confirm button drawn as a filled circle. There is no matching field on a cell or on `CellStyle`.
+
+```swift
+@State private var fontSize = 14
+
+let pickerTheme = Theme(
+    pickerAccentTextColor: .systemTeal,
+    pickerConfirmButtonColor: .systemOrange
+)
+
+KsSettingsView {
+    ksSection("Preferences") {
+        NumberPickerCell(
+            title: "Font size",
+            min: 10,
+            max: 30,
+            step: 1,
+            value: $fontSize,
+            unit: "pt"
+        )
+    }
+}
+.theme(pickerTheme)
+```
+
+A color you specify here takes precedence over the cell's own `accentColor` and over `CellStyle.accentColor` for the parts below. Leave a field `nil` and the part keeps its usual color.
+
+| Field | Where it applies | Left `nil` |
+|---|---|---|
+| `pickerAccentTextColor` | The Cancel and Today buttons, and Done when it is drawn as text only | `PickerCell`: the accent color (`accentColor`, then `CellStyle.accentColor`, then `Theme.cellAccentColor`). The wheel surfaces and the calendar: the cell's `accentColor`, otherwise the OS tint - except that Today on the calendar, and Cancel and Today above the wheels on iOS 26 and later, use the OS default color whatever the cell's `accentColor` is |
+| `pickerConfirmButtonColor` | The fill of Done when it is drawn as a filled circle with a checkmark (the multiple-selection `PickerCell` and the toolbar above the wheels) | `PickerCell`: the accent color. The wheel surfaces: the cell's `accentColor`, otherwise the OS tint |
+
+Done on the calendar is drawn as text only, so `pickerAccentTextColor` applies to it. For the multiple-selection `PickerCell` and the wheel surfaces the OS decides how Done is drawn, so the field that takes effect depends on the OS. Before iOS 26 it is text only and `pickerAccentTextColor` applies. On iOS 26 it is a filled circle, and `pickerConfirmButtonColor` applies, unless the app sets `UIDesignRequiresCompatibility` to `true` in its Info.plist, which brings back the text-only Done and `pickerAccentTextColor`. On iOS 27 and later it is a filled circle whatever that setting says. An app built with an older SDK is treated as the filled-circle case on iOS 26, so `pickerConfirmButtonColor` is the field that applies there even if the button is drawn as text. The color of the checkmark inside the filled circle is chosen by the OS. To cover every OS, specify both fields.
+
+Some parts are not changed by these fields: the checkmark of a selected candidate, the selected day and the today outline of the calendar, and the text of the selected row of a wheel. When you change the `Theme`, expect the new colors from the next surface that opens.
+
 ## Choose how sections are separated (Classic separators / Modern rounded boxes)
 
-The style is a `KsSettingsViewStyle`, and it chooses how sections are separated. `.classic` only draws separator lines between cells and sections, and cells span the full width of the screen. `.modern` wraps just the cells of each section in a rounded box, with the section header and footer outside the box. Switching styles keeps the contents and identifiers untouched.
+The style is a `KsSettingsViewStyle`, and it chooses how sections are separated. `.classic` only draws separator lines between cells and sections, and cells span the full width of the screen. `.modern` wraps just the cells of each section in a rounded box, with the section header and footer outside the box. Switching styles keeps the contents and identifiers untouched. Separator lines are drawn one physical pixel thick whatever the OS version, in the settings list and in the candidate rows of a `PickerCell`.
 
 ```swift
 KsSettingsView {

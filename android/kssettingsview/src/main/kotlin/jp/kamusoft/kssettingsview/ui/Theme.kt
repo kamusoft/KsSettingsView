@@ -87,6 +87,23 @@ import androidx.compose.ui.unit.Dp
  * @property sectionBorderColor Modern の箱のボーダー色。`Color.Unspecified` は未指定 → 実効透明
  * @property cellPlaceholderColor `EntryCell` の placeholder 既定色。`Color.Unspecified` は未指定 → プラットフォーム既定
  *   （同梱テーマの hint 色。現在の外観で解決される）にフォールバックし、ライブラリ独自の既定色を持ち込まない
+ * @property pickerAccentTextColor PickerCell / NumberPickerCell / TimePickerCell / DatePickerCell の選択面で、
+ *   地に直接載る操作と強調の文字色。効くのはシートのヘッダーの取消、「今日」の文字、ホイールで選択中の行の文字、
+ *   カレンダーの操作行（取消・今日・確定）と年の一覧の「今年」の文字。指定すると Cell の `accentColor` と
+ *   `CellStyle.accentColor` より優先する（`DatePickerCell.androidButtonColor` を指定したホイール型の取消だけは
+ *   `androidButtonColor` が優先する）。選択の印・ホイールの選択中の帯・「今日」の枠・カレンダーの選択日と
+ *   選択中の年の塗り・今日の日付の枠・入力欄の枠とキャレットには効かず、アクセントの色のまま描く。
+ *   今年が選択中の年でもあるときは、指定しても選択中の年の文字の色（アクセントの色の塗りの上の黒か白）で描く。
+ *   `Color.Unspecified` は未指定 → アクセントの色（Cell の `accentColor` → `CellStyle.accentColor` →
+ *   `cellAccentColor`）。外観（ライト / ダーク）の変更でライブラリが置き換えることはない
+ * @property pickerConfirmButtonColor 選択面の塗りで描かれる確定ボタン（複数選択の PickerCell・NumberPickerCell・
+ *   TimePickerCell・ホイール型の DatePickerCell のシートの確定）の塗りの色。指定すると Cell の `accentColor` と
+ *   `CellStyle.accentColor` より優先する（`DatePickerCell.androidButtonColor` を指定したホイール型だけは
+ *   `androidButtonColor` が優先する）。カレンダー型の確定は文字だけのボタンなので効かない。
+ *   `Color.Unspecified` は未指定 → アクセントの色。外観の変更でライブラリが置き換えることはない
+ * @property pickerConfirmButtonTextColor 選択面の塗りで描かれる確定ボタンの上に載る文字色。効く所は
+ *   [pickerConfirmButtonColor] と同じで、`androidButtonColor` を指定しても効く。
+ *   `Color.Unspecified` は未指定 → [backgroundColor] の解決値。外観の変更でライブラリが置き換えることはない
  */
 public data class Theme(
     val separatorColor: Color = Color.Unspecified,
@@ -123,6 +140,10 @@ public data class Theme(
     val sectionBorderWidth: Dp? = null,
     val sectionBorderColor: Color = Color.Unspecified,
     val cellPlaceholderColor: Color = Color.Unspecified,
+    // 選択面の色は Theme だけに置き、Cell 固有と CellStyle の accentColor より優先する (core/ADR-0038)
+    val pickerAccentTextColor: Color = Color.Unspecified,
+    val pickerConfirmButtonColor: Color = Color.Unspecified,
+    val pickerConfirmButtonTextColor: Color = Color.Unspecified,
 ) {
     public companion object {
 

@@ -175,7 +175,7 @@ PickerCell(
 )
 ```
 
-`items` is a list of `PickerItem` - a main `text` plus an optional `subText` second line - and a string array like the one above is a shorthand for it. `pageTitle` overrides the title of the selection page, which otherwise reuses `title`. Instead of the binding there is also a callback form, which takes `selectedIndex` as a plain value plus `onSelectionChanged`. `onSelectionCompleted` is optional and receives the confirmed index once the selection page has finished dismissing; it runs after the value callback. Cancel and every other non-confirming dismissal call neither callback. Which shape a cell is in is exposed as `selectionMode` (`PickerSelectionMode`, `.single` or `.multiple`), fixed by the initializer you used.
+`items` is a list of `PickerItem` - a main `text` plus an optional `subText` second line - and a string array like the one above is a shorthand for it. `pageTitle` overrides the title of the selection page, which otherwise reuses `title`. Instead of the binding there is also a callback form, which takes `selectedIndex` as a plain value plus `onSelectionChanged`. `onSelectionCompleted` is optional and receives the confirmed index once the selection page has finished dismissing; it runs after the value callback. Cancel and every other non-confirming dismissal call neither callback. Which shape a cell is in is exposed as `selectionMode` (`PickerSelectionMode`, `.single` or `.multiple`), fixed by the initializer you used. The colors of Cancel and Done on the selection page come from `Theme` - see *Color the buttons of the selection surfaces* in [styling.md](styling.md).
 
 ## Choose several items with an upper limit
 
@@ -254,7 +254,7 @@ NumberPickerCell(
 )
 ```
 
-A `step` of zero or less falls back to `1`. The picker opens on the candidate matching `value`, or on the first candidate when `value` is not one of them, and `onValueChanged` fires once when the user taps Done - closing with Cancel discards the choice. `pickerTitle` overrides the title of the number picker; left out, `title` is used.
+A `step` of zero or less falls back to `1`. The picker opens on the candidate matching `value`, or on the first candidate when `value` is not one of them, and `onValueChanged` fires once when the user taps Done - closing with Cancel discards the choice. `pickerTitle` overrides the title of the number picker; left out, `title` is used. The colors of its Cancel and Done buttons come from `Theme` - see [styling.md](styling.md).
 
 ## Choose a time
 
@@ -270,7 +270,7 @@ TimePickerCell(
 )
 ```
 
-The cell's automatic `valueText` and the picker use the same display locale. iOS first uses the language selected for the app by the OS, then the device language and region; app-specific language settings and the app bundle's localization do not override it. The hour cycle of the picker is decided by `is24Hour` alone (default `true` = 24-hour): `format` only shapes the text on the cell, and the device's 24-hour setting is never consulted. For a 12-hour picker pass `is24Hour: false` together with a matching format such as `"h:mm a"` - the AM/PM labels and picker order follow the display locale, while the library does not validate that `format` and `is24Hour` agree. If the OS locale changes while the picker is visible, the cell text and picker update without changing the pending time or firing a callback. An explicit `valueText` is left unchanged. `pickerTitle` overrides the title of the time picker; left out, `title` is used.
+The cell's automatic `valueText` and the picker use the same display locale. iOS first uses the language selected for the app by the OS, then the device language and region; app-specific language settings and the app bundle's localization do not override it. The hour cycle of the picker is decided by `is24Hour` alone (default `true` = 24-hour): `format` only shapes the text on the cell, and the device's 24-hour setting is never consulted. For a 12-hour picker pass `is24Hour: false` together with a matching format such as `"h:mm a"` - the AM/PM labels and picker order follow the display locale, while the library does not validate that `format` and `is24Hour` agree. If the OS locale changes while the picker is visible, the cell text and picker update without changing the pending time or firing a callback. An explicit `valueText` is left unchanged. `pickerTitle` overrides the title of the time picker; left out, `title` is used. The colors of its Cancel and Done buttons come from `Theme` - see [styling.md](styling.md).
 
 ## Choose a date
 
@@ -291,7 +291,7 @@ DatePickerCell(
 )
 ```
 
-The automatic `valueText` and both picker surfaces use the same display locale. iOS first uses the language selected for the app by the OS, then the device language and region; app-specific language settings and the app bundle's localization do not override it. The `format` string remains the format you provide, while locale-sensitive names and the date component order in the picker follow that locale. If the OS locale changes while a picker is visible, the cell text and picker update without changing the pending date or firing a callback. An explicit `valueText` is left unchanged. `minDate` / `maxDate` limit the selectable range, and `pickerTitle` overrides the title of the date picker; left out, `title` is used. `onValueCompleted` is optional and receives the confirmed date after the selection surface has finished dismissing, after `onValueChanged`. Cancel and every other non-confirming dismissal call neither callback.
+The automatic `valueText` and both picker surfaces use the same display locale. iOS first uses the language selected for the app by the OS, then the device language and region; app-specific language settings and the app bundle's localization do not override it. The `format` string remains the format you provide, while locale-sensitive names and the date component order in the picker follow that locale. If the OS locale changes while a picker is visible, the cell text and picker update without changing the pending date or firing a callback. An explicit `valueText` is left unchanged. `minDate` / `maxDate` limit the selectable range, and `pickerTitle` overrides the title of the date picker; left out, `title` is used. `onValueCompleted` is optional and receives the confirmed date after the selection surface has finished dismissing, after `onValueChanged`. Cancel and every other non-confirming dismissal call neither callback. The colors of its Cancel, Today and Done buttons come from `Theme` - see [styling.md](styling.md).
 
 ## Add an icon to a cell
 

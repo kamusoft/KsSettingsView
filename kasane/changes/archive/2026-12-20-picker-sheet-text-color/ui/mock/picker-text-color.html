@@ -1,0 +1,283 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>選択面の字と確定ボタンの色を Theme の 3 項目で分ける (1 案)</title>
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; padding: 24px; font-family: -apple-system, "Hiragino Sans", "Noto Sans JP", sans-serif; background: #ECECEF; color: #222; }
+  h1 { font-size: 20px; margin: 0 0 6px; }
+  p.lead { margin: 0 0 18px; font-size: 13px; color: #555; line-height: 1.6; }
+  .legend { display: flex; flex-wrap: wrap; gap: 8px 18px; font-size: 12px; margin-bottom: 20px; }
+  .legend span { display: inline-flex; align-items: center; gap: 6px; }
+  .sw { width: 14px; height: 14px; border-radius: 3px; border: 1px solid rgba(0,0,0,.2); display: inline-block; }
+  h2 { font-size: 16px; margin: 28px 0 10px; padding-bottom: 4px; border-bottom: 2px solid #999; }
+  .row { display: grid; grid-template-columns: 170px 1fr 1fr; gap: 14px; align-items: start; margin-bottom: 18px; }
+  .row.head { margin-bottom: 6px; font-size: 12px; font-weight: 600; color: #444; }
+  .form-name { font-size: 13px; font-weight: 600; line-height: 1.5; padding-top: 8px; }
+  .form-name small { display: block; font-weight: 400; color: #666; font-size: 11px; margin-top: 4px; }
+  .note { font-size: 11px; color: #555; margin-top: 6px; line-height: 1.5; }
+  /* 端末の面 */
+  .phone { border-radius: 14px; overflow: hidden; border: 1px solid rgba(0,0,0,.15); width: 100%; max-width: 380px; }
+  .light { --bg:#FFFFFF; --cell:#FFFFFF; --title:#000000; --sep:#C8C7CC; --dim:#8E8E93; --scrim:rgba(0,0,0,.32); --onfill-default:#FFFFFF; --sysblue:#007AFF; --bar:#F7F7F8; --pickaccent:#8F6500; }
+  .dark  { --bg:#000000; --cell:#1C1C1E; --title:#FFFFFF; --sep:#38383A; --dim:#8E8E93; --scrim:rgba(0,0,0,.5); --onfill-default:#000000; --sysblue:#0A84FF; --bar:#2C2C2E; --pickaccent:#DBA529; }
+  /* Android のシート */
+  .a-sheet { background: var(--cell); color: var(--title); border-radius: 16px 16px 0 0; padding: 10px 16px 12px; }
+  .handle { width: 32px; height: 4px; border-radius: 2px; background: var(--title); opacity: .4; margin: 0 auto 6px; }
+  .a-head { display: flex; align-items: center; justify-content: space-between; min-height: 48px; }
+  .a-cancel { font-size: 14px; padding: 6px 8px 6px 0; }
+  .a-title { font-size: 16px; font-weight: 700; }
+  .a-ok { font-size: 14px; font-weight: 700; padding: 6px 16px; border-radius: 100px; }
+  .a-item { display: flex; align-items: center; justify-content: space-between; height: 48px; border-top: 1px solid var(--sep); font-size: 15px; }
+  .check { font-size: 18px; font-weight: 700; }
+  .wheel { position: relative; margin: 4px 0; }
+  .wheel .band { position: absolute; left: 12px; right: 12px; top: 88px; height: 44px; border-radius: 12px; }
+  .wheel .w { height: 44px; display: flex; align-items: center; justify-content: center; font-size: 15px; position: relative; }
+  .wheel .w.f1 { opacity: .55; } .wheel .w.f2 { opacity: .25; }
+  .wheel .w.sel { font-weight: 700; }
+  .wheel3 { display: grid; grid-template-columns: 1fr 1fr 1fr; }
+  .today-bar { display: flex; justify-content: center; padding: 10px 0 4px; }
+  .today-chip { font-size: 14px; font-weight: 700; padding: 6px 20px; border-radius: 100px; border: 1px solid; }
+  /* Android のカレンダー */
+  .a-dialog-wrap { background: var(--scrim); padding: 16px; }
+  .a-dialog { background: var(--bg); color: var(--title); border-radius: 28px; padding: 18px 12px 8px; }
+  .a-dialog .t { font-size: 13px; padding: 0 12px; opacity: .8; }
+  .a-dialog .h { font-size: 26px; padding: 4px 12px 10px; }
+  .cal { display: grid; grid-template-columns: repeat(7, 1fr); gap: 2px; padding: 0 6px; font-size: 12px; text-align: center; }
+  .cal div { height: 30px; display: flex; align-items: center; justify-content: center; border-radius: 50%; }
+  .cal .wd { opacity: .7; }
+  .years { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; padding: 6px 12px; font-size: 14px; text-align: center; }
+  .years div { height: 30px; display: flex; align-items: center; justify-content: center; border-radius: 15px; }
+  .a-actions { display: flex; align-items: center; padding: 8px 4px 4px; font-size: 14px; font-weight: 600; }
+  .a-actions span { padding: 10px 12px; }
+  .a-actions .sp { flex: 1; }
+  .sub-label { font-size: 10px; opacity: .6; padding: 6px 12px 0; }
+  /* iOS */
+  .i-nav { background: var(--cell); color: var(--title); }
+  .i-navbar { display: flex; align-items: center; justify-content: space-between; height: 54px; padding: 0 12px; }
+  .i-navbar .tt { font-size: 16px; font-weight: 600; }
+  .glass { width: 38px; height: 38px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 18px; font-weight: 600; background: var(--bar); }
+  .filled { width: 38px; height: 38px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 18px; font-weight: 700; }
+  .i-text { font-size: 16px; }
+  .i-text.b { font-weight: 600; }
+  .i-item { display: flex; align-items: center; justify-content: space-between; height: 44px; margin-left: 16px; padding-right: 16px; border-top: 1px solid var(--sep); font-size: 16px; }
+  .i-toolbar-wrap { background: var(--bg); }
+  .i-field { color: var(--title); padding: 14px 16px; font-size: 15px; background: var(--cell); }
+  .i-toolbar { display: flex; align-items: center; height: 44px; padding: 0 12px; background: var(--bar); color: var(--title); font-size: 16px; border-top: 1px solid var(--sep); }
+  .i-toolbar .sp { flex: 1; text-align: center; font-size: 15px; }
+  .i-wheel { background: var(--bar); color: var(--title); padding: 6px 0 12px; }
+  .i-wheel .w { height: 32px; display: flex; align-items: center; justify-content: center; font-size: 18px; }
+  .i-wheel .w.f1 { opacity: .5; } .i-wheel .w.f2 { opacity: .25; }
+  .i-wheel .w.sel { background: rgba(127,127,127,.18); margin: 0 10px; border-radius: 8px; }
+  .mark { outline: 2px dashed #E5484D; outline-offset: 2px; }
+</style>
+</head>
+<body>
+<h1>選択面の字と確定ボタンの色を Theme の 3 項目で分ける</h1>
+<p class="lead">
+  左の列は 3 項目を指定しないとき (今と同じ描画)、右の列は復習帳の値を指定したときです。両方の列とも、アプリは <code>cellAccentColor</code> に #DBA529 を指定しています。
+  右の列では、指定した項目が効く部位に赤い破線の枠を付けています (ダークのように値が今の色と同じなら、枠があっても見た目は変わりません)。色の値は例で、ライブラリの既定の色ではありません。ほかの色 (地・字・区切り線) はライブラリの既定です。
+</p>
+<div class="legend">
+  <span><i class="sw" style="background:#DBA529"></i><code>cellAccentColor</code> #DBA529 (両方の列)</span>
+  <span><i class="sw" style="background:#8F6500"></i><code>pickerAccentTextColor</code> ライト #8F6500</span>
+  <span><i class="sw" style="background:#DBA529"></i>同 ダーク #DBA529</span>
+  <span><i class="sw" style="background:#BE8B00"></i><code>pickerConfirmButtonColor</code> #BE8B00</span>
+  <span><i class="sw" style="background:#FFFFFF"></i><code>pickerConfirmButtonTextColor</code> #FFFFFF (Android だけ)</span>
+</div>
+<div id="root"></div>
+
+<script>
+  const ACCENT = '#DBA529';
+  const CONFIRM = '#BE8B00';
+  const CONFIRM_TEXT = '#FFFFFF';
+  const BAND = 'rgba(219,165,41,0.14)';
+
+  // spec=true のときだけ、指定で変わる部位に印を付ける
+  const m = (spec) => spec ? ' mark' : '';
+
+  // 字の色: 未指定ならアクセントの色、指定なら外観ごとの字の色
+  const text = (spec) => spec ? 'var(--pickaccent)' : ACCENT;
+
+  const forms = [
+    {
+      name: 'Android シート型 (リスト)',
+      sub: 'PickerCell 複数選択。取消の字・確定の塗りと字。選択の印はアクセントのまま',
+      render: (spec) => `
+        <div class="a-sheet">
+          <div class="handle"></div>
+          <div class="a-head">
+            <span class="a-cancel${m(spec)}" style="color:${text(spec)}">キャンセル</span>
+            <span class="a-title">通知する曜日</span>
+            <span class="a-ok${m(spec)}" style="background:${spec ? CONFIRM : ACCENT};color:${spec ? CONFIRM_TEXT : 'var(--onfill-default)'}">OK</span>
+          </div>
+          <div class="a-item">月曜日<span class="check" style="color:${ACCENT}">✓</span></div>
+          <div class="a-item">火曜日<span></span></div>
+          <div class="a-item">水曜日<span class="check" style="color:${ACCENT}">✓</span></div>
+        </div>`
+    },
+    {
+      name: 'Android シート型 (ホイール)',
+      sub: 'NumberPickerCell / TimePickerCell。選択中の行の字。帯はアクセントのまま',
+      render: (spec) => `
+        <div class="a-sheet">
+          <div class="handle"></div>
+          <div class="a-head">
+            <span class="a-cancel${m(spec)}" style="color:${text(spec)}">キャンセル</span>
+            <span class="a-title">1 日の目標</span>
+            <span class="a-ok${m(spec)}" style="background:${spec ? CONFIRM : ACCENT};color:${spec ? CONFIRM_TEXT : 'var(--onfill-default)'}">OK</span>
+          </div>
+          <div class="wheel">
+            <div class="band" style="background:${BAND}"></div>
+            <div class="w f2">8 問</div><div class="w f1">9 問</div>
+            <div class="w sel"><span class="${m(spec).trim()}" style="color:${text(spec)}">10 問</span></div>
+            <div class="w f1">11 問</div><div class="w f2">12 問</div>
+          </div>
+        </div>`
+    },
+    {
+      name: 'Android シート型 (「今日」つき)',
+      sub: 'DatePickerCell の Spinner。「今日」は字だけが変わり、枠はアクセントのまま',
+      render: (spec) => `
+        <div class="a-sheet">
+          <div class="handle"></div>
+          <div class="a-head">
+            <span class="a-cancel${m(spec)}" style="color:${text(spec)}">キャンセル</span>
+            <span class="a-title">開始日</span>
+            <span class="a-ok${m(spec)}" style="background:${spec ? CONFIRM : ACCENT};color:${spec ? CONFIRM_TEXT : 'var(--onfill-default)'}">OK</span>
+          </div>
+          <div class="wheel">
+            <div class="band" style="background:${BAND}"></div>
+            <div class="wheel3">
+              <div><div class="w f2">2024年</div><div class="w f1">2025年</div><div class="w sel"><span class="${m(spec).trim()}" style="color:${text(spec)}">2026年</span></div><div class="w f1">2027年</div><div class="w f2">2028年</div></div>
+              <div><div class="w f2">10月</div><div class="w f1">11月</div><div class="w sel"><span class="${m(spec).trim()}" style="color:${text(spec)}">12月</span></div><div class="w f1">1月</div><div class="w f2">2月</div></div>
+              <div><div class="w f2">18日</div><div class="w f1">19日</div><div class="w sel"><span class="${m(spec).trim()}" style="color:${text(spec)}">20日</span></div><div class="w f1">21日</div><div class="w f2">22日</div></div>
+            </div>
+          </div>
+          <div class="today-bar"><span class="today-chip" style="border-color:${ACCENT}"><span class="${m(spec).trim()}" style="color:${text(spec)}">今日</span></span></div>
+        </div>`
+    },
+    {
+      name: 'Android カレンダー型',
+      sub: 'DatePickerCell の Material。操作行の 3 つの字と「今年」の字。選択日・今日の枠・選択中の年の塗りはアクセントのまま',
+      render: (spec) => {
+        const days = [];
+        ['日','月','火','水','木','金','土'].forEach(d => days.push(`<div class="wd">${d}</div>`));
+        for (let i = 0; i < 2; i++) days.push('<div></div>');
+        for (let d = 1; d <= 26; d++) {
+          if (d === 20) days.push(`<div style="background:${ACCENT};color:#000000;font-weight:700">${d}</div>`);
+          else if (d === 23) days.push(`<div style="box-shadow:inset 0 0 0 1px ${ACCENT}">${d}</div>`);
+          else days.push(`<div>${d}</div>`);
+        }
+        return `
+        <div class="a-dialog-wrap"><div class="a-dialog">
+          <div class="t">開始日</div>
+          <div class="h">2026年12月20日</div>
+          <div class="cal">${days.join('')}</div>
+          <div class="sub-label">年の選択の一覧 (切り替えたとき)</div>
+          <div class="years">
+            <div>2024</div>
+            <div style="background:${ACCENT};color:#000000;font-weight:700">2025</div>
+            <div class="${m(spec).trim()}" style="color:${text(spec)};font-weight:600">2026</div>
+          </div>
+          <div class="a-actions">
+            <span class="${m(spec).trim()}" style="color:${text(spec)}">今日</span>
+            <span class="sp"></span>
+            <span class="${m(spec).trim()}" style="color:${text(spec)}">キャンセル</span>
+            <span class="${m(spec).trim()}" style="color:${text(spec)}">OK</span>
+          </div>
+        </div></div>`;
+      }
+    },
+    {
+      name: 'iOS PickerCell (iOS 26 以降)',
+      sub: '完了は塗り丸 + ✓。取消 (✕) は字の色、完了の塗りは確定の色。✓ の色は OS が決める (白。iOS 26.0 では少し黄みがかった白) ので、どちらの列も変わらない',
+      render: (spec) => `
+        <div class="i-nav">
+          <div class="i-navbar">
+            <span class="glass${m(spec)}" style="color:${text(spec)}">✕</span>
+            <span class="tt">通知する曜日</span>
+            <span class="filled${m(spec)}" style="background:${spec ? CONFIRM : ACCENT};color:#FFFFFF">✓</span>
+          </div>
+          <div class="i-item">月曜日<span class="check" style="color:${ACCENT}">✓</span></div>
+          <div class="i-item">火曜日<span></span></div>
+          <div class="i-item">水曜日<span class="check" style="color:${ACCENT}">✓</span></div>
+        </div>`
+    },
+    {
+      name: 'iOS PickerCell (iOS 25 以前)',
+      sub: '完了は字だけ。取消と完了の両方に字の色が効き、確定の塗りの項目は効かない',
+      render: (spec) => `
+        <div class="i-nav">
+          <div class="i-navbar">
+            <span class="i-text${m(spec)}" style="color:${text(spec)}">キャンセル</span>
+            <span class="tt">通知する曜日</span>
+            <span class="i-text b${m(spec)}" style="color:${text(spec)}">完了</span>
+          </div>
+          <div class="i-item">月曜日<span class="check" style="color:${ACCENT}">✓</span></div>
+          <div class="i-item">火曜日<span></span></div>
+          <div class="i-item">水曜日<span class="check" style="color:${ACCENT}">✓</span></div>
+        </div>`
+    },
+    {
+      name: 'iOS ホイール型のツールバー (iOS 26 以降)',
+      sub: 'wheels の DatePickerCell (「今日」つき)。未指定の列は今と同じくツールバー全体の tint を指定しない (Cell の accentColor が無い) ので、完了の塗りは OS 既定の青、✕ と「今日」は既定の字の色。指定の列は ✕ と「今日」をボタンごとに字の色で、完了の塗りを確定の色で描く',
+      render: (spec) => `
+        <div class="i-toolbar-wrap">
+          <div class="i-field">開始日　　　　　　　　　　2026/12/20</div>
+          <div class="i-toolbar" style="background:transparent;border-top:none;height:56px">
+            <span class="glass${m(spec)}" style="color:${spec ? 'var(--pickaccent)' : 'var(--title)'}">✕</span>
+            <span class="sp"></span>
+            <span class="glass${m(spec)}" style="width:auto;padding:0 14px;border-radius:19px;font-size:15px;font-weight:400;color:${spec ? 'var(--pickaccent)' : 'var(--title)'}">今日</span>
+            <span style="width:12px"></span>
+            <span class="filled${m(spec)}" style="background:${spec ? CONFIRM : 'var(--sysblue)'};color:#FFFFFF">✓</span>
+          </div>
+          <div class="i-wheel" style="border-radius:24px 24px 0 0">
+            <div class="w f2">2024年 10月 18日</div><div class="w f1">2025年 11月 19日</div>
+            <div class="w sel">2026年 12月 20日</div>
+            <div class="w f1">2027年 1月 21日</div><div class="w f2">2028年 2月 22日</div>
+          </div>
+        </div>`
+    },
+    {
+      name: 'iOS ホイール型のツールバー (iOS 25 以前)',
+      sub: '完了は字だけ。未指定の列は今と同じく OS 既定の青の字。指定の列は取消・「今日」・完了のすべてが字の色で、確定の塗りの項目は効かない',
+      render: (spec) => `
+        <div class="i-toolbar-wrap">
+          <div class="i-field">開始日　　　　　　　　　　2026/12/20</div>
+          <div class="i-toolbar">
+            <span class="${m(spec).trim()}" style="color:${spec ? 'var(--pickaccent)' : 'var(--sysblue)'}">キャンセル</span>
+            <span class="sp">開始日</span>
+            <span class="${m(spec).trim()}" style="color:${spec ? 'var(--pickaccent)' : 'var(--sysblue)'}">今日</span>
+            <span style="width:20px"></span>
+            <span class="${m(spec).trim()}" style="color:${spec ? 'var(--pickaccent)' : 'var(--sysblue)'};font-weight:600">完了</span>
+          </div>
+          <div class="i-wheel">
+            <div class="w f2">2024年 10月 18日</div><div class="w f1">2025年 11月 19日</div>
+            <div class="w sel">2026年 12月 20日</div>
+            <div class="w f1">2027年 1月 21日</div><div class="w f2">2028年 2月 22日</div>
+          </div>
+        </div>`
+    },
+  ];
+
+  const root = document.getElementById('root');
+  [['light', 'ライト'], ['dark', 'ダーク']].forEach(([key, label]) => {
+    let html = `<h2>${label}</h2>
+      <div class="row head"><div>形式</div><div>3 項目を指定しない (今と同じ)</div><div>復習帳の値を指定</div></div>`;
+    forms.forEach(f => {
+      html += `<div class="row">
+        <div class="form-name">${f.name}<small>${f.sub}</small></div>
+        <div><div class="phone ${key}">${f.render(false)}</div></div>
+        <div><div class="phone ${key}">${f.render(true)}</div></div>
+      </div>`;
+    });
+    if (key === 'dark') {
+      html += `<p class="note">ダークでは <code>pickerAccentTextColor</code> の値が <code>cellAccentColor</code> と同じ #DBA529 なので、字の色は見た目が変わらず、確定の塗りと字 (#BE8B00 に白) だけが変わります。指定しないときの Android の確定の字はライブラリの既定の下地色 (ダークでは黒) です。</p>`;
+    }
+    root.insertAdjacentHTML('beforeend', html);
+  });
+</script>
+</body>
+</html>

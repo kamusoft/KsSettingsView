@@ -51,6 +51,8 @@ TimePicker / DatePicker の自動 `valueText` と選択面は、OS が管理す�
 | `DatePickerCell` | [DatePickerCell の選択面](date-picker-selection-surface.md) | uiStyle ごとの器・確定と破棄・閉じ切り通知・`todayText`・Android の配色と Spinner 3連ホイール |
 | `TimePickerCell` (Android) | [TimePickerCell の選択面](time-picker-selection-surface.md) | 時制の決定・系列構成・確定と破棄・配色 |
 
+Picker / NumberPicker / TimePicker / DatePicker の選択面 (iOS / Android とも) の取消・確定などの字と確定ボタンの色は、Cell の `accentColor` ではなく `Theme` の項目 (`pickerAccentTextColor` / `pickerConfirmButtonColor`、Android だけ `pickerConfirmButtonTextColor`) で指定する。Cell 単位の `accentColor` や `CellStyle` に対応する項目は無く、Theme の項目を指定すれば Cell の `accentColor` と `CellStyle.accentColor` より先に効く。例外は Android の `DatePickerCell.androidButtonColor` で、`Spinner` 形式のヘッダーの取消の文字と確定の塗りでは Theme の項目より先に効く。選択の印・ホイールの帯などはアクセントの色のまま残る ([スタイルの所有と実効値解決](../styling/style-resolution.md#選択面の字と確定ボタンの色)、[core/ADR-0038](../../../decisions/core/0038-picker-surface-colors-theme-only.md))。
+
 ## PickerCell の object 候補と書き戻し
 
 候補のモデルは `PickerItem` 値型 (text + subText) の列で、object の世界は API の縁で受ける ([core/ADR-0029](../../../decisions/core/0029-pickercell-item-model-with-generic-edge-projection.md)):
@@ -85,7 +87,7 @@ PickerCell(
 - Android の単一行 `EntryCell` は Enter (IME の完了アクション・物理キーボードとも) を「完了」として扱い、キーボードを閉じてフォーカスは維持する ([android/ADR-0003](../../../decisions/android/0003-entrycell-enter-key-ime-action-done.md))。
 - Android の `TimePickerCell` が開く時刻選択 UI は、ホスト形態によらずボトムシート + 時・分ホイールである ([android/ADR-0018](../../../decisions/android/0018-timepickercell-bottom-sheet-wheel-unification.md))。
 
-Enter は次フィールドへのフォーカス送りを行わない。`keyboardType` に `TYPE_TEXT_FLAG_MULTI_LINE` を含めた場合は Enter で改行する。時制 (12/24h) は両 platform とも `is24Hour` で決まり、契約は [TimePickerCell の選択面](time-picker-selection-surface.md) を正とする。iOS の `accentColor` は埋め込み picker の `tintColor` と入力ツールバーに適用され、選択面全体の配色契約は Android 固有である。
+Enter は次フィールドへのフォーカス送りを行わない。`keyboardType` に `TYPE_TEXT_FLAG_MULTI_LINE` を含めた場合は Enter で改行する。時制 (12/24h) は両 platform とも `is24Hour` で決まり、契約は [TimePickerCell の選択面](time-picker-selection-surface.md) を正とする。iOS の `accentColor` は埋め込み picker の `tintColor` と入力ツールバーに適用される。選択面全体の配色 (地・文字・強調を色ロールに割り当てる契約) は Android 固有で、iOS の選択面で Theme が変えるのは上記の操作の字と完了の塗りだけである。
 
 ### 入力中テキストの所有 (EntryCell)
 

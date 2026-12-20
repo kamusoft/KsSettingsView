@@ -22,6 +22,7 @@ KsSettingsView は、iOS の設定アプリのようなリスト形式の設定�
 | ユーザーの操作を ViewModel で受け取る、コレクションから Cell を生成する、ページを離れて戻っても状態を保つ | [references/updates.md](references/updates.md) |
 | コードから Cell・Section・先頭・末尾へスクロールさせる (画面を開いた直後や項目を足した直後を含む) | [references/updates.md](references/updates.md) |
 | 色・フォント・Cell の高さ、list のスクロールバー、Classic / Modern の list 外観、Section の Container | [references/styling.md](references/styling.md) |
+| 選択面 (Picker 系) の取消・確定の字と確定ボタンの色を変える (`PickerAccentTextColor`、`PickerConfirmButtonColor`、`AndroidPickerConfirmButtonTextColor`) | [references/styling.md](references/styling.md) |
 | 端末のライト / ダーク外観に追随させる、両外観の色を自分で決める、Cell 1 つの色を外観に合わせて切り替える | [references/styling.md](references/styling.md) |
 | スタイルプロパティの一覧を引く (画面全体の既定と Cell ごとの上書き) | [references/styling.md](references/styling.md) |
 | Section と画面全体の Header / Footer (任意の View も置ける)、ページ上での配置場所 | [references/styling.md](references/styling.md) |

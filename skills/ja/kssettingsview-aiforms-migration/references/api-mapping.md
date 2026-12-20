@@ -170,7 +170,7 @@ AiForms は `ButtonCell` で `Description` とそのフォント系プロパテ�
 | `EntryCell.SendCompleted()` | 提供しない | `Completed` の発火と `CompletedCommand` の実行を行うメソッドだった |
 | `EntryCell.SetFocus()` | 提供しない | MAUI 側からフォーカスを操作する経路は無い。Cell をタップしたときにフォーカスが移る |
 | `EntryCell.ShowDoneButtonOnIOS` (`bool`) | 提供しない | iOS のキーボード上のアクセサリは platform 既定に従う |
-| `EntryCell.ValueTextColor` と値文字列のフォント系プロパティ | `CellBase.ValueTextColor` と同名のフォント系プロパティ | |
+| `EntryCell.ValueTextColor` と値文字列のフォント系プロパティ | `CellBase.ValueTextColor` と同名のフォント系プロパティ | Android では入力欄も値文字列の書体と大きさに従う。指定がなければタイトルの書体と大きさになる。伏せ字 (点) の行は書体が等幅のままで、大きさだけが従う |
 
 ## リストから選ぶ (PickerCell)
 
@@ -248,7 +248,7 @@ AiForms は `ButtonCell` で `Description` とそのフォント系プロパテ�
 | `DatePickerCell.TodayText` | `DatePickerCell.TodayText` (`string?`) | |
 | `DatePickerCell.InitialDate` (`DateTime`) | 提供しない | `Date` が null の間の初期表示を与えるプロパティで、新 API では null になり得ない。`Date` 自体を初期化する |
 | `DatePickerCell.IsAndroidSpinnerStyle` (`bool`、Android のみ) | `DatePickerCell.UIStyle` (`DatePickerUIStyle?`、両 platform) | `Wheels` が旧 spinner、`Calendar` がカレンダー面、null が platform 既定。Android の `Calendar` は Material date picker 固有の挙動 (テキスト入力モードへの切替) を伴うが、ホスト Activity の型・テーマへの要求はない |
-| `DatePickerCell.AndroidButtonColor` (`Color`) | `DatePickerCell.AndroidButtonColor` (`Color?`) | |
+| `DatePickerCell.AndroidButtonColor` (`Color`) | `DatePickerCell.AndroidButtonColor` (`Color?`) | Android の `Wheels` 形式の選択面だけで、ヘッダーの取消の文字と確定ボタンの塗りに効く。`SettingsView.PickerAccentTextColor` と `SettingsView.PickerConfirmButtonColor` より優先する。確定ボタンの上の文字・「今日」の文字・ホイールの文字と `Calendar` 形式には効かない |
 
 両 Picker の自動的な行の値表示と選択面は、同じ OS 選択 Locale を使う。OS が管理するアプリ単位の言語設定があればそれを優先し、なければ端末全体の言語・地域を使う。アプリ独自の言語設定は参照せず、アプリバンドルの localization の範囲にも制限しない。その Locale から言語・日付要素の順序・午前/午後表記を導出するが、`TimePickerCell.Is24Hour` の指定を上書きしない。明示した `ValueText` は Locale 変更時にも自動生成し直さない。
 
@@ -291,6 +291,11 @@ AiForms は `ButtonCell` で `Description` とそのフォント系プロパテ�
 | `SettingsView.ClearCache()` (public static) | 提供しない | 描画側のアイコンキャッシュを空にするメソッドだった。アイコンは MAUI の image source service 経由で解決され、ライブラリ側に消すべきキャッシュは無い |
 | (新規) | `DisabledTextColor` (`Color?`) | 無効な Cell のテキスト色 |
 | (新規) | `ScrollIndicatorVisible` (`bool?`) | 設定 list と `PickerCell` の候補 list の縦スクロールバーを制御する。null (または true) は表示、false は非表示。回転ホイールの選択面には影響しない |
+| (新規) | `PickerAccentTextColor` (`Color?`) | 4 種の Picker 系 Cell の選択面に直接載る操作の字 (取消・「今日」・字だけの確定) の色。Android ではホイールの選択中の行の字にも効く。Cell 単位・スタイル単位の対応項目は無く、これらの部位では `AccentColor` より優先する。選択の印など「選ばれていること」を示す部位はアクセントの色のまま残る |
+| (新規) | `PickerConfirmButtonColor` (`Color?`) | 塗りで描かれる確定ボタンの塗りの色。`PickerAccentTextColor` とは独立している |
+| (新規) | `AndroidPickerConfirmButtonTextColor` (`Color?`、Android のみ) | 塗りの確定ボタンに載る字の色。null は画面の背景色になる。iOS に指定しても効かない |
+
+書体名は書いたとおりに native へ渡る。Android では端末が知っている書体名 (`monospace` や `serif` など) が効き、知らない名前は既定の書体になる。MAUI の `ConfigureFonts` で付けた登録名も Android は知らないため、AiForms で使っていた書体名がそのまま効くとは限らない。`ConfigureFonts` の名前が実機の MAUI アプリの Android でどう描かれるかは確かめていない。`FontAttributes` の太字・斜体と `FontSize` は、描かれる書体に重なる。
 
 `SectionMargin` は `Thickness?` だが、`Left` / `Right` は leading / trailing として読まれ、RTL の左右解決は Native 側に委ねられる。`Classic` では上下成分だけが効く。
 

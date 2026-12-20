@@ -29,7 +29,8 @@ import kotlin.math.floor
  * NumberPicker の単独ホイール・DatePicker の3連ホイール（android/ADR-0009）・TimePicker の時・分ホイール
  * （android/ADR-0018）で共有する汎用部品のため、必要最小限の値だけを受け取る（android/ADR-0007）。
  *
- * @property accentColor 選択中候補の強調色（中央ハイライト帯と選択中行の文字色）
+ * @property accentColor 中央ハイライト帯の強調色
+ * @property selectedTextColor 選択中の行の文字色
  * @property surfaceColor ホイールが載る面の色（上下端のフェード先の色）
  * @property itemTextColor 候補行の文字色（選択中以外）
  * @property itemTypeface 候補行の Typeface
@@ -37,6 +38,7 @@ import kotlin.math.floor
  */
 internal data class KsWheelStyle(
     @ColorInt val accentColor: Int,
+    @ColorInt val selectedTextColor: Int,
     @ColorInt val surfaceColor: Int,
     @ColorInt val itemTextColor: Int,
     val itemTypeface: Typeface,
@@ -46,6 +48,7 @@ internal data class KsWheelStyle(
         /** 選択面のスタイル [PickerSheetStyle] からホイール用のスタイルを取り出す。 */
         fun from(sheetStyle: PickerSheetStyle): KsWheelStyle = KsWheelStyle(
             accentColor = sheetStyle.accentColor,
+            selectedTextColor = sheetStyle.accentTextColor,
             surfaceColor = sheetStyle.sheetBackgroundColor,
             itemTextColor = sheetStyle.itemTextColor,
             itemTypeface = sheetStyle.itemTypeface,
@@ -58,8 +61,8 @@ internal data class KsWheelStyle(
  * スナップ式のホイール選択部品（`RecyclerView` + `LinearSnapHelper`）。
  *
  * 可視行数は固定（[VISIBLE_ROW_COUNT] 行）で、中央の1行が選択位置。中央には accent 淡色の
- * 丸角帯を敷き、選択中の行は accent 色・太字で表示する。中央から離れた行は距離に応じて
- * フェードと縮小で減衰し、上下端は面の色へのグラデーションでフェードアウトする。
+ * 丸角帯を敷き、選択中の行は選択中の文字色（[KsWheelStyle.selectedTextColor]）・太字で表示する。
+ * 中央から離れた行は距離に応じてフェードと縮小で減衰し、上下端は面の色へのグラデーションでフェードアウトする。
  *
  * **選択中候補の更新はスナップ静止時にのみ行う。** ドラッグ・慣性移動の途中では直前に静止した
  * 候補を [selectedIndex] として保持するため、移動中に確定操作を行っても採用されるのは
@@ -391,7 +394,7 @@ internal class KsWheelView(
     /**
      * 中央からの距離に応じて各行の減衰（フェード + 縮小）と強調を適用する。
      *
-     * 強調（accent 色・太字）は [selectedIndex] の行にのみ与える。減衰は行の実位置から連続的に
+     * 強調（選択中の文字色・太字）は [selectedIndex] の行にのみ与える。減衰は行の実位置から連続的に
      * 求めるため、スクロール中も滑らかに変化する。
      */
     private fun applyRowAppearance() {
@@ -407,7 +410,7 @@ internal class KsWheelView(
             child.scaleY = scale
             val row = child as? TextView ?: continue
             val isSelected = listView.getChildAdapterPosition(child) == selectedIndex
-            row.setTextColor(if (isSelected) wheelStyle.accentColor else wheelStyle.itemTextColor)
+            row.setTextColor(if (isSelected) wheelStyle.selectedTextColor else wheelStyle.itemTextColor)
             row.typeface = if (isSelected) selectedTypeface else wheelStyle.itemTypeface
         }
     }

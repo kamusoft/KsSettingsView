@@ -484,6 +484,30 @@ public class SettingsView : View
         default(Color),
         propertyChanged: static (bindable, _, _) => ((SettingsView)bindable).ApplyTheme());
 
+    /// <summary><see cref="PickerAccentTextColor"/> のバッキングプロパティ。</summary>
+    public static readonly BindableProperty PickerAccentTextColorProperty = BindableProperty.Create(
+        nameof(PickerAccentTextColor),
+        typeof(Color),
+        typeof(SettingsView),
+        default(Color),
+        propertyChanged: static (bindable, _, _) => ((SettingsView)bindable).ApplyTheme());
+
+    /// <summary><see cref="PickerConfirmButtonColor"/> のバッキングプロパティ。</summary>
+    public static readonly BindableProperty PickerConfirmButtonColorProperty = BindableProperty.Create(
+        nameof(PickerConfirmButtonColor),
+        typeof(Color),
+        typeof(SettingsView),
+        default(Color),
+        propertyChanged: static (bindable, _, _) => ((SettingsView)bindable).ApplyTheme());
+
+    /// <summary><see cref="AndroidPickerConfirmButtonTextColor"/> のバッキングプロパティ。</summary>
+    public static readonly BindableProperty AndroidPickerConfirmButtonTextColorProperty = BindableProperty.Create(
+        nameof(AndroidPickerConfirmButtonTextColor),
+        typeof(Color),
+        typeof(SettingsView),
+        default(Color),
+        propertyChanged: static (bindable, _, _) => ((SettingsView)bindable).ApplyTheme());
+
     /// <summary><see cref="ScrollController"/> のバッキングプロパティ。</summary>
     /// <remarks>
     /// 値は SettingsView ごとに 1 つ、自身が作った実体に固定する。既定の向きを OneWayToSource に
@@ -923,6 +947,61 @@ public class SettingsView : View
     }
 
     /// <summary>
+    /// PickerCell・NumberPickerCell・TimePickerCell・DatePickerCell の選択面で、地に直接載る操作と
+    /// 強調の文字色。null で指定なし。
+    /// </summary>
+    /// <remarks>
+    /// 取消・「今日」・文字だけで描く確定 (iOS 25 以前の完了と iOS のカレンダー形式の完了と、Info.plist の
+    /// <c>UIDesignRequiresCompatibility</c> を true にしたアプリの iOS 26 の完了を含む)・
+    /// Android のホイールで選択中の行・カレンダーの「今年」などの文字に効き、Cell の AccentColor と
+    /// <see cref="CellAccentColor"/> より優先する。Android のホイール形式の DatePickerCell の取消の文字では、
+    /// <see cref="DatePickerCell.AndroidButtonColor"/> がこのプロパティより優先する。null のときは、
+    /// 指定しないときの色 (多くの部位は強調色) で描く。選択の印・ホイールの帯・カレンダーの選択日の
+    /// 塗りなど、文字以外の強調表示は強調色のまま変わらない。Android のカレンダーの年の一覧で、今年が
+    /// 選択中の年でもあるときは、このプロパティを指定しても選択中の年の文字の色 (強調色の塗りの上の
+    /// 黒か白) で描かれる。値を変えると、そのあとに開いた選択面から新しい色で描かれる。
+    /// </remarks>
+    public Color? PickerAccentTextColor
+    {
+        get => (Color?)GetValue(PickerAccentTextColorProperty);
+        set => SetValue(PickerAccentTextColorProperty, value);
+    }
+
+    /// <summary>
+    /// PickerCell・NumberPickerCell・TimePickerCell・DatePickerCell の選択面で、塗りで描く確定ボタンの
+    /// 塗りの色。null で指定なし。
+    /// </summary>
+    /// <remarks>
+    /// Android のシート型の確定と、iOS 26 以降の PickerCell とホイールの完了 (塗りの丸) に効き、Cell の
+    /// AccentColor と <see cref="CellAccentColor"/> より優先する。iOS 25 以前の完了と iOS のカレンダー形式の
+    /// 完了は文字だけで描くため、このプロパティではなく <see cref="PickerAccentTextColor"/> が効く。
+    /// Info.plist の <c>UIDesignRequiresCompatibility</c> を true にしたアプリの iOS 26 も、完了は文字だけで
+    /// 描かれ <see cref="PickerAccentTextColor"/> が効く (iOS 27 以降はこの設定に関係なく塗りで描かれる)。
+    /// Android のホイール形式の DatePickerCell では、<see cref="DatePickerCell.AndroidButtonColor"/> が
+    /// このプロパティより優先する。null のときは、指定しないときの色 (多くの部位は強調色) で描く。
+    /// 値を変えると、そのあとに開いた選択面から新しい色で描かれる。
+    /// </remarks>
+    public Color? PickerConfirmButtonColor
+    {
+        get => (Color?)GetValue(PickerConfirmButtonColorProperty);
+        set => SetValue(PickerConfirmButtonColorProperty, value);
+    }
+
+    /// <summary>
+    /// Android の選択面で、塗りで描く確定ボタンの上に載る文字色。null で指定なし。
+    /// </summary>
+    /// <remarks>
+    /// Android 固有の指定であり、他の platform では表示・挙動に影響しない。Android のシート型の確定に
+    /// 効く。null のときは、指定しないときの色で描く。値を変えると、そのあとに開いた選択面から新しい色で
+    /// 描かれる。
+    /// </remarks>
+    public Color? AndroidPickerConfirmButtonTextColor
+    {
+        get => (Color?)GetValue(AndroidPickerConfirmButtonTextColorProperty);
+        set => SetValue(AndroidPickerConfirmButtonTextColorProperty, value);
+    }
+
+    /// <summary>
     /// この SettingsView へスクロール命令を送るハンドル。
     /// </summary>
     /// <remarks>
@@ -1154,5 +1233,8 @@ public class SettingsView : View
         SectionCornerRadius = SectionCornerRadius,
         SectionBorderWidth = SectionBorderWidth,
         SectionBorderColor = KsWireValues.Color(SectionBorderColor),
+        PickerAccentTextColor = KsWireValues.Color(PickerAccentTextColor),
+        PickerConfirmButtonColor = KsWireValues.Color(PickerConfirmButtonColor),
+        AndroidPickerConfirmButtonTextColor = KsWireValues.Color(AndroidPickerConfirmButtonTextColor),
     };
 }

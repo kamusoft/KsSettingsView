@@ -36,7 +36,15 @@ internal enum EmbeddedPickerToolbar {
     /// - Parameters:
     ///   - title: 中央に表示するタイトル文字列（`nil` で省略）
     ///   - todayText: Today ボタンの表示文字列（`nil` / 空文字で省略）
-    ///   - accentColor: ボタンの tint 色（`nil` で system 既定）
+    ///   - accentColor: Toolbar 全体の tint 色（`nil` で指定しない）。iOS 26 以降は完了の塗りにだけ効き、
+    ///     取消と Today の文字には効かない。iOS 25 以前はすべてのボタンの文字に効く
+    ///   - pickerAccentTextColor: `Theme.pickerAccentTextColor`。指定時だけ、取消と Today
+    ///     （と文字だけで描かれる完了）へボタンごとの tint として付ける
+    ///   - pickerConfirmButtonColor: `Theme.pickerConfirmButtonColor`。指定時だけ、塗りで描かれる完了へ
+    ///     ボタンごとの tint として付ける
+    ///   - drawsFilledConfirmButton: 完了ボタンが塗りで描かれるか（既定は実行中のアプリでの描き分け
+    ///     `Theme.drawsFilledConfirmButton`。`UIDesignRequiresCompatibility` を `true` にしたアプリの
+    ///     iOS 26 では文字だけとして扱う）
     ///   - cancelTarget / cancelAction: Cancel ボタンの target / action
     ///   - doneTarget / doneAction: Done ボタンの target / action
     ///   - todayTarget / todayAction: Today ボタンの target / action（`todayText` が non-nil/non-empty のときに反映）
@@ -44,6 +52,9 @@ internal enum EmbeddedPickerToolbar {
         title: String?,
         todayText: String?,
         accentColor: UIColor?,
+        pickerAccentTextColor: UIColor?,
+        pickerConfirmButtonColor: UIColor?,
+        drawsFilledConfirmButton: Bool = Theme.drawsFilledConfirmButton,
         cancelTarget: AnyObject,
         cancelAction: Selector,
         doneTarget: AnyObject,
@@ -109,6 +120,18 @@ internal enum EmbeddedPickerToolbar {
 
         items.append(doneButton)
         toolbar.items = items
+
+        // Theme の選択面の色は、指定されたときだけボタンごとの tint として付ける。iOS 26 以降は
+        // Toolbar 全体の tint が取消と Today に効かないため、Toolbar 全体ではなくボタンへ付ける。
+        // 未指定のボタンには付けず、Toolbar 全体の tint (`accentColor`) の効き方をそのまま残す。
+        if let textColor = pickerAccentTextColor {
+            cancelButton.tintColor = textColor
+            todayButton?.tintColor = textColor
+        }
+        let doneTint = drawsFilledConfirmButton ? pickerConfirmButtonColor : pickerAccentTextColor
+        if let doneTint {
+            doneButton.tintColor = doneTint
+        }
 
         return Built(
             toolbar: toolbar,

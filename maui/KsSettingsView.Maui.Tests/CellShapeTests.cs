@@ -431,6 +431,44 @@ public class CellShapeTests
         Assert.That(view.CellPlaceholderColor, Is.Null);
         Assert.That(view.CellIconSize, Is.Null);
         Assert.That(view.CellIconRadius, Is.Null);
+        Assert.That(view.PickerAccentTextColor, Is.Null);
+        Assert.That(view.PickerConfirmButtonColor, Is.Null);
+        Assert.That(view.AndroidPickerConfirmButtonTextColor, Is.Null);
+    }
+
+    /// <summary>選択面の色は Theme の段だけに置き、Cell と Cell 個別スタイルの写しには項目を持たない。</summary>
+    [Test]
+    public void PickerColorsAreExposedByThemeOnly()
+    {
+        string[] names =
+        [
+            nameof(SettingsView.PickerAccentTextColor),
+            nameof(SettingsView.PickerConfirmButtonColor),
+            nameof(SettingsView.AndroidPickerConfirmButtonTextColor),
+            "PickerConfirmButtonTextColor",
+        ];
+
+        Type[] cellSideTypes =
+        [
+            typeof(CellBase),
+            typeof(PickerCell),
+            typeof(NumberPickerCell),
+            typeof(TimePickerCell),
+            typeof(DatePickerCell),
+            typeof(KsCellStyleSnapshot),
+            typeof(KsPickerCellSnapshot),
+            typeof(KsNumberPickerCellSnapshot),
+            typeof(KsTimePickerCellSnapshot),
+            typeof(KsDatePickerCellSnapshot),
+        ];
+
+        foreach (Type type in cellSideTypes)
+        {
+            foreach (string name in names)
+            {
+                Assert.That(type.GetProperty(name), Is.Null, $"{type.Name}.{name}");
+            }
+        }
     }
 
     /// <summary>どの種別にも当てはまらない Cell。</summary>

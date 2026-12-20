@@ -1,7 +1,7 @@
 ---
 type: concept
 title: スタイルの所有と実効値解決
-description: UI 層が Theme と CellStyle を所有し、platform の描画値へ段階的に解決する共通規則。ライブラリ所有の light / dark 既定色と未指定色の外観解決、Android で効く書体の範囲、明示した CellStyle 色 / Cell 固有色の外観契約と platform 別の切替手段、ライブラリ既定色を中立に保ち AiForms 互換色は利用側が設定する方針を含む
+description: UI 層が Theme と CellStyle を所有し、platform の描画値へ段階的に解決する共通規則。ライブラリ所有の light / dark 既定色と未指定色の外観解決、Android で効く書体の範囲、明示した CellStyle 色 / Cell 固有色の外観契約と platform 別の切替手段、ライブラリ既定色を中立に保ち AiForms 互換色は利用側が設定する方針、Theme だけで指定する選択面の字と確定ボタンの色を含む
 tags: [styling, theme, cell-style, native-types, dark-appearance]
 timestamp: 2026-12-02
 ---
@@ -57,6 +57,31 @@ ButtonCell の title 色や Switch / Checkbox の accent など、Cell 固有の
 ### Section 装飾4属性
 
 `sectionMargin` / `sectionCornerRadius` / `sectionBorderWidth` / `sectionBorderColor` は Section 単位の属性のため `CellStyle` 段を持たず、Theme → **platform default** の2段で解決する。margin の既定は style 間・platform 間とも同値の既定寸法で、Classic は水平成分を無視する (core/ADR-0027)。Theme へフラットに直置きし、集約用の中間型 (`SectionStyle` 等) を作らない。装飾の意味論は [設定 list の外観と補助領域](list-appearance.md) を参照する。
+
+### 選択面の字と確定ボタンの色
+
+PickerCell・NumberPickerCell・TimePickerCell・DatePickerCell の選択面 (行のタップで開く選択の UI) の字と確定ボタンの色は、`Theme` だけが持つ次の 3 項目で指定する。この文書で「アクセントの色の3段解決」は、Cell 固有の `accentColor` → `CellStyle.accentColor` → `Theme.cellAccentColor` の順で最初に指定された色を指す (選択の印やスイッチの色と同じ解決)。3 項目は Cell 固有値と `CellStyle` には無く、指定されればその部位で Cell 固有の `accentColor` と `CellStyle.accentColor` より先に効く。通常の4段階では Cell 固有値と CellStyle が Theme より先に効くので、その例外になる ([core/ADR-0038](../../../decisions/core/0038-picker-surface-colors-theme-only.md))。
+
+| 項目 | 効く所 | 未指定のとき | 持つ platform |
+|---|---|---|---|
+| `pickerAccentTextColor` | 選択面の地に直接載る操作の字 — 取消 (iOS の記号の ✕ を含む)・「今日」ボタンの字・字だけで描く確定と完了。Android はさらに、ホイールで選択中の行の字と、カレンダーの年の一覧で今年を示す「今年」の字 | 部位の既定の色。Android の全部位と iOS の PickerCell はアクセントの色の3段解決、iOS のホイール型とカレンダー型は Cell の `accentColor` (無ければ OS 既定の tint。iOS 26 以降のホイール型の ✕ と「今日」は下記のとおり OS 既定の字の色)、iOS のカレンダー型の「今日」は OS 既定の tint | iOS / Android |
+| `pickerConfirmButtonColor` | 塗りで描く確定ボタンの塗り (Android のシート型の確定、iOS で塗り丸 + ✓ で描かれる完了) | アクセントの色の3段解決 (iOS のホイール型は Cell の `accentColor`、無ければ OS 既定の tint) | iOS / Android |
+| `pickerConfirmButtonTextColor` | 塗りで描く確定ボタンの塗りに載る字 | `Theme.backgroundColor` の解決値 | Android だけ (iOS の塗り丸に載る ✓ の色は OS が決め、指定する公開 API が無い) |
+
+3 項目は互いに独立で、`pickerAccentTextColor` だけを指定しても確定の塗りは変わらない。例外は Android の `DatePickerCell.androidButtonColor` で、`Spinner` 形式のヘッダーの取消の字と確定の塗りでは 3 項目より先に効く。「選ばれていること」を示す次の部位はアクセントの色のまま残し、3 項目で変えない: 選択の印、ホイールの選択中の帯、「今日」ボタンの枠、カレンダーの選択日と選択中の年の塗り、カレンダーで今日の日付を囲む枠、日付の入力欄の枠とキャレット、iOS の picker 本体の `tintColor`。
+
+既定はどれも未指定で、3 項目を指定しないアプリの選択面は上の表の「未指定のとき」の色で描かれる。Android では、外観に合わせて未指定の色を埋めた解決済み Theme でも、`KsSettingsViewDefaults` の factory が返す Theme でも、3 項目は `Color.Unspecified` のまま残す — 未指定は「部位の既定の色を使う」意思で、外観ごとの既定色を持たないためである。明示した色は外観の変更で置き換えない (下記「既定色と外観の追随」の明示色の契約と同じ)。部位ごとの解決順は選択面の文書 ([PickerCell](../cells/picker-selection-surface.md)・[NumberPickerCell](../cells/number-picker-selection-surface.md)・[TimePickerCell](../cells/time-picker-selection-surface.md)・[DatePickerCell](../cells/date-picker-selection-surface.md)) が持つ。
+
+iOS の完了ボタンは OS が描き方を決めるため、ライブラリは描き方を判定して効かせる項目を選ぶ。塗り丸 + ✓ で描かれるなら `pickerConfirmButtonColor`、字だけで描かれるなら `pickerAccentTextColor` を使う。下の表は OS の描画の観測 (iOS 18.6 / 26.0 / 27.0 の Simulator) で、OS の契約ではない。選択面の文書の「塗り丸で描かれるとき」「字だけで描かれるとき」はこの表で決まる。
+
+| iOS | 完了の描き方 | 効く項目 |
+|---|---|---|
+| 26 より前 (18 以前) | 字だけ | `pickerAccentTextColor` |
+| 26 (Info.plist の `UIDesignRequiresCompatibility` が true) | 字だけ | `pickerAccentTextColor` |
+| 26 (上記以外。古い SDK でビルドしたアプリは、判定する公開の手段が無いのでこの行として扱う。実際には字だけで描かれても、効くのは `pickerConfirmButtonColor` になる) | 塗り丸 + ✓ | `pickerConfirmButtonColor` |
+| 27 以降 (設定に関係なく) | 塗り丸 + ✓ | `pickerConfirmButtonColor` |
+
+iOS 26 以降の取消は記号の ✕ で描かれ、色はボタンに付けた tint で決まる。ナビゲーションバー (PickerCell) はボタンごとに tint を付けるので、✕ にもアクセントの色が付く。入力ツールバー (ホイール型) は Cell の `accentColor` をツールバー全体の tint として付けていて、iOS 26 以降はツールバー全体の tint が完了の塗りにしか効かないため、✕ と「今日」は OS 既定の字の色になる。`pickerAccentTextColor` を指定したときだけ、ライブラリがボタンごとに tint を付けて ✕ と「今日」にも色を付ける。
 
 ## Android の font の写し
 
@@ -152,7 +177,7 @@ Theme は `SettingsRoot` の構造ではなく独立した表示状態である�
 - 明示指定された色 (Theme・CellStyle・Cell 固有値のいずれも) はライブラリが別の値へ置き換えない。外観が変わっても利用者が渡した値のまま描き、同じ行の未指定色だけを再解決する。
 - Android の色の未指定は Theme・CellStyle・Cell 固有色とも `Color.Unspecified` の 1 流儀で、`Unspecified` 同士の Cell は等価。
 - dark セットの生値は 3 platform で同値 (iOS がシステム色のまま残すロールを除く)。
-- size 専用フィールドと valueText / hintText の fallback を通常の4段階と区別する。
+- size 専用フィールド、valueText / hintText の fallback、選択面の字と確定ボタンの色 (`Theme` だけが持ち、指定すれば Cell 固有の `accentColor` と `CellStyle.accentColor` より先に効く。Android の `androidButtonColor` は例外) を通常の4段階と区別する。
 - canvas 背景と Cell 背景を別の表示領域として扱う。
 - Theme 更新で設定ツリーの identity と構造を変えない。
 - iOS の Cell から提示するモーダルは、提示元と window の実効外観が食い違う構成でも提示元の外観で描かれる。

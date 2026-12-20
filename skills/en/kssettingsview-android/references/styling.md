@@ -19,6 +19,8 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.font.FontFamily
+import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -106,6 +108,9 @@ These are all the fields of `Theme`, in declaration order. `Theme` is a data cla
 | Section box | `sectionBorderWidth` | `Dp?` | `null` (no border) |
 | Section box | `sectionBorderColor` | `Color` | `Color.Unspecified` (transparent) |
 | Cell defaults | `cellPlaceholderColor` | `Color` | `Color.Unspecified` (OS default) |
+| Selection surface | `pickerAccentTextColor` | `Color` | `Color.Unspecified` - the accent color of the cell |
+| Selection surface | `pickerConfirmButtonColor` | `Color` | `Color.Unspecified` - the accent color of the cell |
+| Selection surface | `pickerConfirmButtonTextColor` | `Color` | `Color.Unspecified` - follows `backgroundColor` |
 
 `cellTitleFontSize` is an independent size that overrides the point size of whichever title font was resolved, and `headerFontSize` / `footerFontSize` do the same for headers and footers. Any of the three is only applied when it is positive.
 
@@ -231,6 +236,47 @@ LabelCell(title = "Name")
 ```
 
 Available modifiers on a `CellHandle` are `font`, `cellHeight`, `titleColor`, `backgroundColor`, `icon`, `cellID` and `disabled`. `font` changes the title font only, not the hint text. `disabled` is a no-op that returns the cell unchanged - to disable a cell, pass `isEnabled = false` to the cell function. A `SectionHandle` takes `sectionHeader`, `sectionFooter` and `sectionID` instead.
+
+## Use a font family and italic
+
+The `TextStyle` you give `CellStyle` or `Theme` reaches the row text with its `fontFamily`, `fontWeight`, `fontStyle` and `fontSize`; `fontSynthesis` is not read. It applies to the title, description, value text and hint text of a cell, to text section and screen headers and footers, and to the selection surfaces that inherit the row style.
+
+```kotlin
+val serifTheme = Theme(
+    cellTitleFont = TextStyle(fontFamily = FontFamily.Serif, fontStyle = FontStyle.Italic),
+    cellValueTextFont = TextStyle(fontFamily = FontFamily.Monospace),
+)
+```
+
+Which `fontFamily` takes effect:
+
+| `fontFamily` | Typeface drawn |
+|---|---|
+| `FontFamily.SansSerif`, `Serif`, `Monospace`, `Cursive` | The matching device typeface |
+| A `FontFamily` made from an `android.graphics.Typeface` | That `Typeface` |
+| Anything else: unspecified, `FontFamily.Default`, a family built from font resources (`Font`), a custom Compose `Typeface` | The default typeface, silently |
+
+The weight and italic you specify are layered on every typeface, including the ones that fall back to the default. A family built from font resources is not applied because it cannot be resolved synchronously when the row is bound; to use a bundled font, make an `android.graphics.Typeface` from it and wrap that in a `FontFamily`.
+
+## Color the text and confirm button of the selection surfaces
+
+The selection surfaces of `PickerCell`, `NumberPickerCell`, `TimePickerCell` and `DatePickerCell` take three colors that exist only on `Theme`. When set, they win over the `accentColor` of the cell and of `CellStyle`.
+
+```kotlin
+val pickerTheme = Theme(
+    pickerAccentTextColor = Color(0xFF6A1B9A),
+    pickerConfirmButtonColor = Color(0xFF6A1B9A),
+    pickerConfirmButtonTextColor = Color.White,
+)
+```
+
+| Field | Where it applies | Unspecified |
+|---|---|---|
+| `pickerAccentTextColor` | Cancel and Today text, the text of a calendar's action row (cancel / today / confirm), the "this year" text in the year list, and the selected row of a wheel | The accent color of the cell |
+| `pickerConfirmButtonColor` | The fill of a confirm button drawn as a filled button: the multiple-selection `PickerCell`, `NumberPickerCell`, `TimePickerCell` and the `Spinner` form of `DatePickerCell` | The accent color of the cell |
+| `pickerConfirmButtonTextColor` | The text on that filled confirm button | `Theme.backgroundColor` |
+
+The accent color of the cell is the resolution `accentColor` of the cell, then `CellStyle.accentColor`, then `Theme.cellAccentColor`. The three fields are independent: setting only `pickerAccentTextColor` leaves the confirm fill as it was. The `Material` calendar of `DatePickerCell` confirms with a text button, so `pickerConfirmButtonColor` has no effect there. `DatePickerCell.androidButtonColor` still wins for the cancel text and confirm fill of the `Spinner` sheet. Marks that show what is selected stay on the accent color: the check mark, the band of a wheel, the Today outline, the selected day and year in a calendar, today's outline, and the frame and caret of the date input. When this year is also the selected year in the calendar's year list, it is drawn as the selected year, not in `pickerAccentTextColor`.
 
 ## Choose how sections are separated (Classic separators / Modern rounded boxes)
 

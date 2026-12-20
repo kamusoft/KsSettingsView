@@ -31,11 +31,18 @@ import com.google.android.material.bottomsheet.BottomSheetDialog
  * 色は Theme / CellStyle / Cell 固有値から解決済みの ARGB Int として保持し、
  * 選択面の描画側では解決順序を意識しない。
  *
- * @property accentColor 選択印と操作ラベルの強調色
+ * 強調に関わる色は部位ごとに別の値として持つ。[accentColor] は選択印・ホイールの選択中の帯・「今日」の枠に
+ * 使い、文字と確定ボタンは [cancelTextColor] / [accentTextColor] / [confirmButtonColor] /
+ * [confirmButtonTextColor] を使う。
+ *
+ * @property accentColor 選択印・ホイールの選択中の帯・「今日」の枠の強調色
+ * @property cancelTextColor ヘッダーの取消ラベルの文字色
+ * @property accentTextColor 「今日」の文字とホイールで選択中の行の文字の色
+ * @property confirmButtonColor ヘッダーの確定ボタンの塗りの色
+ * @property confirmButtonTextColor ヘッダーの確定ボタンの上に載せる文字色
  * @property sheetBackgroundColor シート面の背景色
  * @property separatorColor 候補行の区切り線色
  * @property rippleColor 候補行タップ時の Ripple 色
- * @property onAccentTextColor 強調色の上に載せる文字色（確定ボタンのラベル）
  * @property itemTextColor 候補行およびタイトルの文字色
  * @property itemTypeface 候補行およびタイトルの Typeface
  * @property itemTextSizeSp 候補行の文字サイズ（sp）
@@ -45,10 +52,13 @@ import com.google.android.material.bottomsheet.BottomSheetDialog
  */
 internal data class PickerSheetStyle(
     @ColorInt val accentColor: Int,
+    @ColorInt val cancelTextColor: Int,
+    @ColorInt val accentTextColor: Int,
+    @ColorInt val confirmButtonColor: Int,
+    @ColorInt val confirmButtonTextColor: Int,
     @ColorInt val sheetBackgroundColor: Int,
     @ColorInt val separatorColor: Int,
     @ColorInt val rippleColor: Int,
-    @ColorInt val onAccentTextColor: Int,
     @ColorInt val itemTextColor: Int,
     val itemTypeface: Typeface,
     val itemTextSizeSp: Float,
@@ -64,6 +74,15 @@ internal data class PickerSheetStyle(
     val headerActionTextSizeSp: Float
         get() = itemTextSizeSp - HEADER_ACTION_SIZE_DELTA_SP
 
+    /**
+     * ヘッダーの取消の文字と確定の塗りだけを [color] へ差し替えた値を返す。
+     *
+     * `DatePickerCell.androidButtonColor` の指定に使う。確定の上の文字・「今日」の文字・ホイールの文字・
+     * 強調色は差し替えない。
+     */
+    fun withHeaderButtonColor(@ColorInt color: Int): PickerSheetStyle =
+        copy(cancelTextColor = color, confirmButtonColor = color)
+
     companion object {
         /** ヘッダータイトルの文字サイズを候補行から導く差分（sp）。 */
         private const val HEADER_TITLE_SIZE_DELTA_SP: Float = 1f
@@ -76,9 +95,12 @@ internal data class PickerSheetStyle(
          *
          * 強調色は「Cell 固有値 → CellStyle → Theme」の順で解決する
          * （`cell.accentColor` → `EffectiveStyle.accentColor` = `CellStyle.accentColor` → `Theme.cellAccentColor`）。
+         * 取消・「今日」・ホイールで選択中の行の文字は `Theme.pickerAccentTextColor`、確定の塗りは
+         * `Theme.pickerConfirmButtonColor` を優先し、未指定なら強調色を使う。これらは選択面だけで使う色なので
+         * Theme の段だけに置き、Cell 固有値と CellStyle より優先する。選択印・帯・「今日」の枠は強調色のまま。
          * シート面と区切り線は Cell 個別の背景指定ではなく Theme の値を使う（選択面は Cell 行とは別の面であるため）。
-         * 強調色の上に載せる文字色は list 全体の下地色 `Theme.backgroundColor` を使う（強調色で塗った面を
-         * 下地色で抜く配色）。
+         * 確定の塗りの上に載せる文字色は `Theme.pickerConfirmButtonTextColor` を優先し、未指定なら list 全体の
+         * 下地色 `Theme.backgroundColor` を使う（塗った面を下地色で抜く配色）。
          * 候補行のタイポグラフィ（色・Typeface・文字サイズ）は Cell 行のタイトルと同じ実効値を使い、
          * 利用者のフォント指定が選択面にも一貫して反映されるようにする。ヘッダーの文字サイズも
          * 候補行のサイズを基準に導出する（[headerTitleTextSizeSp] / [headerActionTextSizeSp]）。
@@ -105,8 +127,8 @@ internal data class PickerSheetStyle(
          * 解決規則は [PickerCell] 版と同一（強調色は「Cell 固有値 → CellStyle → Theme」の順）。
          * DatePickerCell の Spinner モードの選択面（[DateSelectionSheet]、android/ADR-0009）も
          * 同じ器・同じヘッダー意匠を持つため、スタイル値の型と解決規則を共有する。
-         * ヘッダーの確定 / 取消操作だけは `androidButtonColor` を最優先する契約があるため、
-         * その差し替えは選択面側で行う。
+         * ヘッダーの取消の文字と確定の塗りだけは `androidButtonColor` を最優先する契約があるため、
+         * その差し替えは提示側が [withHeaderButtonColor] で行う。
          */
         fun from(cell: DatePickerCell, theme: Theme, effective: EffectiveStyle): PickerSheetStyle =
             from(cell.accentColor, theme, effective)
@@ -117,7 +139,8 @@ internal data class PickerSheetStyle(
          * 解決規則は [PickerCell] 版と同一（強調色は「Cell 固有値 → CellStyle → Theme」の順）。
          * TimePickerCell の選択面（[TimeSelectionSheet]、android/ADR-0018）も同じ器・同じヘッダー
          * 意匠を持つため、スタイル値の型と解決規則を共有する。TimePickerCell には
-         * `androidButtonColor` に相当する操作色の指定が無いため、ヘッダー操作色も強調色に従う。
+         * `androidButtonColor` に相当する操作色の指定が無いため、ヘッダー操作色も Theme の選択面の色と
+         * 強調色に従う。
          */
         fun from(cell: TimePickerCell, theme: Theme, effective: EffectiveStyle): PickerSheetStyle =
             from(cell.accentColor, theme, effective)
@@ -130,19 +153,28 @@ internal data class PickerSheetStyle(
             cellAccentColor: androidx.compose.ui.graphics.Color,
             theme: Theme,
             effective: EffectiveStyle,
-        ): PickerSheetStyle = PickerSheetStyle(
-            accentColor = cellAccentColor.toArgbOrElse(effective.accentColor),
-            sheetBackgroundColor = theme.cellBackgroundColor.toArgb(),
-            separatorColor = theme.separatorColor.toArgb(),
-            rippleColor = theme.selectedColor.toArgb(),
-            onAccentTextColor = theme.backgroundColor.toArgb(),
-            itemTextColor = effective.titleColor,
-            itemTypeface = effective.titleTypeface,
-            itemTextSizeSp = effective.titleSizeSp,
-            itemSubTextColor = effective.descriptionColor,
-            itemSubTextTypeface = effective.descriptionTypeface,
-            itemSubTextSizeSp = effective.descriptionSizeSp,
-        )
+        ): PickerSheetStyle {
+            val accent = cellAccentColor.toArgbOrElse(effective.accentColor)
+            // Theme の選択面の色は Cell 固有の accentColor より先に効く (core/ADR-0038)
+            val accentText = theme.pickerAccentTextColor.toArgbOrElse(accent)
+            return PickerSheetStyle(
+                accentColor = accent,
+                cancelTextColor = accentText,
+                accentTextColor = accentText,
+                confirmButtonColor = theme.pickerConfirmButtonColor.toArgbOrElse(accent),
+                confirmButtonTextColor = theme.pickerConfirmButtonTextColor
+                    .toArgbOrElse(theme.backgroundColor.toArgb()),
+                sheetBackgroundColor = theme.cellBackgroundColor.toArgb(),
+                separatorColor = theme.separatorColor.toArgb(),
+                rippleColor = theme.selectedColor.toArgb(),
+                itemTextColor = effective.titleColor,
+                itemTypeface = effective.titleTypeface,
+                itemTextSizeSp = effective.titleSizeSp,
+                itemSubTextColor = effective.descriptionColor,
+                itemSubTextTypeface = effective.descriptionTypeface,
+                itemSubTextSizeSp = effective.descriptionSizeSp,
+            )
+        }
     }
 }
 

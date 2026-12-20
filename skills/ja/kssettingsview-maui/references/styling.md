@@ -28,7 +28,7 @@
 </ks:SettingsView>
 ```
 
-`BackgroundColor` は list 全体の下地、`CellBackgroundColor` は Cell の既定背景で、一方から他方を推論しない。`HeaderBackgroundColor` / `FooterBackgroundColor` は両 platform の text 形式の Section / Root Header / Footer 領域を塗る。既定は透明なので、未指定なら list の下地が見える。Header / Footer に View を置いた場合、その見た目は View 自身が持ち、これらのプロパティから背景を塗らない。`CellPlaceholderColor` は全 `EntryCell` のプレースホルダ文字色の既定で、Cell ごとには `PlaceholderColor` で上書きする。どちらも未指定なら OS 既定のプレースホルダ色のままで、ダークモードにも自動で追従する。
+`BackgroundColor` は list 全体の下地、`CellBackgroundColor` は Cell の既定背景で、一方から他方を推論しない。`HeaderBackgroundColor` / `FooterBackgroundColor` は両 platform の text 形式の Section / Root Header / Footer 領域を塗る。既定は透明なので、未指定なら list の下地が見える。Header / Footer に View を置いた場合、その見た目は View 自身が持ち、これらのプロパティから背景を塗らない。`CellPlaceholderColor` は全 `EntryCell` のプレースホルダ文字色の既定で、Cell ごとには `PlaceholderColor` で上書きする。どちらも未指定なら OS 既定のプレースホルダ色のままで、ダークモードにも自動で追従する。`SeparatorColor` は区切り線の色で、線の太さは iOS・Android とも 1 物理 pixel に揃う (iOS で、ライブラリが見分けられない線は OS の太さのまま描かれる)。
 
 `ScrollIndicatorVisible` は設定 list と `PickerCell` の候補 list の縦スクロールバーを制御する。未指定時は表示され、表示中の Theme 変更でも行を作り直さず、スクロール位置を動かさずに反映される。回転ホイールの選択面、`CustomCell` の内容、Header / Footer の View 内の list は別の内容なので対象外。
 
@@ -49,6 +49,37 @@
 ```xml
 <ks:SwitchCell Title="Push notifications" On="True" AccentColor="#34C759" />
 ```
+
+## 選択面の字と確定ボタンの色を決める
+
+`PickerCell`・`NumberPickerCell`・`TimePickerCell`・`DatePickerCell` の選択面の取消・確定まわりの色は、`SettingsView` の 3 つのプロパティで決める。Cell 単位や `CellStyle` に当たるプロパティは無い。ここで指定した色は、Cell 固有の `AccentColor` と `CellAccentColor` より先に効く。
+
+```xml
+<ks:SettingsView PickerAccentTextColor="#0A7E5A"
+                 PickerConfirmButtonColor="#0A7E5A"
+                 AndroidPickerConfirmButtonTextColor="#FFFFFF">
+  <ks:Section HeaderText="General">
+    <ks:PickerCell Title="Theme"
+                   ItemsSource="{Binding Themes}"
+                   SelectedIndex="{Binding ThemeIndex}"
+                   PageTitle="Select a theme" />
+  </ks:Section>
+</ks:SettingsView>
+```
+
+| プロパティ | 効く所 | 持つ platform |
+|---|---|---|
+| `PickerAccentTextColor` | 選択面の地に直接載る字 — 取消 (iOS 26 以降の記号の ✕ を含む)・「今日」・字だけで描かれる完了 / OK。Android はさらに、ホイールで選択中の行の字と、カレンダーの年の一覧の「今年」の字 | iOS / Android |
+| `PickerConfirmButtonColor` | 塗りで描かれる確定ボタンの塗り — Android のシート型の OK と、iOS で塗り丸 + ✓ で描かれる完了 | iOS / Android |
+| `AndroidPickerConfirmButtonTextColor` | Android の塗りの確定ボタンに載る字。未指定なら画面の `BackgroundColor` の色 | Android だけ (iOS は無視する) |
+
+3 つは互いに独立で、`PickerAccentTextColor` だけを指定しても確定の塗りは変わらない。未指定の部位は既定の色で描かれる — 多くはアクセントの色 (Cell の `AccentColor`、無ければ `CellAccentColor`) で、iOS のホイール型とカレンダー型は Cell の `AccentColor`、無ければ OS の tint を使う。「選ばれていること」を示す部位はアクセントの色のまま変わらない: 選択の印、ホイールの選択中の帯、カレンダーの選択日の塗りと今日の枠、選択中の年の塗り、日付の入力欄の枠、iOS の picker 本体の tint。
+
+iOS の完了は描き方を OS が決めるので、効くプロパティもそれで決まる。字だけで描かれるとき — iOS 26 より前、`DatePickerCell` のカレンダー型、Info.plist の `UIDesignRequiresCompatibility` を true にしたアプリの iOS 26 — は `PickerAccentTextColor`。塗り丸 + ✓ で描かれるとき — 上記以外の iOS 26 と、その設定によらない iOS 27 以降 — は `PickerConfirmButtonColor`。古い SDK でビルドしたアプリは iOS 26 では塗りの場合として扱われ、完了が字だけで描かれても効くのは `PickerConfirmButtonColor` になる。iOS 26 以降のホイール型の ✕ と「今日」は、`PickerAccentTextColor` を指定するまで OS 既定の字の色で描かれる。
+
+Android では、`DatePickerCell.AndroidButtonColor` が `Wheels` 形式のヘッダーの取消の字と OK の塗りに限って 2 つのプロパティより先に効く。OK の上の字・「今日」・ホイールの字・`Calendar` のダイアログには届かない。`Calendar` の年の一覧で今年が選択中の年でもあるときは、`PickerAccentTextColor` ではなく選択中の年の字の色で描かれる。
+
+`null` は未指定で、`AppThemeBinding` はほかの色プロパティと同じく使え、値を変えると、そのあとにユーザーが開く選択面から新しい色になる。
 
 ## ライト / ダーク外観に追随させる
 
@@ -106,6 +137,7 @@ Cell に載る他の色も書き方は同じ — `CellBase` のテキスト系�
 | 分類 | プロパティ |
 |---|---|
 | 色・挙動 | `SeparatorColor`、`SelectedColor`、`CellBackgroundColor`、`CellAccentColor`、`DisabledTextColor`、`CellPlaceholderColor`、`ScrollIndicatorVisible`、`RowHeight`、`HasUnevenRows` |
+| 選択面の色 | `PickerAccentTextColor`、`PickerConfirmButtonColor`、`AndroidPickerConfirmButtonTextColor` |
 | Header 書式 | `HeaderTextColor`、`HeaderBackgroundColor`、`HeaderFontFamily`、`HeaderFontSize`、`HeaderFontAttributes`、`HeaderHeight` |
 | Footer 書式 | `FooterTextColor`、`FooterBackgroundColor`、`FooterFontFamily`、`FooterFontSize`、`FooterFontAttributes` |
 | Cell タイトル既定 | `CellTitleColor`、`CellTitleFontFamily`、`CellTitleFontSize`、`CellTitleFontAttributes` |
@@ -140,6 +172,8 @@ Cell に載る他の色も書き方は同じ — `CellBase` のテキスト系�
   </ks:Section>
 </ks:SettingsView>
 ```
+
+Android では、`FontFamily` は端末が知っている書体名 (`monospace`・`serif` など) だけが効き、知らない名前は警告なしに既定の書体で描かれる。`ConfigureFonts` で付けた登録名も Android は知らないので、Android ではあてにしない (知らない名前が既定の書体になることは確認済みで、登録名を使う MAUI アプリでの表示は未確認)。`FontAttributes` (太字・斜体) と `FontSize` はどの書体にも重なる。Android で書体が届くのは、行の文字 (title / description / valueText / hintText)、text 形式の Header / Footer、行の値を引き継ぐ選択面。
 
 ## Cell の高さを決める
 

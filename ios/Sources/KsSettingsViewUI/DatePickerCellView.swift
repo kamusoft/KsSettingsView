@@ -107,7 +107,7 @@ internal final class DatePickerCellView: KsListCellBase, @MainActor KsCellRender
         self.preSelectedDate = dc.date
 
         // Wheels Toolbar 組み直し（Today ボタンの表示制御を含む）
-        rebuildWheelsToolbar(for: dc)
+        rebuildWheelsToolbar(for: dc, theme: theme)
 
         if dc.isEnabled {
             let handler: @Sendable () -> Void = { [weak self] in
@@ -168,6 +168,7 @@ internal final class DatePickerCellView: KsListCellBase, @MainActor KsCellRender
             pickerTitle: cell.pickerTitle,
             todayText: cell.todayText,
             accentColor: cell.accentColor,
+            pickerAccentTextColor: lastTheme?.pickerAccentTextColor,
             locale: localeProvider(),
             onDone: { [weak self] newDate in
                 self?.applyDoneDate(newDate, for: cell)
@@ -187,11 +188,13 @@ internal final class DatePickerCellView: KsListCellBase, @MainActor KsCellRender
 
     /// Wheels モード用 Toolbar を組み立て直して `embeddedField.inputAccessoryView` に紐づける。
     /// `todayText` 指定時に Today ボタンが Cancel と Done の間に追加される。
-    private func rebuildWheelsToolbar(for cell: DatePickerCell) {
+    private func rebuildWheelsToolbar(for cell: DatePickerCell, theme: Theme) {
         let built = EmbeddedPickerToolbar.build(
             title: cell.pickerTitle,
             todayText: cell.todayText,
             accentColor: cell.accentColor,
+            pickerAccentTextColor: theme.pickerAccentTextColor,
+            pickerConfirmButtonColor: theme.pickerConfirmButtonColor,
             cancelTarget: self,
             cancelAction: #selector(handleWheelsCancel),
             doneTarget: self,
@@ -378,6 +381,8 @@ internal final class DatePickerCellView: KsListCellBase, @MainActor KsCellRender
     internal func _simulateWheelsDone() { handleWheelsDone() }
     internal func _simulateWheelsCancel() { handleWheelsCancel() }
     internal func _simulateWheelsToday() { handleWheelsToday() }
+    /// テスト用: `.wheels` のホイールの上に出る Toolbar（`inputAccessoryView` に紐づけた現在の値）。
+    internal var _wheelsToolbar: UIToolbar? { embeddedField.inputAccessoryView as? UIToolbar }
     internal var _currentCalendarController: DatePickerCalendarSheetController? { currentCalendarController }
     internal func _registerCalendarControllerForTesting(_ controller: DatePickerCalendarSheetController) {
         currentCalendarController = controller

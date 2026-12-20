@@ -285,6 +285,33 @@ class DateCalendarRecreationTest {
         assertEquals("復元後の色ロールが提示時とずれている", before.colors, restored.colors)
     }
 
+    /**
+     * 再生成のあとに提示し直したカレンダーは、提示し直した時点の Theme の字の色で操作の文字を描く。
+     *
+     * 再生成前の選択面は開いた時点の色を持ったまま閉じられ、提示し直した選択面は組み直した
+     * View が受け取った Theme から色を解決し直す。
+     */
+    @Test
+    fun `再生成後に提示し直したカレンダーは提示し直した時点の Theme の字の色になる`() {
+        HostActivity.hostTheme = Theme(
+            cellAccentColor = Color(THEME_ACCENT),
+            pickerAccentTextColor = Color(PICKER_TEXT_BEFORE),
+        )
+        val ctrl = launch(rootOf(dateCell(todayText = "今日")))
+        val before = openDialog(HostActivity.settingsViews.single())
+        assertEquals(PICKER_TEXT_BEFORE, before.colors.actionText)
+
+        HostActivity.hostTheme = Theme(
+            cellAccentColor = Color(THEME_ACCENT),
+            pickerAccentTextColor = Color(PICKER_TEXT_AFTER),
+        )
+        recreate(ctrl, rootOf(dateCell(todayText = "今日")))
+
+        val restored = requireNotNull(shownDialog()) { "再生成後に選択面が提示されていない" }
+        assertEquals("提示し直したカレンダーが新しい Theme の字の色でない", PICKER_TEXT_AFTER, restored.colors.actionText)
+        assertEquals("強調色は字の色に引きずられない", THEME_ACCENT, restored.colors.accent)
+    }
+
     @Test
     fun `再生成後の選択面は現 Cell の範囲制限を反映する`() {
         val ctrl = launch(rootOf(dateCell()))
@@ -653,5 +680,11 @@ class DateCalendarRecreationTest {
         private const val THEME_BACKGROUND: Int = 0xFFF2EFE6.toInt()
         private const val THEME_ACCENT: Int = 0xFFFFBF00.toInt()
         private const val THEME_TEXT: Int = 0xFF555555.toInt()
+
+        /** 再生成前の Theme の選択面の字の色。 */
+        private const val PICKER_TEXT_BEFORE: Int = 0xFF8F6500.toInt()
+
+        /** 再生成までに適用した Theme の選択面の字の色。 */
+        private const val PICKER_TEXT_AFTER: Int = 0xFF00897B.toInt()
     }
 }

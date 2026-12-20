@@ -92,8 +92,8 @@ internal final class NumberPickerCellView: KsListCellBase, @MainActor KsCellRend
         pickerView.reloadAllComponents()
         pickerView.selectRow(initialIdx, inComponent: 0, animated: false)
 
-        // Toolbar を組み直し（accentColor / title / target-action は render 毎に最新化）
-        rebuildToolbar(for: np)
+        // Toolbar を組み直し（accentColor / Theme の選択面の色 / title / target-action は render 毎に最新化）
+        rebuildToolbar(for: np, theme: theme)
 
         // tapHandler の最新化
         if np.isEnabled {
@@ -109,11 +109,13 @@ internal final class NumberPickerCellView: KsListCellBase, @MainActor KsCellRend
     }
 
     /// Toolbar を組み立てて `embeddedField.inputAccessoryView` に紐づける。
-    private func rebuildToolbar(for cell: NumberPickerCell) {
+    private func rebuildToolbar(for cell: NumberPickerCell, theme: Theme) {
         let built = EmbeddedPickerToolbar.build(
             title: cell.pickerTitle,
             todayText: nil,
             accentColor: cell.accentColor,
+            pickerAccentTextColor: theme.pickerAccentTextColor,
+            pickerConfirmButtonColor: theme.pickerConfirmButtonColor,
             cancelTarget: self,
             cancelAction: #selector(handleCancel),
             doneTarget: self,
@@ -193,6 +195,8 @@ internal final class NumberPickerCellView: KsListCellBase, @MainActor KsCellRend
     }
     internal func _simulateDone() { handleDone() }
     internal func _simulateCancel() { handleCancel() }
+    /// テスト用: ホイールの上に出る Toolbar（`inputAccessoryView` に紐づけた現在の値）。
+    internal var _toolbar: UIToolbar? { embeddedField.inputAccessoryView as? UIToolbar }
     internal func _pickerTitle(forRow row: Int) -> String? {
         return self.pickerView(pickerView, titleForRow: row, forComponent: 0)
     }

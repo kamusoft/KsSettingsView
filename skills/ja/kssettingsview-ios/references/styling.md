@@ -64,6 +64,8 @@ KsSettingsView {
 | Section の Container | `sectionCornerRadius` | `CGFloat?` | `nil` |
 | Section の Container | `sectionBorderWidth` | `CGFloat?` | `nil` (Border なし) |
 | Section の Container | `sectionBorderColor` | `UIColor?` | `nil` |
+| 選択面 | `pickerAccentTextColor` | `UIColor?` | `nil` |
+| 選択面 | `pickerConfirmButtonColor` | `UIColor?` | `nil` |
 
 `cellTitleFontSize` は独立したサイズで、解決された title font の pointSize を上書きする。`headerFontSize` / `footerFontSize` も Header / Footer に対して同じ働きをする。3 つとも正の値のときだけ適用される。
 
@@ -209,9 +211,47 @@ EntryCell(
 )
 ```
 
+## 選択面のボタンに色を付ける
+
+`PickerCell`・`NumberPickerCell`・`TimePickerCell`・`DatePickerCell` が開く選択面には、`Theme` だけが持つ 2 つの色を指定できる。選択面の地に直接載る操作の字の色 `pickerAccentTextColor` と、塗り丸で描かれる確定ボタンの塗りの色 `pickerConfirmButtonColor` である。Cell や `CellStyle` に対応するフィールドは無い。
+
+```swift
+@State private var fontSize = 14
+
+let pickerTheme = Theme(
+    pickerAccentTextColor: .systemTeal,
+    pickerConfirmButtonColor: .systemOrange
+)
+
+KsSettingsView {
+    ksSection("Preferences") {
+        NumberPickerCell(
+            title: "Font size",
+            min: 10,
+            max: 30,
+            step: 1,
+            value: $fontSize,
+            unit: "pt"
+        )
+    }
+}
+.theme(pickerTheme)
+```
+
+ここで指定した色は、下の部位では Cell 固有の `accentColor` と `CellStyle.accentColor` より先に効く。`nil` のままにすると、その部位は従来どおりの色で描かれる。
+
+| フィールド | 効く部位 | `nil` のとき |
+|---|---|---|
+| `pickerAccentTextColor` | 取消・「今日」・字だけで描かれる完了のボタン | `PickerCell`: アクセントの色 (`accentColor` → `CellStyle.accentColor` → `Theme.cellAccentColor`)。ホイール型とカレンダー型: Cell の `accentColor`、無ければ OS 既定の tint。ただしカレンダー型の「今日」と、iOS 26 以降のホイールの上の取消と「今日」は、Cell の `accentColor` によらず OS 既定の色 |
+| `pickerConfirmButtonColor` | 塗り丸 + ✓ で描かれる完了の塗り (複数選択の `PickerCell` と、ホイールの上のツールバー) | `PickerCell`: アクセントの色。ホイール型: Cell の `accentColor`、無ければ OS 既定の tint |
+
+カレンダー型の完了は字だけで描かれ、`pickerAccentTextColor` が効く。複数選択の `PickerCell` とホイール型の完了は描き方を OS が決めるため、効くフィールドも OS で変わる。iOS 26 より前は字だけで描かれ、`pickerAccentTextColor` が効く。iOS 26 は塗り丸で描かれ、`pickerConfirmButtonColor` が効く。ただしアプリが Info.plist の `UIDesignRequiresCompatibility` を `true` にしていれば、完了は字だけに戻り `pickerAccentTextColor` が効く。iOS 27 以降はこの設定に関係なく塗り丸で描かれる。古い SDK でビルドしたアプリの iOS 26 は塗り丸の場合として扱うため、実際には字だけで描かれていても効くのは `pickerConfirmButtonColor` になる。塗り丸の中の ✓ の色は OS が決める。どの OS でも色を付けたいときは、2 つとも指定する。
+
+この 2 つでは変わらない部位もある: 選択した候補のチェックマーク、カレンダーの選択日と今日の枠、ホイールで選択中の行の字。`Theme` を変えたときの新しい色は、そのあとに開いた選択面から反映されるものとして扱う。
+
 ## Section の区切り方を切り替える (Classic の罫線 / Modern の角丸 Container)
 
-style は `KsSettingsViewStyle` で、Section の区切り方を選ぶ。`.classic` は Cell と Section の境界を罫線で引くだけで、Cell は画面の全幅に並ぶ。`.modern` は Section の Cell だけを角丸の Container にまとめ、Section Header / Footer はその Container の外側に置く。style を切り替えても内容と識別子は変わらない。
+style は `KsSettingsViewStyle` で、Section の区切り方を選ぶ。`.classic` は Cell と Section の境界を罫線で引くだけで、Cell は画面の全幅に並ぶ。`.modern` は Section の Cell だけを角丸の Container にまとめ、Section Header / Footer はその Container の外側に置く。style を切り替えても内容と識別子は変わらない。区切り線は OS のバージョンによらず 1 物理 pixel の太さで描かれる (設定 list と、`PickerCell` の候補行)。
 
 ```swift
 KsSettingsView {

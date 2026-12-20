@@ -1056,6 +1056,16 @@ interface KsBridgeTheme
     [NullAllowed]
     [Export("sectionBorderColor", ArgumentSemantic.Strong)]
     NSNumber SectionBorderColor { get; set; }
+
+    /// <summary>選択面の地に直接載る操作の文字色 (ARGB)</summary>
+    [NullAllowed]
+    [Export("pickerAccentTextColor", ArgumentSemantic.Strong)]
+    NSNumber PickerAccentTextColor { get; set; }
+
+    /// <summary>選択面の塗りで描かれる確定ボタンの塗りの色 (ARGB)</summary>
+    [NullAllowed]
+    [Export("pickerConfirmButtonColor", ArgumentSemantic.Strong)]
+    NSNumber PickerConfirmButtonColor { get; set; }
 }
 
 /// <summary>

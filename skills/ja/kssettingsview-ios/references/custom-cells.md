@@ -53,6 +53,25 @@ CustomCell(content: planName, showArrow: true, onTap: { openPlans() }) { name in
 
 `isEnabled: false` は Cell のタップと content 内部の操作の両方を抑止し、content 全体を淡色化する。iOS では VoiceOver が content を読み上げることがある。Android で無効な CustomCell content を読み上げ対象から外すのとは意図的な platform 差である。
 
+## content の中で後から現れる View に注意する
+
+iOS では、`content` の中で更新の後に初めて現れる View — たとえば `if` の中の View — が描かれないことがある。レイアウト上の場所は取られるが、何も描かれない。SwiftUI の宣言的ツリー (`KsSettingsView`) で状態を変えて行を更新する経路で起きる。既知の制限で、確認済みの回避策はまだ無い。更新で View を出し入れする行は、対応する OS で表示を確かめる。
+
+```swift
+@State private var showsNote = false
+
+CustomCell(content: showsNote) { visible in
+    VStack {
+        Text("Account")
+        if visible {
+            Text("Saved")
+        }
+    }
+}
+```
+
+この例では、`showsNote` が `true` になって現れる `Text("Saved")` が描かれないままになることがある。`showArrow` の矢印と組み込みの Cell はこの影響を受けない。
+
 ## カスタム Cell の高さを指定する
 
 Cell は既定で content の高さに追従する。`cellHeight` は Theme の可変高さが有効な間は最低高として働き、無効にすると固定高になる。カスタム Cell に効く `CellStyle` は背景色と高さだけで、文字色やフォントは効かない。`icon` modifier もここでは no-op である — `CustomCell` はアイコン領域を持たないため、画像は content の中に自分で描く。
