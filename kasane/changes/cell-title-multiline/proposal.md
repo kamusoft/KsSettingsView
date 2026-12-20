@@ -10,14 +10,14 @@ title を折り返せるようにするだけだと、`valueText` や入力欄�
 
 - `Theme` に `cellTitleWrapRatio` を足す (iOS / Android)。主行のうち title に割り当てる幅の比率 (0〜1)。既定は未指定で、未指定なら今の描画のまま (title と `valueText` は 1 行で、収まらない分を末尾省略)
 - 指定すると、title と `valueText` を省略せずに折り返す
-  - `valueText` も入力欄もない行: title が主行の全幅で折り返す
+  - `valueText` も入力欄もない行: title が主行の全幅 (スイッチや矢印の手前まで) で折り返す。比率の値は使わず、折り返す位置は比率で変わらない
   - title と `valueText` が 1 行に並ぶ行: 今と同じ
   - 1 行に並ばない行: 主行の幅を比率で title と `valueText` に分け、それぞれ折り返す。片方が使い切らない幅はもう片方が使う
   - 入力欄の行 (`EntryCell`): title の幅の上限を比率とし、入力欄に残りの幅を渡す。入力欄の文字は 1 行のまま
 - 比率は 0〜1 に丸め、非有限値は未指定として扱う。0 や 1 に近い値でも、title と値 (入力欄) のどちらにも主行の幅の 1 割は残す
 - 折り返した行の高さは、可変高さ (`hasUnevenRows` が true) なら内容に合わせて伸びる。表示中に文字の大きさ・幅・内容・`Theme` が変わったときも合い直す
 - Bridge (iOS / Android の `KsBridgeTheme`) と MAUI (`SettingsView.CellTitleWrapRatio`・`KsThemeSnapshot`・Binding・両 OS の Gateway) にも通す
-- 影響する能力: cell-types-basic / cell-types-input / settings-view-android-ui / settings-view-ios-ui / maui-bridge / maui-core
+- 影響する能力: settings-view-android-ui / settings-view-ios-ui / maui-bridge / maui-core
 - 蒸留時に反映: concepts `kasane/concepts/core/styling/cell-row-layout.md` — 比率を指定したときの主行の幅配分と、「title は単一行 + 末尾省略」の記述
 - 蒸留時に反映: concepts `kasane/concepts/core/styling/style-resolution.md` と `kasane/concepts/maui/api/maui-styling.md` — Theme の段だけの項目と、MAUI での名前
 - 蒸留時に反映: decisions core/ADR-0039 の昇格と、core/ADR-0026 の `amended-by`・index の注記

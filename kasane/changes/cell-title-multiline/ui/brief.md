@@ -26,4 +26,10 @@
 モックの余白と寸法は、今の実装 (`ios/Sources/KsSettingsViewUI/KsListCellBase.swift`、`android/kssettingsview/src/main/kotlin/jp/kamusoft/kssettingsview/ui/CellBaseLayout.kt`) と照合して描いた: iOS は行の余白が上下 6・左右 16、icon との間隔 16、行内の間隔 6、最低の高さ 48。Android は上下 4・左右 16、icon との間隔 16、title の右の余白 6、最低の高さ 60。icon の枠は両 OS とも 24。
 
 ## 承認モック
+mock/center.html を採用 (approved.png) — 2026-12-20 オーナー承認
 
+- `approved.png`: 文字の大きさ 標準 / `approved-row-large.png`: 大 / `approved-row-max.png`: 最大。どれも比率 0.7 で、左から iPhone の指定なし・iPhone の指定あり・Android の指定あり
+- 承認のときにオーナーと確認した点: 値のない行 (スイッチなど) は比率を使わず、Cell 級アクセサリの手前までの幅を全部使って折り返す。比率を変えても折り返す位置は変わらない
+- モックはブラウザの文字組みで描いている。折り返す文字の位置と、単語が幅に収まらないときの切れ方は、OS の文字組みに従う (照合の対象にしない)
+- 現行との照合 (lessons spec-review L-003): 左の列 (指定なし) の余白・間隔・最低の高さ・icon の枠・省略のしかたを、上の「デザイントークン参照」に挙げたソースと照合した
+- 採らなかった案: `first-line` (題と値を 1 行目でそろえる)
