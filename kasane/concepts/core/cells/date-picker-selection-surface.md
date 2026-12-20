@@ -75,16 +75,27 @@ Android `Material` 固有の契約 (カレンダーは「表示月」を持つ�
 
 ## Android カレンダーダイアログの配色
 
-Android の `Material` 形式は、4つの色ロールを Compose M3 `DatePicker` の公開の配色 API (`DatePickerColors`) と操作行へ写像して描画する ([android/ADR-0019](../../../decisions/android/0019-datepickercell-calendar-compose-datepicker.md))。カレンダー表示・テキスト入力の両モードが対象で、色ロールは4つ:
+Android の `Material` 形式は、5つの色ロールを Compose M3 `DatePicker` の公開の配色 API (`DatePickerColors`) と操作行へ写像して描画する ([android/ADR-0019](../../../decisions/android/0019-datepickercell-calendar-compose-datepicker.md))。カレンダー表示・テキスト入力の両モードが対象で、色ロールは5つ:
 
-- 背景 = `Theme.backgroundColor` — ダイアログ surface (カレンダー・年選択・テキスト入力の各面)
-- 強調 = `DatePickerCell.accentColor` → `CellStyle.accentColor` → `Theme.cellAccentColor` の3段解決 — 選択日の塗り・今日の枠・年選択の選択状態・入力欄の枠とキャレット・操作行 (キャンセル / 今日 / 確定) の文字
-- 通常文字 = 実効タイトル文字色 (`CellStyle.titleColor` → `Theme.cellTitleColor` → プラットフォーム既定) — ヘッダ・曜日・日付数字・年月表示・入力ラベル。範囲外 disabled は同色のアルファ減
-- アクセント上の文字 = アクセント色は不透明とは限らないため、背景色に重ねた後の実際の色を基準に、黒と白のうちコントラスト比が高い方を自動選択する — 選択日の数字・年選択の選択中文字
+| 色ロール | 解決 | 描く部位 |
+|---|---|---|
+| 背景 | `Theme.backgroundColor` | ダイアログ surface (カレンダー・年選択・テキスト入力の各面) |
+| 強調 | `DatePickerCell.accentColor` → `CellStyle.accentColor` → `Theme.cellAccentColor` の3段解決 | 選択日の塗り・今日の枠・年選択の選択中の年の塗り・入力欄の枠とキャレット |
+| 操作の文字 | `Theme.pickerAccentTextColor` → 強調 ([スタイルの所有と実効値解決](../styling/style-resolution.md#選択面の字と確定ボタンの色)) | 操作行 (キャンセル / 今日 / 確定) の文字・年選択の「今年」の文字 |
+| 通常文字 | 実効タイトル文字色 (`CellStyle.titleColor` → `Theme.cellTitleColor` → プラットフォーム既定) | ヘッダ・曜日・日付数字・年月表示・入力ラベル。範囲外 disabled は同色のアルファ減 |
+| アクセント上の文字 | 背景色に重ねた後の強調の実際の色を基準に、黒と白のうちコントラスト比が高い方を自動選択する (アクセント色は不透明とは限らないため) | 選択日の数字・年選択の選択中の年の文字 |
+
+`pickerAccentTextColor` を指定しなければ操作の文字は強調と同じ色になり、項目が無かったときと同じ見た目になる。確定できない状態の確定の文字は、操作の文字を背景に重ねて減光した色で、無効な選択日の塗りは強調を減光した色のまま別の値になる。「今年」が選択中の年でもあるときは、選択中の年の文字 (アクセント上の文字) で描かれる — どちらを優先するかは Material3 の `DatePicker` が決め、画面で確認した結果である。
 
 配色対応表に現れない細部 (文字選択ハンドル等) も、土台の Compose `ColorScheme` 自体を色ロールから導出することで色ロールの近傍に寄せる — Compose M3 既定色 (紫系) がダイアログ内で浮かない。既定に任せた部位もホスト非依存 (同梱テーマ経由で解決) であり、ホストテーマからの視覚隔離 ([android/ADR-0020](../../../decisions/android/0020-bundled-theme-always-wrap-host-independent.md)) を破らない。
 
-iOS の `accentColor` は埋め込み picker の `tintColor` と入力ツールバーへ適用され、ダイアログ全体の配色契約は Android 固有である ([入力 Cell](input-cells.md))。
+iOS の `accentColor` は埋め込み picker の `tintColor` と入力ツールバーへ適用され、ダイアログ全体の配色契約は Android 固有である ([入力 Cell](input-cells.md))。iOS のボタンの字は Theme の項目で上書きできる。`.wheels` のツールバーは NumberPickerCell と同じ規則 ([NumberPickerCell の選択面](number-picker-selection-surface.md) の「スタイル継承」。「今日」は取消と同じ扱い) で、`.calendar` のシートは次のとおり (塗りの完了を持たないので `pickerConfirmButtonColor` は効かない):
+
+| ボタン (`.calendar`) | 解決 |
+|---|---|
+| 取消・完了 | `Theme.pickerAccentTextColor` → `DatePickerCell.accentColor` → OS 既定の tint |
+| 今日 | `Theme.pickerAccentTextColor` → OS 既定の tint (`accentColor` は見ない) |
+| カレンダー本体 (選択日など) | `DatePickerCell.accentColor` → OS 既定 (Theme の項目は効かない) |
 
 ## Android カレンダーダイアログの回転復元
 
@@ -119,7 +130,7 @@ View 階層の状態保存は ID を持つ View にしか働かないため、`K
 - 操作ラベル: OS の公開文字列リソース (`android.R.string.ok` / `android.R.string.cancel`) — [NumberPickerCell の選択面](number-picker-selection-surface.md) と同じ方針
 - スナップ静止 (ホイールが候補位置で止まって初めてその候補が選択中になること) の意味論・候補領域の下スワイプが dismiss にならないこと・アクセシビリティ (系列ごとの選択中公開と前後候補アクション) も NumberPicker の選択面と同じ契約
 
-ヘッダーの確定・キャンセル操作の色は `DatePickerCell.androidButtonColor` が指定されていればそれを最優先し、未指定なら選択中候補の強調と同じ accent の3段解決 (`DatePickerCell.accentColor` → `CellStyle.accentColor` → `Theme.cellAccentColor`) に従う。`androidButtonColor` はこの `Spinner` ヘッダー専用で、`Material` のカレンダーダイアログには適用されない (操作行は常に accent の3段解決)。
+ヘッダーのキャンセルの文字と確定の塗りは、`DatePickerCell.androidButtonColor` が指定されていればそれを最優先し、未指定なら `Theme.pickerAccentTextColor` (キャンセル) / `Theme.pickerConfirmButtonColor` (確定の塗り) → accent の3段解決 (`DatePickerCell.accentColor` → `CellStyle.accentColor` → `Theme.cellAccentColor`) に従う。確定の上の文字・「今日」の文字・ホイールで選択中の行の文字には `androidButtonColor` は効かず、NumberPickerCell と同じ規則 ([NumberPickerCell の選択面](number-picker-selection-surface.md) の「スタイル継承」。「今日」の文字は `Theme.pickerAccentTextColor` → 3段解決で、枠は3段解決のまま) で描く。`androidButtonColor` はこの `Spinner` ヘッダー専用で、`Material` のカレンダーダイアログには適用されない (操作行は上の「操作の文字」の色ロール)。
 
 ## 保証すること
 
@@ -143,7 +154,7 @@ case の名前がずれる例: ホイール型は iOS `.wheels` ⇄ Android `Spi
 - **器**: 選択面を提示するコンテナ。挙動契約と切り離してプラットフォーム差・形式差を管理する単位
 - **閉じ切り**: プラットフォームが選択面の dismiss 完了として報告する時点 ([PickerCell の選択面](picker-selection-surface.md) と共通の語)
 - **系列**: Android Spinner の3連ホイールを構成する年・月・日の各ホイール
-- **色ロール**: ダイアログ内の部位を役割 (背景・強調・通常文字・アクセント上文字) で束ね、テーマ色を割り当てる単位
+- **色ロール**: ダイアログ内の部位を役割 (背景・強調・操作の文字・通常文字・アクセント上文字) で束ね、テーマ色を割り当てる単位
 
 ## 関連
 

@@ -95,6 +95,7 @@ internal final class PickerListViewController: UITableViewController {
         self.scrollIndicatorVisible = theme.scrollIndicatorVisible
         let resolvedAccentColor = cellAccentColor ?? effective.accentColor
         self.resolvedAccentColor = resolvedAccentColor
+        // Theme の選択面の色は Cell 固有の accentColor より先に効く (core/ADR-0038)
         self.cancelButtonColor = theme.pickerAccentTextColor ?? resolvedAccentColor
         self.doneButtonColor = theme.pickerConfirmButtonTint() ?? resolvedAccentColor
         self.onSingleDone = onSingleDone

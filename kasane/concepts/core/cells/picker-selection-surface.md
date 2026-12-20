@@ -63,6 +63,11 @@ timestamp: 2026-09-19
 | タップ時のハイライト | `Theme.selectedColor` |
 | 候補リストの縦スクロールバー | 選択面を開いた時点の `Theme.scrollIndicatorVisible` (既定 `true`)。表示中の選択面はその後の Theme 差し替えに追従せず、次に開いたときから新しい値に従う |
 | 選択印 (チェックマーク) | `PickerCell.accentColor` → `CellStyle.accentColor` → `Theme.cellAccentColor` の3段解決 |
+| 取消の字 (iOS 26 以降は記号の ✕) | `Theme.pickerAccentTextColor` → 選択印と同じ3段解決 |
+| 確定 (複数選択だけ) | Android の塗りと、iOS で塗り丸 + ✓ で描かれる完了の塗りは `Theme.pickerConfirmButtonColor` → 3段解決。iOS で字だけで描かれる完了は `Theme.pickerAccentTextColor` → 3段解決 (iOS のどのバージョン・設定でどちらに描かれるかは [スタイルの所有と実効値解決](../styling/style-resolution.md#選択面の字と確定ボタンの色) の表) |
+| 確定の塗りに載る字 (Android だけ) | `Theme.pickerConfirmButtonTextColor` → `Theme.backgroundColor` |
+
+取消と確定の Theme の項目は、指定されれば `PickerCell.accentColor` と `CellStyle.accentColor` より先に効く。選択印は Theme の項目の指定に関わらず3段解決のままである ([core/ADR-0038](../../../decisions/core/0038-picker-surface-colors-theme-only.md))。
 
 選択印は Checkbox / Radio の形をどちらのプラットフォームでも使わず、「accent 色の単純なチェックマーク」という見え方の意図を揃える。実現手段はプラットフォームごとに異なる (Android は既存の `KsSimpleCheckView` を再利用した Canvas 描画、iOS は UIKit 標準の `.checkmark` accessory に tint を適用)。
 
@@ -71,9 +76,11 @@ timestamp: 2026-09-19
 体験の同質性より OS 慣習を優先した、合意済みの設計判断による差で、解消対象ではない:
 
 - **操作ラベル**: Android は OS の公開文字列リソース (`android.R.string.ok` / `android.R.string.cancel`) を使い OS ローカライズに追従する (自前文字列を同梱しない)。iOS の「完了」と文言は揃わない
-- **ヘッダーの文字 (Android)**: キャンセルの文字は解決済み強調色。確定 (OK) ボタンは強調色で塗られるため、その上に載せる文字色は `Theme.backgroundColor` で描画する (輝度から白/黒を導出しない)。文字サイズは候補行の実効タイトルサイズからタイトル = +1sp、キャンセル / OK = −1sp で導出し、Theme のフォントサイズ指定に追従する
-- **ナビゲーションバー (iOS)**: Cancel / 完了ボタンの色は選択印と同一の解決済み強調色、タイトルの文字色は実効タイトル色。フォントサイズはシステム既定を維持する (Android のようなサイズ導出は持ち込まない)。バー背景は現在有効な appearance を引き継ぎ、タイトル文字色のみ差し替える — ページシート既定では背景が透過し、候補リストの実効セル背景色が透ける
-- **記号ボタン描画 (iOS、観測結果)**: iOS 26 時点の描画では `.cancel` / `.done` システムアイテムが記号ボタン (✕ / 塗り丸 + ✓) としてレンダリングされる。契約ではなく OS の描画観測であり、解決済み強調色はこの記号にも適用される
+- **ヘッダーの色 (Android)**: キャンセルの文字と確定 (OK) ボタンの塗りは解決済み強調色、塗りの上に載せる文字色は `Theme.backgroundColor` で描画する (輝度から白/黒を導出しない)。どれも Theme の選択面の項目で上書きできる (上表「スタイル継承」)
+- **ヘッダーの文字サイズ (Android)**: 候補行の実効タイトルサイズからタイトル = +1sp、キャンセル / OK = −1sp で導出し、Theme のフォントサイズ指定に追従する
+- **ナビゲーションバーの色 (iOS)**: Cancel / 完了ボタンは選択印と同一の解決済み強調色 (Theme の選択面の項目で上書きできる)、タイトルの文字色は実効タイトル色。バー背景は現在有効な appearance を引き継ぎ、タイトル文字色のみ差し替える — ページシート既定では背景が透過し、候補リストの実効セル背景色が透ける
+- **ナビゲーションバーの文字サイズ (iOS)**: システム既定を維持する (Android のようなサイズ導出は持ち込まない)
+- **記号ボタン描画 (iOS、観測結果)**: iOS 26 以降の描画では `.cancel` / `.done` システムアイテムが記号ボタン (✕ / 塗り丸 + ✓) としてレンダリングされ、iOS 26 より前と、互換の設定を有効にしたアプリの iOS 26 では字だけで描かれる。OS の描画観測で、契約ではない。tint は ✕ と完了の塗りに効き、✓ の色は OS が決める
 
 ## 保証すること
 
@@ -81,7 +88,7 @@ timestamp: 2026-09-19
 - 閉じ切り callback は確定 callback より後に、同じ値で1回だけ発火する — 順序が逆転すると、利用側が閉じ切り時に読むモデル値が確定前のものになる
 - 挙動契約 (callback タイミング・上限・拒否の触覚フィードバック・正規化しないこと) はプラットフォーム間で同一。器の違いは挙動契約に影響しない
 - 選択集合を選択面が正規化しない — `items` 更新途中の一時的な不整合で利用者データ (範囲外 index) を黙って失わないため
-- スタイル継承の解決は行タップから選択面を組み立てる提示経路の中で1回だけ行い、選択面が Theme を独自に再参照しない。ナビゲーションバー / ヘッダーの強調色は選択印と同じ解決済み値を共有する
+- スタイル継承の解決は行タップから選択面を組み立てる提示経路の中で1回だけ行い、選択面が Theme を独自に再参照しない。Theme の選択面の項目を指定しない限り、ナビゲーションバー / ヘッダーの強調色は選択印と同じ解決済み値を共有する。表示中の選択面は Theme の変更で描き直さず、次に開いたときから新しい値で描く
 
 ## してはいけないこと
 
@@ -103,3 +110,4 @@ timestamp: 2026-09-19
 - [android/ADR-0005](../../../decisions/android/0005-pickercell-selection-ui-bottom-sheet.md) — Android の器をボトムシートにした決定
 - [core/ADR-0029](../../../decisions/core/0029-pickercell-item-model-with-generic-edge-projection.md) — 候補を PickerItem 列にし副表示を選択面へ追加した決定
 - [core/ADR-0034](../../../decisions/core/0034-picker-selection-completed-after-dismiss.md) — 確定して閉じ切った後を値付きの callback で知らせる決定
+- [core/ADR-0038](../../../decisions/core/0038-picker-surface-colors-theme-only.md) — 選択面だけで使う色を Theme だけに置き、Cell 固有のアクセントの色より優先させる決定

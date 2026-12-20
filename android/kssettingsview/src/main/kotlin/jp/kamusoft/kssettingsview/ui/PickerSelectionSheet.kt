@@ -155,6 +155,7 @@ internal data class PickerSheetStyle(
             effective: EffectiveStyle,
         ): PickerSheetStyle {
             val accent = cellAccentColor.toArgbOrElse(effective.accentColor)
+            // Theme の選択面の色は Cell 固有の accentColor より先に効く (core/ADR-0038)
             val accentText = theme.pickerAccentTextColor.toArgbOrElse(accent)
             return PickerSheetStyle(
                 accentColor = accent,

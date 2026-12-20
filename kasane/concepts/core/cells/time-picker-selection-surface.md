@@ -57,7 +57,7 @@ Android の候補系列:
 
 iOS の埋め込み picker も時制は `is24Hour` で決まる。強制は hour cycle のみに作用させ、AM/PM 等の**表記の言語・地域は表示 Locale 由来を保つ** (`HourCycleLocale` が基準 Locale の hourCycle だけを差し替える)。
 
-スナップ静止 (ホイールが候補位置で止まって初めてその候補が選択中になる) の意味論・候補領域の下スワイプが dismiss にならないこと・アクセシビリティ (系列ごとの選択中公開と前後候補アクション)・操作ラベル (OS の公開文字列リソース) は [NumberPickerCell の選択面](number-picker-selection-surface.md) と同じ契約である。配色も既存シート系と同じ styling 解決に従う (ヘッダー操作・選択帯の強調 = accent の3段解決 `TimePickerCell.accentColor` → `CellStyle.accentColor` → `Theme.cellAccentColor`、シートの面 = `Theme.backgroundColor`)。
+スナップ静止 (ホイールが候補位置で止まって初めてその候補が選択中になる) の意味論・候補領域の下スワイプが dismiss にならないこと・アクセシビリティ (系列ごとの選択中公開と前後候補アクション)・操作ラベル (OS の公開文字列リソース) は [NumberPickerCell の選択面](number-picker-selection-surface.md) と同じ契約である。配色も既存シート系と同じ styling 解決に従う (ヘッダー操作・選択帯の強調 = accent の3段解決 `TimePickerCell.accentColor` → `CellStyle.accentColor` → `Theme.cellAccentColor`、シートの面 = `Theme.backgroundColor`)。取消・確定・選択中の行の字の色を Theme の項目 (`pickerAccentTextColor` など) で上書きする規則も NumberPickerCell と同じで、部位ごとの対応は [NumberPickerCell の選択面](number-picker-selection-surface.md) の「スタイル継承」にある。
 
 ## 構成変更・ホスト破棄の挙動 (Android)
 

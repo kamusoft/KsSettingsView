@@ -140,6 +140,7 @@ public data class Theme(
     val sectionBorderWidth: Dp? = null,
     val sectionBorderColor: Color = Color.Unspecified,
     val cellPlaceholderColor: Color = Color.Unspecified,
+    // 選択面の色は Theme だけに置き、Cell 固有と CellStyle の accentColor より優先する (core/ADR-0038)
     val pickerAccentTextColor: Color = Color.Unspecified,
     val pickerConfirmButtonColor: Color = Color.Unspecified,
     val pickerConfirmButtonTextColor: Color = Color.Unspecified,

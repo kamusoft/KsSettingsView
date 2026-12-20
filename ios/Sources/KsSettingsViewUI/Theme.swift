@@ -144,6 +144,7 @@ public struct Theme: Equatable, @unchecked Sendable {
     public let sectionBorderColor: UIColor?
 
     // MARK: - 選択面の文字と確定ボタン
+    // 選択面の色は Theme だけに置き、Cell 固有と CellStyle の accentColor より優先する (core/ADR-0038)
 
     /// PickerCell・NumberPickerCell・TimePickerCell・DatePickerCell の選択面で、地に直接載る
     /// ボタンの文字色。`nil` は未指定。

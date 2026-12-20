@@ -37,5 +37,6 @@
 | [0035](0035-date-time-display-follows-user-device-locale.md) | 日付・時刻の自動表示は OS で選択された言語・地域に従う | accepted | OS のアプリ単位言語設定を優先し、なければ端末全体の Locale を使う。Picker と Cell 右側値を揃え、localization 提供範囲だけには制限しない。 |
 | [0036](0036-explicit-id-wins-over-collection-key.md) | 宣言ツリーで明示 ID と collection key が同じ要素に付いたときは明示 ID を採用する | accepted (amends 0008) | ADR-0008 の解決順のうち、collection key と明示 ID の併用時の関係だけを置き換え、iOS / Android の現行実装 (明示 ID 優先) に合わせる。位置 fallback・DSL 専用 ForEach / forEach・ID 再束縛は ADR-0008 のまま。実装を key 優先へ戻す案と併用のエラー化は却下。 |
 | [0037](0037-scroll-control-handle-attached-to-host.md) | スクロール制御は KsCollectionView と同形の命令ハンドルを Host につないで提供し、Store を経由しない | accepted | 両 OS 同名の plain ハンドル (ID と両端への命令・未接続 no-op・反映後に実行) を UIKit Host / View Host につなぎ、宣言 UI は修飾子・引数で渡す。状態で渡す案 (AiForms の bool) と Store につなぐ案は却下。maui/ADR-0001 は状態の更新の原則で命令とは衝突しない。 |
+| [0038](0038-picker-surface-colors-theme-only.md) | 選択面だけで使う色は Theme だけに置き、指定されれば Cell 固有と CellStyle のアクセントの色より優先させる | accepted | 選択面の字・確定の塗り・塗りに載る字の色を `Theme` の項目としてだけ持ち (Bridge・MAUI も Theme のプロパティだけ)、指定すれば Cell 固有と CellStyle の `accentColor` より先に効く。`androidButtonColor` は最優先のまま、選択の印などはアクセントの色のまま。Cell 固有値・CellStyle・Theme のそれぞれに持たせる案は却下。 |
 
 番号は旧フラット時代の採番を温存 (採番規則は [../index.md](../index.md) を参照)。
