@@ -431,6 +431,7 @@ public class CellShapeTests
         Assert.That(view.CellPlaceholderColor, Is.Null);
         Assert.That(view.CellIconSize, Is.Null);
         Assert.That(view.CellIconRadius, Is.Null);
+        Assert.That(view.CellTitleWrapRatio, Is.Null);
         Assert.That(view.PickerAccentTextColor, Is.Null);
         Assert.That(view.PickerConfirmButtonColor, Is.Null);
         Assert.That(view.AndroidPickerConfirmButtonTextColor, Is.Null);
@@ -468,6 +469,29 @@ public class CellShapeTests
             {
                 Assert.That(type.GetProperty(name), Is.Null, $"{type.Name}.{name}");
             }
+        }
+    }
+
+    /// <summary>
+    /// 折り返しの比率は Theme の段だけに置き、どの Cell とその写し、Cell 個別スタイルの写しにも項目を持たない。
+    /// </summary>
+    [Test]
+    public void TitleWrapRatioIsExposedByThemeOnly()
+    {
+        Type[] cellSideTypes = typeof(CellBase).Assembly.GetTypes()
+            .Where(static type => typeof(CellBase).IsAssignableFrom(type)
+                || typeof(KsCellSnapshot).IsAssignableFrom(type)
+                || type == typeof(KsCellStyleSnapshot))
+            .ToArray();
+
+        Assert.That(cellSideTypes, Does.Contain(typeof(LabelCell)));
+        Assert.That(cellSideTypes, Does.Contain(typeof(KsPickerCellSnapshot)));
+        foreach (Type type in cellSideTypes)
+        {
+            Assert.That(
+                type.GetProperties().Select(static property => property.Name),
+                Has.None.Contains("WrapRatio"),
+                type.Name);
         }
     }
 

@@ -447,6 +447,15 @@ public class SettingsView : View
         default(double?),
         propertyChanged: static (bindable, _, _) => ((SettingsView)bindable).ApplyTheme());
 
+    /// <summary><see cref="CellTitleWrapRatio"/> のバッキングプロパティ。</summary>
+    /// <remarks>値の検証は行わない。範囲の外の値や NaN の扱いは Native の描画時に決まる。</remarks>
+    public static readonly BindableProperty CellTitleWrapRatioProperty = BindableProperty.Create(
+        nameof(CellTitleWrapRatio),
+        typeof(double?),
+        typeof(SettingsView),
+        default(double?),
+        propertyChanged: static (bindable, _, _) => ((SettingsView)bindable).ApplyTheme());
+
     /// <summary><see cref="SectionMargin"/> のバッキングプロパティ。</summary>
     /// <remarks>
     /// 値の検証は行わない。負の成分や過大な値の正規化は Native の描画時に行われる。
@@ -895,6 +904,46 @@ public class SettingsView : View
     }
 
     /// <summary>
+    /// Title と ValueText が 1 行に並ばない行で、Title に割り当てる幅の比率 (0〜1)。null で指定なし。
+    /// </summary>
+    /// <remarks>
+    /// <para>
+    /// 指定すると、Title も ValueText も省略せずに折り返す。null のときは、どちらも 1 行で描き、
+    /// 収まらない分は末尾を省略する。指定したときの幅の使い方は行によって変わる。
+    /// </para>
+    /// <list type="bullet">
+    /// <item><description>
+    /// Title と ValueText が 1 行に並ぶ行: 比率を使わず、null のときと同じに並べる。
+    /// </description></item>
+    /// <item><description>
+    /// 並ばない行: アイコンと、スイッチや矢印などを除いた幅を、比率で Title と ValueText に分ける。
+    /// 片方が使い切らない幅は、もう片方が使う。
+    /// </description></item>
+    /// <item><description>
+    /// ValueText を持たない行 (空文字を含む): 比率の値に関わらず、スイッチや矢印などの手前まで
+    /// 全部の幅を Title が使う。
+    /// </description></item>
+    /// <item><description>
+    /// <see cref="EntryCell"/>: 比率は Title の幅の上限になり、残りの幅を入力欄が使う。入力欄は折り返さない。
+    /// </description></item>
+    /// </list>
+    /// <para>
+    /// 描画には 0.1〜0.9 に丸めた値を使う。0 や 1 を指定しても、Title と値のどちらも消えない。
+    /// NaN と無限大は指定なしとして扱う。
+    /// </para>
+    /// <para>
+    /// <see cref="HasUnevenRows"/> が true なら、行は折り返した文字が全部見える高さに伸びる。false の
+    /// 固定の高さでは、折り返しても行は伸びないので、収まる高さを <see cref="RowHeight"/> に指定する。
+    /// <see cref="CustomCell"/> には効かない。
+    /// </para>
+    /// </remarks>
+    public double? CellTitleWrapRatio
+    {
+        get => (double?)GetValue(CellTitleWrapRatioProperty);
+        set => SetValue(CellTitleWrapRatioProperty, value);
+    }
+
+    /// <summary>
     /// Section (ヘッダ・Cell の箱・フッタを一体とした表示単位) の外側余白。null で Native 既定。
     /// </summary>
     /// <remarks>
@@ -1226,6 +1275,7 @@ public class SettingsView : View
         CellPlaceholderColor = KsWireValues.Color(CellPlaceholderColor),
         CellIconSize = CellIconSize,
         CellIconRadius = CellIconRadius,
+        CellTitleWrapRatio = CellTitleWrapRatio,
         SectionMarginTop = KsWireValues.MarginTop(SectionMargin),
         SectionMarginLeading = KsWireValues.MarginLeading(SectionMargin),
         SectionMarginBottom = KsWireValues.MarginBottom(SectionMargin),

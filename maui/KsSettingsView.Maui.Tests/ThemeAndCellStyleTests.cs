@@ -449,6 +449,65 @@ public class ThemeAndCellStyleTests
         Assert.That(scope.Gateway.Theme, Is.EqualTo(new KsThemeSnapshot()));
     }
 
+    // ---- Title と ValueText の折り返しの比率 ----
+
+    /// <summary>
+    /// 接続前に指定した折り返しの比率は、範囲の外の値と非有限値も含めて、変えずに接続時の Theme の写しとして届く。
+    /// </summary>
+    [TestCase(0.7)]
+    [TestCase(0.0)]
+    [TestCase(1.0)]
+    [TestCase(-0.5)]
+    [TestCase(1.5)]
+    [TestCase(double.NaN)]
+    [TestCase(double.PositiveInfinity)]
+    public void CellTitleWrapRatioIsCarriedByThemeAsIs(double ratio)
+    {
+        SettingsView view = new() { CellTitleWrapRatio = ratio };
+
+        GatewayScope scope = GatewayScope.Connect(view);
+
+        Assert.That(
+            scope.All<GatewayCall.SetTheme>().Last().Theme,
+            Is.EqualTo(new KsThemeSnapshot { CellTitleWrapRatio = ratio }));
+    }
+
+    /// <summary>指定しない折り返しの比率は Theme でも未指定のまま運ばれる。</summary>
+    [Test]
+    public void UnspecifiedCellTitleWrapRatioIsCarriedAsUnspecified()
+    {
+        SettingsView view = new();
+
+        GatewayScope scope = GatewayScope.Connect(view);
+
+        Assert.That(
+            scope.All<GatewayCall.SetTheme>().Last().Theme.CellTitleWrapRatio,
+            Is.Null);
+    }
+
+    /// <summary>
+    /// 表示中に折り返しの比率を指定し、別の値に変え、null に戻すと、そのつど変えた値の写しが Theme の適用に渡る。
+    /// </summary>
+    [Test]
+    public void CellTitleWrapRatioChangesWhileConnectedAreApplied()
+    {
+        SettingsView view = new();
+        GatewayScope scope = GatewayScope.Connect(view).Reset();
+
+        view.CellTitleWrapRatio = 0.7;
+        view.CellTitleWrapRatio = 0.4;
+        view.CellTitleWrapRatio = null;
+
+        Assert.That(
+            scope.All<GatewayCall.SetTheme>().Select(static call => call.Theme),
+            Is.EqualTo(new[]
+            {
+                new KsThemeSnapshot { CellTitleWrapRatio = 0.7 },
+                new KsThemeSnapshot { CellTitleWrapRatio = 0.4 },
+                new KsThemeSnapshot(),
+            }));
+    }
+
     // ---- 表示中の色プロパティの変更 ----
 
     /// <summary>表示中に設定したタイトル色は、その Cell だけの置き換えとして色ごと届く。</summary>

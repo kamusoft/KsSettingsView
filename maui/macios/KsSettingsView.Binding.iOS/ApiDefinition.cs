@@ -1019,6 +1019,11 @@ interface KsBridgeTheme
     [Export("cellIconRadius", ArgumentSemantic.Strong)]
     NSNumber CellIconRadius { get; set; }
 
+    /// <summary>title と valueText を折り返すときの、title に割り当てる幅の比率</summary>
+    [NullAllowed]
+    [Export("cellTitleWrapRatio", ArgumentSemantic.Strong)]
+    NSNumber CellTitleWrapRatio { get; set; }
+
     /// <summary>
     /// Section 単位の外側余白の上成分 (pt)。余白の 4 成分は全体で 1 つの指定として扱い、
     /// 1 つでも未指定なら余白全体が未指定になる。

@@ -4,3 +4,5 @@
 - 蒸留時に反映: concepts の iOS の Cell の描画 — 横向きなどのセーフエリアの分は、行の高さを測った後に届くことがある。折り返す行は、測ったときと幅が違えば測り直しを求める
 - 蒸留時に反映: concepts/core/styling/cell-row-layout.md — Android で比率を指定した行の幅は、bind ではなく測る時点で決める (主行の幅は icon とアクセサリで変わり、bind の時点では決まらないため)
 - 蒸留時に反映: concepts/core/styling/cell-row-layout.md — Android の比率で分ける行は、title の代入が毎回測り直しを求める動きに頼っている。title の同値の代入を省くと、値だけの変更で幅が合わなくなる
+- 蒸留時に反映: concepts/maui/api/maui-styling.md — 比率は丸めずに native へ渡し、範囲の外の値と非有限値の扱いは native が決める
+- 蒸留時に反映: handbook/maui/integration-host-verification.md — Info.plist だけを変えた差分ビルドでは、アプリの中の Info.plist が更新されないことがある。bin と obj を捨てて作り直す
