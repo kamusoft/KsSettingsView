@@ -98,8 +98,10 @@ iOS (`ios/Sources/KsSettingsViewUI/`):
 
 ## 未決の論点
 
-- iOS のホイール型のツールバーの完了が、iOS 26 以降で塗りとして描かれるか。実装の最初に Simulator で確認する
-- iOS で ✓ の色を指定できるか。できなければ `pickerConfirmButtonTextColor` は iOS に持たせない
+なし。探索の時点で残っていた次の 2 点は、提案の前に Simulator で実測して決まった (2026-12-20。画像は `evidence/spike-ios-*.png`、結果は `ui/brief.md`)。
+
+- iOS のホイール型のツールバーの完了は、iOS 26 以降では塗りで描かれる。`pickerConfirmButtonColor` が効く
+- iOS の ✓ の色は OS が決める。`pickerConfirmButtonTextColor` は iOS に持たせない
 
 ## UI 素材 (ui/references/ の一覧と注釈)
 
