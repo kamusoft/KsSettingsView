@@ -58,6 +58,18 @@ KsAppKMP の次のリリース (字の色の指定を含む) に、この指定�
 - 並ばない行では、題と値をそれぞれ折り返す。片方が余らせた幅は、もう片方が使う (2026-12-20)
 - 指定しないアプリの見た目は変えない (起票の条件)
 - 値のない行は、題が行の幅いっぱいで折り返す。分け方は Cell の種類ではなく、値や入力欄があるかで決める (Switch・Checkbox・Radio も `valueText` を持てるため)
+- 名前は `cellTitleWrapRatio` (MAUI は `CellTitleWrapRatio`)。0.7 なら題の取り分が 7 割 (2026-12-20、オーナー)。KsDialogs の `proportionalWidth` にそろえる案は、KsDialogs を使わない利用者に伝わらないため採らない。`valueText` も折り返すことは名前では伝えず、説明文の先頭に書く (`cellTitleValueWrapRatio` は「題の値」とも読め、どちらの取り分か迷うため採らない)
+
+次の項目は、起票の条件と今の契約から決めた (2026-12-20。提案とモックを見せるときにオーナーに伝える)。
+
+- 値のない行の折り返しも、この 1 つの指定で有効にする。指定しないアプリの見た目を変えないために何かの指定が要り、名前に Wrap が入るので題が折り返すことは想像できる。別の指定を足すと、値のある行でどちらが効くかの説明が要る
+- `Theme` だけに置き、`CellStyle` には置かない。起票のとおりアプリが使うのは画面全体の指定だけで、`CellStyle` は必要になれば互換を保って足せる (core/ADR-0038 と同じ考え方)
+- 未指定は `nil` / `null`。0 より小さい値は 0、1 より大きい値は 1 として扱い、非有限値は未指定として扱う。0 や 1 に近い値でも、題と値のどちらにも主行の幅の 1 割は残す (1 を「値のない行を折り返したいだけ」の意味で指定した画面で、値が消えたり 1 文字ずつ縦に並んだりしないようにする)
+- 固定の高さの行 (`hasUnevenRows` が false) でも折り返す。行は伸びないので、収まる高さを利用者が指定する。今の `description` と同じ契約
+- 入力欄の行 (`EntryCell`) も対象にする。題の上限を割合とし、入力欄に残りの幅を渡す。入力欄の文字は 1 行のまま
+- 選択のシートの行・シートの題・補足の文字 (hint)・`CustomCell` は対象にしない。起票の条件に無く、主行の幅配分とは別の描画のため
+- 折り返した行では、題と値を互いの縦の中央でそろえるかどうかをモックで決める
+
 - 蒸留時に反映: concepts `kasane/concepts/core/styling/cell-row-layout.md` — 主行の幅配分と、題の「単一行 + 末尾省略」の記述に、割合を指定したときの決まりを足す
 - 蒸留時に反映: decisions core/ADR-0026 — `amended-by: 0039` と index の一部改訂の注記
 
@@ -71,12 +83,7 @@ KsAppKMP の次のリリース (字の色の指定を含む) に、この指定�
 
 ## 未決の論点
 
-- プロパティの名前。前例: KsDialogs の `proportionalWidth` / `proportionalHeight` (0〜1 の割合を表す公開名)、KsSettingsView の Theme の `cellTitle*` (`cellTitleColor`・`cellTitleFont`・`cellTitleFontSize`)
-- 値のない行の折り返しを、この 1 つのプロパティの指定で有効にするか、別の指定を持つか
-- Theme だけに置くか、`CellStyle` にも置くか
-- 選択のシートの行と補足の文字 (hint) も対象にするか
-- `hasUnevenRows` が false の固定の高さの行での扱い
-- 0・1 と範囲の外の値の扱い
+なし (題と値の縦のそろえ方はモックで決める)
 
 ## UI 素材 (ui/references/ の一覧と注釈)
 
@@ -84,6 +91,6 @@ KsAppKMP の次のリリース (字の色の指定を含む) に、この指定�
 
 見た目の例: `../Remorica/kasane/changes/renewal-ui-foundation/ui/mock/approved-settings-light.png` (2 行に折り返した行がある)
 
-## 変更級の推奨: S / M / L (理由)
+## 変更級の推奨: M
 
-未判定
+公開 API の小さな追加 (iOS / Android の `Theme`、Bridge、MAUI に 1 項目) と、主行の幅配分の追加。見た目が変わるのでモックの承認を取る。先例 `kasane/changes/archive/2026-12-20-picker-sheet-text-color/` (Theme の項目を両 OS・Bridge・MAUI に通す) も M。
