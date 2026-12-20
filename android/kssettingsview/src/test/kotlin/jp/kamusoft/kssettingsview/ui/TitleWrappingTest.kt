@@ -1,5 +1,6 @@
 package jp.kamusoft.kssettingsview.ui
 
+import android.content.pm.ApplicationInfo
 import android.graphics.Bitmap
 import android.graphics.Canvas
 import android.graphics.Rect
@@ -264,7 +265,53 @@ class TitleWrappingTest {
         assertEquals("title と値は縦の中央でそろう", centerY(row.title), centerY(row.value), 0.5f)
         assertVerticallyCentered(row.icon, row)
         assertVerticallyCentered(row.accessory, row)
+    }
+
+    /** 折り返した値は、行の始まりがそろい、最も長い行が trailing の端に届く。 */
+    @Test
+    fun `折り返した値は行の始まりがそろいかたまりが trailing 側に寄る`() {
+        // 1 行に 1 語しか入らず、どの行も値の列の幅に届かない値。行の長さには差を付ける。
+        val value = "Synchronize connections\nWi-Fi"
+        val row = Host(listOf(LabelCell(title = LONG_TITLE, valueText = value)), theme(0.6)).row(0)
+        assertWrapped(row.value)
+        assertBlock(row.value, startsAtLeft = true)
+    }
+
+    /** 1 行に収まる値は、並ぶ行でも title を折り返した行でも trailing の端に付く。 */
+    @Test
+    fun `1 行の値は trailing の端に付く`() {
+        for (title in listOf("通信", LONG_TITLE)) {
+            val value = Host(listOf(LabelCell(title = title, valueText = "オン")), theme(0.5)).row(0).value
+            val (_, end) = inkExtents(value).single()
+            assertTrue("$title 右の余白", contentWidth(value) - 1 - end <= value.textSize * 0.5f)
+        }
+    }
+
+    /** 左から右へ並べる画面に、右から左へ書く文字の値を出すと、行の始まりの右端が trailing の端に付く。 */
+    @Test
+    fun `画面と逆向きに書く値は行の始まりが trailing の端にそろう`() {
+        declareRtlSupport()
+        val row = Host(listOf(LabelCell(title = LONG_TITLE, valueText = RTL_VALUE)), theme(0.6)).row(0)
+        assertWrapped(row.value)
+        assertEquals(
+            "前提: 値の段落は右から左",
+            Layout.DIR_RIGHT_TO_LEFT,
+            row.value.layout.getParagraphDirection(0),
+        )
         assertEachLineAligned(row.value, CellTitleAlignment.END)
+    }
+
+    /** 右から左へ並べる画面では、行の始まりが右、trailing の端が左になる。 */
+    @Test
+    fun `右から左へ並べる画面では折り返した値の向きが逆になる`() {
+        declareRtlSupport()
+        activity.container.layoutDirection = View.LAYOUT_DIRECTION_RTL
+        // 1 行に 1 語しか入らず、どの行も値の列の幅に届かない値。
+        val value = "האלחוטית האלחוטית האלחוטית"
+        val row = Host(listOf(LabelCell(title = LONG_TITLE, valueText = value)), theme(0.7)).row(0)
+        assertTrue("前提: 値の列が左にある", row.value.left < row.title.left)
+        assertWrapped(row.value)
+        assertBlock(row.value, startsAtLeft = false)
     }
 
     @Test
@@ -738,6 +785,14 @@ class TitleWrappingTest {
         cellTitleWrapRatio = ratio,
     )
 
+    /**
+     * 利用側のアプリが右から左の表示への対応（`android:supportsRtl`）を宣言した状態にする。宣言が無い
+     * アプリでは、OS が View の向きと文字の揃え方の指定をどちらも無視する。
+     */
+    private fun declareRtlSupport() {
+        activity.applicationInfo.flags = activity.applicationInfo.flags or ApplicationInfo.FLAG_SUPPORTS_RTL
+    }
+
     /** 設定画面を Activity に載せ、Store から一覧の実際の経路で行を描かせる。 */
     private inner class Host(cells: List<Cell>, theme: Theme, private val height: Int = 3000) {
         private val store = SettingsRootStore(
@@ -899,19 +954,12 @@ class TitleWrappingTest {
 
     /** 実際に描いた画像で、各行の文字の左右の余白が揃え方のとおりかを確かめる。 */
     private fun assertEachLineAligned(view: TextView, alignment: CellTitleAlignment) {
-        val layout = view.layout
-        val bitmap = Bitmap.createBitmap(view.width, view.height, Bitmap.Config.ARGB_8888)
-        view.draw(Canvas(bitmap))
         // 字形の左右の空きの分を許す。
         val tolerance = view.textSize * 0.5f
         var sawSlack = false
-        for (line in 0 until layout.lineCount) {
-            val inked = (0 until contentWidth(view)).filter { x ->
-                (layout.getLineTop(line) until layout.getLineBottom(line)).any { y -> bitmap.getPixel(x, y) ushr 24 > 60 }
-            }
-            assertTrue("行 $line に文字が描かれている", inked.isNotEmpty())
-            val left = inked.first().toFloat()
-            val right = (contentWidth(view) - 1 - inked.last()).toFloat()
+        inkExtents(view).forEachIndexed { line, (start, end) ->
+            val left = start.toFloat()
+            val right = (contentWidth(view) - 1 - end).toFloat()
             sawSlack = sawSlack || left + right > view.textSize * 2
             when (alignment) {
                 CellTitleAlignment.START -> assertTrue("行 $line 左の余白 $left", left <= tolerance)
@@ -920,6 +968,33 @@ class TitleWrappingTest {
             }
         }
         assertTrue("余白のある行がないと揃え方の検証にならない", sawSlack)
+    }
+
+    /** 各行の始まりがそろい、最も長い行が反対側の端に届くことを、実際に描いた画像で確かめる。 */
+    private fun assertBlock(view: TextView, startsAtLeft: Boolean) {
+        val last = contentWidth(view) - 1
+        // 行の始まりから測った、文字の始まりと終わり。
+        val extents = inkExtents(view).map { (left, right) -> if (startsAtLeft) left to right else last - right to last - left }
+        // 字形の左右の空きの分を許す。
+        val tolerance = view.textSize * 0.5f
+        val starts = extents.map { it.first }
+        assertTrue("行の始まり $starts", starts.max() - starts.min() <= tolerance)
+        assertTrue("trailing の端 $extents", last - extents.maxOf { it.second } <= tolerance)
+        assertTrue("前提: かたまりを寄せる余白がある $starts", starts.min() > tolerance)
+    }
+
+    /** View を画像に描き、行ごとの文字の左端と右端（px）を返す。 */
+    private fun inkExtents(view: TextView): List<Pair<Int, Int>> {
+        val layout = view.layout
+        val bitmap = Bitmap.createBitmap(view.width, view.height, Bitmap.Config.ARGB_8888)
+        view.draw(Canvas(bitmap))
+        return (0 until layout.lineCount).map { line ->
+            val inked = (0 until contentWidth(view)).filter { x ->
+                (layout.getLineTop(line) until layout.getLineBottom(line)).any { y -> bitmap.getPixel(x, y) ushr 24 > 60 }
+            }
+            assertTrue("行 $line に文字が描かれている", inked.isNotEmpty())
+            inked.first() to inked.last()
+        }
     }
 
     // MARK: - Helper: 行の形の判定
@@ -948,5 +1023,8 @@ class TitleWrappingTest {
         const val DEFAULT_WIDTH = 360
         const val LONG_TITLE = "毎日決まった時刻に学習のお知らせを受け取って、まだ終えていない復習を思い出せるようにする"
         const val LONG_VALUE = "自宅の無線ネットワーク home-network-5G-extended を使って同期する"
+
+        /** 右から左へ書く文字 (ヘブライ文字) の長い値。 */
+        const val RTL_VALUE = "הסנכרון מתבצע רק ברשת האלחוטית הביתית"
     }
 }

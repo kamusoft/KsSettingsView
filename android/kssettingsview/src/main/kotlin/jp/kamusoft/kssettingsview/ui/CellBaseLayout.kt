@@ -88,7 +88,7 @@ internal class CellBaseViews(
     val contentRow: MainRowLayout,
     val titleView: TextView,
     val descriptionView: TextView,
-    val valueTextView: TextView,
+    val valueTextView: WrappedValueTextView,
     val accessoryHolder: FrameLayout,
     val hintTextView: TextView,
 ) {
@@ -253,7 +253,7 @@ internal fun buildCellBaseViews(ctx: Context): CellBaseViews {
         visibility = View.GONE
     }
 
-    val valueTextView = TextView(ctx).apply {
+    val valueTextView = WrappedValueTextView(ctx).apply {
         id = View.generateViewId()
         // 既定配分: valueText は主行の残り幅を占め、収まらない分を末尾省略する（core/ADR-0026）。
         // 残り幅が 0 なら表示幅も 0 になる。
@@ -531,6 +531,9 @@ internal fun applyTitleWrapping(views: CellBaseViews, ratio: Float?) {
         if (view.isSingleLine == wraps) view.isSingleLine = !wraps
         view.ellipsize = ellipsize
     }
+    // 折り返した値は、行の始まりをそろえたまま、文字のかたまりを trailing 側へ寄せる。
+    views.valueTextView.gravity = if (wraps) Gravity.START else Gravity.END
+    views.valueTextView.gathersAtEnd = wraps
     views.contentRow.titleWrapRatio = ratio
 }
 

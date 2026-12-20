@@ -136,7 +136,7 @@ internal func applyCellBaseLayout(
     let titleWrapRatio = effective.titleWrapRatio
     var arrangedValueLabel: UILabel?
     if let valueText = valueLabelText, titleWrapRatio == nil || !valueText.isEmpty {
-        let valueLabel = UILabel()
+        let valueLabel = titleWrapRatio == nil ? UILabel() : WrappedValueLabel()
         valueLabel.text = valueText
         valueLabel.font = effective.valueTextFont
         valueLabel.textColor = valueTextColor

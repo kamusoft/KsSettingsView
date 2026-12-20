@@ -1,5 +1,6 @@
 # Deviation: cell-title-multiline
 
+- iOS / Android の title と valueText の幅の分け方と折り返し: spec では「`valueText` は trailing 側にそろえ、折り返した各行も trailing 側にそろえる」→ 指示により、折り返した値は行の始まりをそろえ、文字のかたまり (最も長い行) を trailing の端に付ける。1 行に収まる値は spec のとおり trailing 側にそろえる。理由: 折り返す値は長い文が多く、行の始まりがそろうほうが読みやすい。比較の図は `ui/references/value-line-alignment.png` (2026-12-20)
 - 蒸留時に反映: concepts の iOS の Cell の描画 — 主行の折り返しでは、label が自動で決める折り返しの幅に頼らず、幅を明示する (前回の幅が残り、行の幅が戻った後に文字が切れるため)
 - 蒸留時に反映: concepts の iOS の Cell の描画 — 横向きなどのセーフエリアの分は、行の高さを測った後に届くことがある。折り返す行は、測ったときと幅が違えば測り直しを求める
 - 蒸留時に反映: concepts/core/styling/cell-row-layout.md — Android で比率を指定した行の幅は、bind ではなく測る時点で決める (主行の幅は icon とアクセサリで変わり、bind の時点では決まらないため)

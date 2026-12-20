@@ -377,6 +377,7 @@ internal class KsListCellBase: UICollectionViewListCell {
             setTitleWidth(titleWidth)
             setWrappingWidth(titleWidth, of: titleLabel)
             setWrappingWidth(available - titleWidth, of: valueLabel)
+            alignLineStarts(of: valueLabel)
         case .field:
             let titleNaturalWidth = Self.naturalWidth(of: titleLabel)
             let split = MainRowWidthSplit.betweenTitleAndField(
@@ -427,6 +428,15 @@ internal class KsListCellBase: UICollectionViewListCell {
     private func setWrappingWidth(_ width: CGFloat, of label: UILabel) {
         guard label.preferredMaxLayoutWidth != width else { return }
         label.preferredMaxLayoutWidth = width
+    }
+
+    /// 折り返した値の各行を、画面の向きに合わせて行の始まりの側にそろえる。文字のかたまりを trailing 側へ
+    /// 寄せるのは `WrappedValueLabel` が行う。
+    private func alignLineStarts(of label: UILabel) {
+        let alignment: NSTextAlignment =
+            contentStack.effectiveUserInterfaceLayoutDirection == .rightToLeft ? .right : .left
+        guard label.textAlignment != alignment else { return }
+        label.textAlignment = alignment
     }
 
     /// 行の幅から、icon 枠・Cell 級アクセサリ・余白を除いた主行の幅を求める。

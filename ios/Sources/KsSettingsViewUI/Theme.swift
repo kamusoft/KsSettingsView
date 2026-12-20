@@ -298,13 +298,22 @@ public struct Theme: Equatable, @unchecked Sendable {
             && uiColorEqualOptional(lhs.cellPlaceholderColor, rhs.cellPlaceholderColor)
             && lhs.cellIconSize == rhs.cellIconSize
             && lhs.cellIconRadius == rhs.cellIconRadius
-            && lhs.cellTitleWrapRatio == rhs.cellTitleWrapRatio
+            && titleWrapRatioEqual(lhs.cellTitleWrapRatio, rhs.cellTitleWrapRatio)
             && lhs.sectionMargin == rhs.sectionMargin
             && lhs.sectionCornerRadius == rhs.sectionCornerRadius
             && lhs.sectionBorderWidth == rhs.sectionBorderWidth
             && uiColorEqualOptional(lhs.sectionBorderColor, rhs.sectionBorderColor)
             && uiColorEqualOptional(lhs.pickerAccentTextColor, rhs.pickerAccentTextColor)
             && uiColorEqualOptional(lhs.pickerConfirmButtonColor, rhs.pickerConfirmButtonColor)
+    }
+
+    /// 折り返しの比率の等価判定。NaN どうしは等しいとみなす。
+    ///
+    /// `Double` の `==` のままでは NaN を持つ `Theme` が自分自身とも等しくならず、同じ `Theme` の適用を
+    /// 省く判定が効かない。Store を監視する SwiftUI の画面では、適用と再評価が止まらなくなる。
+    private static func titleWrapRatioEqual(_ lhs: Double?, _ rhs: Double?) -> Bool {
+        if let lhs, let rhs, lhs.isNaN, rhs.isNaN { return true }
+        return lhs == rhs
     }
 }
 

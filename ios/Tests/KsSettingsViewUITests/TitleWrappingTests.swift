@@ -18,6 +18,8 @@ import KsSettingsViewTestSupport
 final class TitleWrappingTests: XCTestCase {
 
     private static let longTitle = "毎日決まった時刻に学習のお知らせを受け取って、まだ終えていない復習を思い出せるようにする"
+    /// 1 行に 1 語しか入らず、どの行も値の列の幅に届かない値。行の長さには差を付ける。
+    private static let longWordsValue = "Synchronize connections\nWi-Fi"
     private static let longValue = "自宅の無線ネットワーク home-network-5G-extended を使って同期する"
     private static let veryLongTitle = longTitle + longTitle
 
@@ -181,7 +183,7 @@ final class TitleWrappingTests: XCTestCase {
         }
     }
 
-    /// どちらも長い行は、分ける幅を比率で分けて両方を折り返す。値の各行は trailing 側にそろう。
+    /// どちらも長い行は、分ける幅を比率で分けて両方を折り返す。
     func test_どちらも長い行は比率で分けて折り返す() throws {
         for ratio in [0.3, 0.7] {
             let row = standaloneRow(
@@ -201,15 +203,42 @@ final class TitleWrappingTests: XCTestCase {
         }
     }
 
-    /// 折り返した値の各行は trailing 側にそろう。
-    func test_折り返した値の各行はtrailing側にそろう() throws {
+    /// 折り返した値は、行の始まりがそろい、最も長い行が trailing の端に届く。
+    func test_折り返した値は行の始まりがそろいかたまりがtrailing側に寄る() throws {
         let row = standaloneRow(
-            LabelCell(title: Self.veryLongTitle, valueText: "自宅の無線ネットワークを使って同期する"),
+            LabelCell(title: Self.veryLongTitle, valueText: Self.longWordsValue),
             theme: makeTheme(ratio: 0.6)
         )
         let value = try XCTUnwrap(valueLabel(row))
         assertWrapped(value)
-        assertEachLine(of: value, isAlignedTo: .right)
+        assertBlock(of: value, startsAtLeft: true)
+    }
+
+    /// 1 行に収まる値は、並ぶ行でも title を折り返した行でも trailing の端に付く。
+    func test_1行の値はtrailingの端に付く() throws {
+        for title in ["通信", Self.veryLongTitle] {
+            let row = standaloneRow(LabelCell(title: title, valueText: "オン"), theme: makeTheme(ratio: 0.5))
+            let value = try XCTUnwrap(valueLabel(row))
+            let line = try XCTUnwrap(inkExtents(value).first)
+            XCTAssertEqual(value.frame.maxX, row.contentStack.bounds.maxX, accuracy: 0.5)
+            XCTAssertLessThanOrEqual(value.bounds.width - line.maxX, value.font.pointSize * 0.4)
+        }
+    }
+
+    /// 右から左へ並べる画面では、行の始まりが右、trailing の端が左になる。
+    func test_右から左へ並べる画面では折り返した値の向きが逆になる() throws {
+        let row = standaloneRow(
+            LabelCell(title: Self.veryLongTitle, valueText: Self.longWordsValue),
+            theme: makeTheme(ratio: 0.6)
+        )
+        row.contentStack.semanticContentAttribute = .forceRightToLeft
+        row.setNeedsLayout()
+        selfSize(row, width: 320)
+
+        let value = try XCTUnwrap(valueLabel(row))
+        XCTAssertLessThan(value.frame.minX, row.titleLabel.frame.minX, "前提: 値の列が左にある")
+        assertWrapped(value)
+        assertBlock(of: value, startsAtLeft: false)
     }
 
     /// 値が取り分より短い行では、余った幅を title が使う。
@@ -810,6 +839,27 @@ final class TitleWrappingTests: XCTestCase {
             }
         }
         XCTAssertTrue(sawSlack, "余白のある行がないと揃え方の検証にならない", file: file, line: line)
+    }
+
+    /// 各行の始まりがそろい、最も長い行が反対側の端に届くことを、実際に描いた画像で確かめる。
+    private func assertBlock(
+        of label: UILabel, startsAtLeft: Bool,
+        file: StaticString = #filePath, line: UInt = #line
+    ) {
+        let lines = inkExtents(label)
+        XCTAssertEqual(lines.count, lineCount(label), "描かれた行の数", file: file, line: line)
+        // 行の始まりから測った、文字の始まりと終わり。
+        let width = label.bounds.width
+        let extents = startsAtLeft ? lines : lines.map { (width - $0.maxX, width - $0.minX) }
+        let starts = extents.map(\.0), ends = extents.map(\.1)
+        guard let firstStart = starts.min(), let lastStart = starts.max(), let end = ends.max() else {
+            return XCTFail("文字が描かれていない", file: file, line: line)
+        }
+        // 字形の左右の空きの分を許す。
+        let tolerance = label.font.pointSize * 0.4
+        XCTAssertLessThanOrEqual(lastStart - firstStart, tolerance, "行の始まり", file: file, line: line)
+        XCTAssertLessThanOrEqual(width - end, tolerance, "trailing の端", file: file, line: line)
+        XCTAssertGreaterThan(firstStart, tolerance, "前提: かたまりを寄せる余白がある", file: file, line: line)
     }
 
     /// label を画像に描き、行ごとの文字の左端と右端を返す。

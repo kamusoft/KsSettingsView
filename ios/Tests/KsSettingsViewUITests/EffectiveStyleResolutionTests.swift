@@ -412,6 +412,14 @@ final class EffectiveStyleResolutionTests: XCTestCase {
         XCTAssertEqual(Theme(cellTitleWrapRatio: 0.7), Theme(cellTitleWrapRatio: 0.7))
     }
 
+    /// NaN を持つ Theme も自分自身と等しい。等しくないと、同じ Theme の適用を省く判定が効かない。
+    func test_cellTitleWrapRatio_NaNどうしのThemeは等しい() {
+        XCTAssertEqual(Theme(cellTitleWrapRatio: .nan), Theme(cellTitleWrapRatio: .nan))
+        XCTAssertNotEqual(Theme(cellTitleWrapRatio: .nan), Theme())
+        XCTAssertNotEqual(Theme(cellTitleWrapRatio: .nan), Theme(cellTitleWrapRatio: 0.7))
+        XCTAssertNotEqual(Theme(cellTitleWrapRatio: 0.7), Theme(cellTitleWrapRatio: .nan))
+    }
+
     /// 描画に使う値だけを 0.1〜0.9 へ丸め、Theme は渡された値をそのまま保持する。
     func test_cellTitleWrapRatio_範囲の外は端へ丸めThemeの値は変えない() {
         let cases: [(specified: Double, effective: CGFloat)] = [
