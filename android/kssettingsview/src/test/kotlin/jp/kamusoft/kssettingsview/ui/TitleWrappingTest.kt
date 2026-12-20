@@ -233,6 +233,30 @@ class TitleWrappingTest {
         }
     }
 
+    /** 1 行に並ぶ行の値は、指定しないときと同じ画素に描く。 */
+    @Test
+    fun `1 行に並ぶ行の値は指定しないときと同じ位置に描かれる`() {
+        // ヘブライ文字は、テスト環境でも幅に端数が出る。端数の扱いの違いを見るために入れる。
+        val cells = listOf("オン", "1,234.5 km", "Wi-Fi הביתית", "Wi-Fi הסנכרון", "末尾の空白  ")
+            .mapIndexed { index, text -> LabelCell(id = "$index", title = "通信", valueText = text) }
+        val plain = Host(cells, theme(null))
+        val host = Host(cells, theme(0.7))
+        for (width in listOf(320, 333, 390)) {
+            plain.layout(width)
+            host.layout(width)
+            assertTrue(
+                "前提: 端数のある幅の値がある",
+                cells.indices.any { host.row(it).value.layout.getLineRight(0) % 1f != 0f },
+            )
+            for (position in cells.indices) {
+                assertTrue(
+                    "${cells[position].valueText} 幅 $width",
+                    draw(plain.row(position)).sameAs(draw(host.row(position))),
+                )
+            }
+        }
+    }
+
     /** 自然な幅の和が分ける幅にちょうど収まる幅では分けず、1px 狭いと分ける。 */
     @Test
     fun `ちょうど収まる幅を境に分け方が切り替わる`() {

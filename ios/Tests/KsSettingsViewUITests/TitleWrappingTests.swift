@@ -183,6 +183,19 @@ final class TitleWrappingTests: XCTestCase {
         }
     }
 
+    /// 1 行に並ぶ行の値は、指定しないときと同じ画素に描く。
+    func test_1行に並ぶ行の値は指定しないときと同じ位置に描かれる() throws {
+        for text in ["オン", "Wi-Fi", "1,234.5 km", "12:30", "末尾の空白  "] {
+            for width in [320.0, 333.0, 390.0] {
+                let cell = LabelCell(title: "通信", valueText: text)
+                let plain = try XCTUnwrap(valueLabel(standaloneRow(cell, theme: makeTheme(ratio: nil), width: width)))
+                let value = try XCTUnwrap(valueLabel(standaloneRow(cell, theme: makeTheme(ratio: 0.7), width: width)))
+                XCTAssertEqual(value.bounds.size, plain.bounds.size, "\(text) 幅 \(width)")
+                XCTAssertEqual(drawnImage(value), drawnImage(plain), "\(text) 幅 \(width)")
+            }
+        }
+    }
+
     /// どちらも長い行は、分ける幅を比率で分けて両方を折り返す。
     func test_どちらも長い行は比率で分けて折り返す() throws {
         for ratio in [0.3, 0.7] {
@@ -212,6 +225,30 @@ final class TitleWrappingTests: XCTestCase {
         let value = try XCTUnwrap(valueLabel(row))
         assertWrapped(value)
         assertBlock(of: value, startsAtLeft: true)
+    }
+
+    /// 空白の位置で折れる値も、見える文字が trailing の端に届く。行末の空白の分だけ離れない。
+    func test_空白で折れる値も見える文字がtrailingの端に届く() throws {
+        var sawTrailingSpace = false
+        // 右端との比較に字形の右の空きが混ざらないよう、行が欧文の文字で終わる値を使う。
+        for text in ["日, 月, 火, 水, 木, 金", "Use device settings"] {
+            for width in stride(from: 300.0, through: 400.0, by: 10) {
+                let row = standaloneRow(
+                    CommandCell(title: Self.veryLongTitle, valueText: text), theme: makeTheme(ratio: 0.7), width: width
+                )
+                let value = try XCTUnwrap(valueLabel(row) as? WrappedValueLabel)
+                assertWrapped(value, "\(text) 幅 \(width)")
+                sawTrailingSpace = sawTrailingSpace || lineFragments(value).dropLast().contains {
+                    (text as NSString).substring(with: $0.range).hasSuffix(" ")
+                }
+                let end = try XCTUnwrap(inkExtents(value).map(\.maxX).max())
+                // 右揃えで描いたときの、見える文字の右端と比べる。
+                value.blockEdge = nil
+                let expected = try XCTUnwrap(inkExtents(value).map(\.maxX).max())
+                XCTAssertEqual(end, expected, accuracy: 1, "\(text) 幅 \(width)")
+            }
+        }
+        XCTAssertTrue(sawTrailingSpace, "前提: 行末に空白が残る折れ方がある")
     }
 
     /// 1 行に収まる値は、並ぶ行でも title を折り返した行でも trailing の端に付く。
@@ -860,6 +897,12 @@ final class TitleWrappingTests: XCTestCase {
         XCTAssertLessThanOrEqual(lastStart - firstStart, tolerance, "行の始まり", file: file, line: line)
         XCTAssertLessThanOrEqual(width - end, tolerance, "trailing の端", file: file, line: line)
         XCTAssertGreaterThan(firstStart, tolerance, "前提: かたまりを寄せる余白がある", file: file, line: line)
+    }
+
+    /// label を画面と同じ細かさで描いた画像。
+    private func drawnImage(_ label: UILabel) -> Data? {
+        let renderer = UIGraphicsImageRenderer(bounds: label.bounds)
+        return renderer.image { label.layer.render(in: $0.cgContext) }.pngData()
     }
 
     /// label を画像に描き、行ごとの文字の左端と右端を返す。

@@ -376,8 +376,12 @@ internal class KsListCellBase: UICollectionViewListCell {
             }
             setTitleWidth(titleWidth)
             setWrappingWidth(titleWidth, of: titleLabel)
-            setWrappingWidth(available - titleWidth, of: valueLabel)
-            alignLineStarts(of: valueLabel)
+            let valueWidth = available - titleWidth
+            setWrappingWidth(valueWidth, of: valueLabel)
+            // 割り切れる幅が、浮動小数点の誤差で折り返しと判定されないようにする。
+            let isSingleLine = valueNaturalWidth <= valueWidth + 0.001
+                && valueLabel.text?.contains(where: \.isNewline) != true
+            gatherLines(of: valueLabel, isSingleLine: isSingleLine)
         case .field:
             let titleNaturalWidth = Self.naturalWidth(of: titleLabel)
             let split = MainRowWidthSplit.betweenTitleAndField(
@@ -430,13 +434,12 @@ internal class KsListCellBase: UICollectionViewListCell {
         label.preferredMaxLayoutWidth = width
     }
 
-    /// 折り返した値の各行を、画面の向きに合わせて行の始まりの側にそろえる。文字のかたまりを trailing 側へ
-    /// 寄せるのは `WrappedValueLabel` が行う。
-    private func alignLineStarts(of label: UILabel) {
-        let alignment: NSTextAlignment =
-            contentStack.effectiveUserInterfaceLayoutDirection == .rightToLeft ? .right : .left
-        guard label.textAlignment != alignment else { return }
-        label.textAlignment = alignment
+    /// 折り返した値の文字のかたまりを、画面の向きに合わせて trailing 側へ寄せる。1 行の値は寄せない。
+    private func gatherLines(of label: UILabel, isSingleLine: Bool) {
+        guard let label = label as? WrappedValueLabel else { return }
+        let trailingEdge: CGRectEdge =
+            contentStack.effectiveUserInterfaceLayoutDirection == .rightToLeft ? .minXEdge : .maxXEdge
+        label.blockEdge = isSingleLine ? nil : trailingEdge
     }
 
     /// 行の幅から、icon 枠・Cell 級アクセサリ・余白を除いた主行の幅を求める。

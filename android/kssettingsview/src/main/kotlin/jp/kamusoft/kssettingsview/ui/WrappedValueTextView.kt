@@ -5,7 +5,6 @@ import android.content.Context
 import android.graphics.Canvas
 import android.view.View
 import android.widget.TextView
-import kotlin.math.ceil
 import kotlin.math.floor
 
 /**
@@ -40,14 +39,19 @@ internal class WrappedValueTextView(context: Context) : TextView(context) {
         canvas.restoreToCount(saved)
     }
 
-    /** 文字のかたまりを trailing 側の端まで動かす量（px）。行末の空白は幅に数えない。 */
+    /**
+     * 文字のかたまりを trailing 側の端まで動かす量（px）。行末の空白は幅に数えない。
+     *
+     * 端数は `Gravity.END` で描くときの OS の計算と同じに切り捨て、1 行の値の位置を、折り返しの指定が
+     * ない行とそろえる。
+     */
     private fun offsetToEnd(): Int {
         val layout = layout ?: return 0
         val lines = 0 until layout.lineCount
         return if (layoutDirection == View.LAYOUT_DIRECTION_RTL) {
             -floor(lines.minOf(layout::getLineLeft)).toInt().coerceAtLeast(0)
         } else {
-            (layout.width - ceil(lines.maxOf(layout::getLineRight)).toInt()).coerceAtLeast(0)
+            (layout.width - lines.maxOf(layout::getLineRight).toInt()).coerceAtLeast(0)
         }
     }
 }

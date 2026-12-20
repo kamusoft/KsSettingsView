@@ -7,3 +7,5 @@
 - 蒸留時に反映: concepts/core/styling/cell-row-layout.md — Android の比率で分ける行は、title の代入が毎回測り直しを求める動きに頼っている。title の同値の代入を省くと、値だけの変更で幅が合わなくなる
 - 蒸留時に反映: concepts/maui/api/maui-styling.md — 比率は丸めずに native へ渡し、範囲の外の値と非有限値の扱いは native が決める
 - 蒸留時に反映: handbook/maui/integration-host-verification.md — Info.plist だけを変えた差分ビルドでは、アプリの中の Info.plist が更新されないことがある。bin と obj を捨てて作り直す
+- 蒸留時に反映: concepts/core/styling/cell-row-layout.md — 折り返した値の行の始まりの側は、iOS は画面の向き、Android は段落の書字方向で決まる。画面と逆向きに書く文字の値 (右から左の画面の英語、左から右の画面のヘブライ語など) では、そろう側が両 OS で違う。画面と同じ向きの文字では同じになる
+- 蒸留時に反映: concepts/core/styling/cell-row-layout.md — 折り返した値は、label の幅を縮めずに描く位置だけを trailing 側へ寄せる (幅を縮めると折り返しが計算し直され、行の分かれ方と高さが測ったときと変わりうるため)
