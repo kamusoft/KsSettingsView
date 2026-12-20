@@ -171,7 +171,7 @@ EntryCell(
 )
 ```
 
-パスワード欄なら `isPassword = true`、数値欄なら `keyboardType = InputType.TYPE_CLASS_NUMBER` を渡す。`textAlignment` は入力テキストの揃えを `CellTitleAlignment` (`START` / `CENTER` / `END`) で決め、既定は `END`。`placeholderColor` は placeholder の文字色を決める。未指定なら `CellStyle.placeholderColor` → `Theme.cellPlaceholderColor` → OS 既定の順で解決し、OS 既定はそれ自体がダークモードに追従する。
+パスワード欄なら `isPassword = true`、数値欄なら `keyboardType = InputType.TYPE_CLASS_NUMBER` を渡す。`textAlignment` は入力テキストの揃えを `CellTitleAlignment` (`START` / `CENTER` / `END`) で決め、既定は `END`。`placeholderColor` は placeholder の文字色を決める。未指定なら `CellStyle.placeholderColor` → `Theme.cellPlaceholderColor` → OS 既定の順で解決し、OS 既定はそれ自体がダークモードに追従する。入力中の文字と placeholder は valueText の書体と大きさで描かれる (valueText の font が無ければ title の字)。伏せ字のパスワードの行は書体が等幅のままで、大きさだけが従う。
 
 フォーカス中の入力欄は自身のテキストの所有者になる。同じ Cell への内容更新は入力中の文字列を差し替えず、フォーカスを失った時点で最後に供給された値へ再同期する。callback の overload (`text` に `String`、変更通知に `onTextChanged`) を使う場合は受け取った値を Cell へ戻すこと。戻さないとフォーカスが外れた瞬間に表示が巻き戻る。単一行では Enter を「完了」として扱いキーボードを閉じる (フォーカスは維持)。Enter で改行したい場合は `keyboardType` に `InputType.TYPE_TEXT_FLAG_MULTI_LINE` を含める。
 
@@ -289,6 +289,8 @@ NumberPickerCell(
 ```
 
 シートのタイトルは `pickerTitle` で指定でき、未指定なら Cell の `title` が使われる。`TimePickerCell` と `DatePickerCell` も同名の引数を持つ。
+
+選択面の操作の文字とホイールで選択中の行の文字の色は `Theme.pickerAccentTextColor`、塗りの確定ボタンの塗りと文字の色は `Theme.pickerConfirmButtonColor` / `Theme.pickerConfirmButtonTextColor` で指定できる。それぞれがどこに効くかは [styling.md](styling.md) を参照。
 
 ## 時刻を選ぶ
 

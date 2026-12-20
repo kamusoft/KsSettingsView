@@ -136,6 +136,16 @@ store.updateAccessory(
 )
 ```
 
+Header / Footer に置いた UIKit の view は、Root でも Section でも、view 自身の大きさが変わっても領域の高さは自動では変わらない。要求を出して初めて追従する。view の内在サイズを無効化してから、その領域の再計測を要求する。SwiftUI の内容は要求なしで追従する。
+
+```swift
+footerLabel.text = "Signed in as hanako, on the Pro plan"
+footerLabel.invalidateIntrinsicContentSize()
+store.invalidateAccessoryMeasurement(target: .rootFooter)
+```
+
+ここで `footerLabel` は、`KsAnyView.uiKit` のファクトリが作った Label である。要求は大きさが変わった領域ごとに 1 回ずつ出す。測り直す範囲は、iOS 18 以降は指定した領域だけで、iOS 17 以前は一覧全体になる。大きさが変わったのに要求を出していないほかの Header / Footer も、一緒に測り直されることがある。どちらでも大きさの変わっていない領域の高さは変わらず、固定高さの領域は何も変わらない。
+
 Root accessory は `SettingsRoot` の一部ではない。UIKit Controller の `rootHeader` / `rootFooter` に設定するか、[styling.md](styling.md) の Store 更新経路で target に指定する。Controller の view load 前に届いた値は初回表示のために保持されるが、後から Store snapshot だけで復元される値ではない。
 
 ## 実行中に Theme を切り替える

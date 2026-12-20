@@ -28,7 +28,7 @@ The screen-wide values live on `SettingsView` as individual properties.
 </ks:SettingsView>
 ```
 
-`BackgroundColor` is the backdrop of the list, `CellBackgroundColor` is the default background of a cell - one is never derived from the other. `HeaderBackgroundColor` and `FooterBackgroundColor` fill the text-form section and root header and footer areas on both platforms. They default to transparent, so an unset value lets the list backdrop show through; a header or footer view is styled by that view and is not painted by these properties. `CellPlaceholderColor` is the default placeholder text color of every `EntryCell`; a cell overrides it with `PlaceholderColor`, and leaving both unset keeps the OS default placeholder color, which adapts to dark mode on its own.
+`BackgroundColor` is the backdrop of the list, `CellBackgroundColor` is the default background of a cell - one is never derived from the other. `HeaderBackgroundColor` and `FooterBackgroundColor` fill the text-form section and root header and footer areas on both platforms. They default to transparent, so an unset value lets the list backdrop show through; a header or footer view is styled by that view and is not painted by these properties. `CellPlaceholderColor` is the default placeholder text color of every `EntryCell`; a cell overrides it with `PlaceholderColor`, and leaving both unset keeps the OS default placeholder color, which adapts to dark mode on its own. `SeparatorColor` colors the separators, which are drawn one physical pixel thick on both iOS and Android (on iOS, a line the library cannot identify keeps the OS thickness).
 
 `ScrollIndicatorVisible` controls the vertical scrollbar of the settings list and the candidate list opened by `PickerCell`. It defaults to visible when left unset, and a theme change applies while the screen is shown without rebuilding rows or moving the scroll position. Wheel surfaces and lists inside `CustomCell` or a header/footer view are separate content and are not affected.
 
@@ -49,6 +49,37 @@ Interactive cells add `AccentColor` for the color of their control - the switch 
 ```xml
 <ks:SwitchCell Title="Push notifications" On="True" AccentColor="#34C759" />
 ```
+
+## Color the text and confirm button of the picker surfaces
+
+The selection surfaces of `PickerCell`, `NumberPickerCell`, `TimePickerCell`, and `DatePickerCell` take their cancel / confirm colors from three `SettingsView` properties. There is no per-cell or `CellStyle`-level counterpart. A color you set here wins over the cell's own `AccentColor` and over `CellAccentColor`.
+
+```xml
+<ks:SettingsView PickerAccentTextColor="#0A7E5A"
+                 PickerConfirmButtonColor="#0A7E5A"
+                 AndroidPickerConfirmButtonTextColor="#FFFFFF">
+  <ks:Section HeaderText="General">
+    <ks:PickerCell Title="Theme"
+                   ItemsSource="{Binding Themes}"
+                   SelectedIndex="{Binding ThemeIndex}"
+                   PageTitle="Select a theme" />
+  </ks:Section>
+</ks:SettingsView>
+```
+
+| Property | Colors | Platforms |
+|---|---|---|
+| `PickerAccentTextColor` | Text drawn directly on the surface: Cancel (including the ✕ symbol on iOS 26 and later), Today, and a Done / OK drawn as text only. On Android also the text of the selected wheel row and "this year" in the calendar year list | iOS, Android |
+| `PickerConfirmButtonColor` | The fill of a confirm button drawn as a filled shape: the Android sheet OK and the iOS Done drawn as a filled circle with a check | iOS, Android |
+| `AndroidPickerConfirmButtonTextColor` | The text on that filled Android confirm button; unset, it uses the screen's `BackgroundColor` | Android only (iOS ignores it) |
+
+The three are independent: setting `PickerAccentTextColor` alone does not change the confirm fill. Each part keeps its own default while its property is unset - mostly the accent color (the cell's `AccentColor`, then `CellAccentColor`); the iOS wheel and calendar forms use the cell's `AccentColor` and otherwise the OS tint. The marks that show what is selected stay on the accent color: the check marks, the wheel selection band, the calendar's selected-day fill and today outline, the selected-year fill, the outline of the date input field, and the tint of the iOS picker itself.
+
+On iOS, the OS decides how Done is drawn, so which property applies depends on it. It is text only - `PickerAccentTextColor` - before iOS 26, in the calendar form of `DatePickerCell`, and on iOS 26 for an app whose Info.plist sets `UIDesignRequiresCompatibility` to true. It is a filled circle with a check - `PickerConfirmButtonColor` - on iOS 26 otherwise and on iOS 27 and later regardless of that setting. An app built with an older SDK is treated as the filled case on iOS 26 even if Done is drawn as text, so `PickerConfirmButtonColor` is the property that applies there. On iOS 26 and later the ✕ and Today of the wheel forms use the OS default text color until you set `PickerAccentTextColor`.
+
+On Android, `DatePickerCell.AndroidButtonColor` wins over both properties for the Cancel text and the OK fill in the header of the `Wheels` form only; it does not reach the text on OK, Today, the wheel text, or the `Calendar` dialog. In the `Calendar` year list, when this year is also the selected year, it is drawn in the selected-year text color instead of `PickerAccentTextColor`.
+
+`null` means unset, `AppThemeBinding` works as on the other color properties, and a change applies from the next surface the user opens.
 
 ## Follow the light and dark appearance
 
@@ -106,6 +137,7 @@ The screen-wide defaults live on `SettingsView` and the per-cell overrides on `C
 | Category | Properties |
 |---|---|
 | Colors and behavior | `SeparatorColor`, `SelectedColor`, `CellBackgroundColor`, `CellAccentColor`, `DisabledTextColor`, `CellPlaceholderColor`, `ScrollIndicatorVisible`, `RowHeight`, `HasUnevenRows` |
+| Picker surface colors | `PickerAccentTextColor`, `PickerConfirmButtonColor`, `AndroidPickerConfirmButtonTextColor` |
 | Header format | `HeaderTextColor`, `HeaderBackgroundColor`, `HeaderFontFamily`, `HeaderFontSize`, `HeaderFontAttributes`, `HeaderHeight` |
 | Footer format | `FooterTextColor`, `FooterBackgroundColor`, `FooterFontFamily`, `FooterFontSize`, `FooterFontAttributes` |
 | Cell title defaults | `CellTitleColor`, `CellTitleFontFamily`, `CellTitleFontSize`, `CellTitleFontAttributes` |
@@ -140,6 +172,8 @@ Fonts are exposed as three separate properties per text slot, screen-wide and pe
   </ks:Section>
 </ks:SettingsView>
 ```
+
+On Android, a `FontFamily` takes effect only for a name the device knows, such as `monospace` or `serif`; any other name is drawn in the default font without a warning. A name registered with `ConfigureFonts` is not known to Android either, so do not rely on it there (the fallback for unknown names is confirmed; how a registered name displays in a MAUI app is not). `FontAttributes` (bold, italic) and `FontSize` apply with any family. On Android the font reaches the row text (title, description, value text, hint), text-form headers and footers, and the selection surfaces that inherit the row's values.
 
 ## Control cell height
 

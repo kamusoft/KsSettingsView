@@ -53,6 +53,25 @@ CustomCell(content: planName, showArrow: true, onTap: { openPlans() }) { name in
 
 `isEnabled: false` blocks both the cell tap and the controls inside the content, and dims the whole content. On iOS, VoiceOver may still read the content; this is an intentional platform difference from Android's suppression of disabled CustomCell content.
 
+## Watch for Views that appear later inside content
+
+On iOS, a View inside `content` that appears only after an update - for example behind an `if` - may not be drawn: its place in the layout is taken, but nothing is painted. Updating a row through a state change in the SwiftUI declarative tree (`KsSettingsView`) is the path where it happens. This is a known limitation with no confirmed workaround yet. Check how such a row displays on the OS versions you support.
+
+```swift
+@State private var showsNote = false
+
+CustomCell(content: showsNote) { visible in
+    VStack {
+        Text("Account")
+        if visible {
+            Text("Saved")
+        }
+    }
+}
+```
+
+Here the `Text("Saved")` that appears when `showsNote` turns `true` may be left undrawn. The arrow of `showArrow` is not affected by this, and neither are the built-in cells.
+
 ## Set the height of a custom cell
 
 The cell grows with its content by default. `cellHeight` acts as a minimum while the theme leaves uneven rows enabled, and as a fixed height once they are disabled. Only the background color and the height of `CellStyle` reach a custom cell; text colors and fonts do not. The `icon` modifier is a no-op here too, because a `CustomCell` has no icon area - draw the image inside the content instead.

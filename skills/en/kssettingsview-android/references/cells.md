@@ -171,7 +171,7 @@ EntryCell(
 )
 ```
 
-For a password field pass `isPassword = true`; for a numeric field pass `keyboardType = InputType.TYPE_CLASS_NUMBER`. `textAlignment` aligns the entered text with a `CellTitleAlignment` (`START` / `CENTER` / `END`) and defaults to `END`. `placeholderColor` colors the placeholder text; left unspecified it resolves through `CellStyle.placeholderColor`, then `Theme.cellPlaceholderColor`, and finally the OS default, which follows dark mode on its own.
+For a password field pass `isPassword = true`; for a numeric field pass `keyboardType = InputType.TYPE_CLASS_NUMBER`. `textAlignment` aligns the entered text with a `CellTitleAlignment` (`START` / `CENTER` / `END`) and defaults to `END`. `placeholderColor` colors the placeholder text; left unspecified it resolves through `CellStyle.placeholderColor`, then `Theme.cellPlaceholderColor`, and finally the OS default, which follows dark mode on its own. The entered text and the placeholder are drawn in the typeface and size of the value text (the title text when no value-text font is set). A masked password row keeps a monospace typeface and takes only the size.
 
 While the field has focus it owns its own text: content updates for the same cell do not replace what is being typed, and the cell re-syncs with the last supplied value when focus is lost. So if you use the callback overload - a `String` for `text` and `onTextChanged` for the change - feed the new value back into the cell, or the field snaps back on blur. Enter on a single-line field closes the keyboard and keeps the focus; include `InputType.TYPE_TEXT_FLAG_MULTI_LINE` in `keyboardType` if you want Enter to insert a line break instead.
 
@@ -289,6 +289,8 @@ NumberPickerCell(
 ```
 
 `pickerTitle` sets the title of the sheet; left unspecified, the `title` of the cell is used. `TimePickerCell` and `DatePickerCell` take the same parameter.
+
+The action text and selected wheel row of these selection surfaces take their color from `Theme.pickerAccentTextColor`, and a filled confirm button takes its fill and text from `Theme.pickerConfirmButtonColor` and `Theme.pickerConfirmButtonTextColor`; see [styling.md](styling.md) for where each one applies.
 
 ## Choose a time
 

@@ -19,6 +19,8 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.font.FontFamily
+import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -106,6 +108,9 @@ KsSettingsView(theme = warmTheme) {
 | Section の Container | `sectionBorderWidth` | `Dp?` | `null` (Border なし) |
 | Section の Container | `sectionBorderColor` | `Color` | `Color.Unspecified` (透明) |
 | Cell 既定値 | `cellPlaceholderColor` | `Color` | `Color.Unspecified` (OS 既定) |
+| 選択面 | `pickerAccentTextColor` | `Color` | `Color.Unspecified` - Cell のアクセントの色 |
+| 選択面 | `pickerConfirmButtonColor` | `Color` | `Color.Unspecified` - Cell のアクセントの色 |
+| 選択面 | `pickerConfirmButtonTextColor` | `Color` | `Color.Unspecified` - `backgroundColor` に従う |
 
 `cellTitleFontSize` は独立したサイズで、解決された title font のサイズを上書きする。`headerFontSize` / `footerFontSize` も Header / Footer に対して同じ働きをする。3 つとも正の値のときだけ適用される。
 
@@ -231,6 +236,47 @@ LabelCell(title = "Name")
 ```
 
 `CellHandle` で使える modifier は `font` / `cellHeight` / `titleColor` / `backgroundColor` / `icon` / `cellID` / `disabled`。`font` が変えるのは title のフォントだけで、hintText のフォントは変えない。`disabled` は Cell をそのまま返す no-op なので、Cell を無効化するには Cell 関数へ `isEnabled = false` を渡す。`SectionHandle` の側は代わりに `sectionHeader` / `sectionFooter` / `sectionID` を取る。
+
+## 書体と斜体を指定する
+
+`CellStyle` や `Theme` に渡した `TextStyle` は、`fontFamily`・`fontWeight`・`fontStyle`・`fontSize` が行の文字に効く。`fontSynthesis` は読まない。効く先は Cell の title / description / valueText / hintText、text 形式の Section / 画面の Header・Footer、行のスタイルを引き継ぐ選択面である。
+
+```kotlin
+val serifTheme = Theme(
+    cellTitleFont = TextStyle(fontFamily = FontFamily.Serif, fontStyle = FontStyle.Italic),
+    cellValueTextFont = TextStyle(fontFamily = FontFamily.Monospace),
+)
+```
+
+`fontFamily` のうち効くもの:
+
+| `fontFamily` | 描く書体 |
+|---|---|
+| `FontFamily.SansSerif` / `Serif` / `Monospace` / `Cursive` | 対応する端末の書体 |
+| `android.graphics.Typeface` から作った `FontFamily` | その `Typeface` |
+| それ以外 (未指定、`FontFamily.Default`、フォントリソースなどの `Font` から作ったもの、独自実装の Compose `Typeface`) | 既定の書体 (通知なし) |
+
+指定した太さと斜体は、既定の書体になる場合も含めてどの書体にも重なる。フォントリソースから作った `FontFamily` が効かないのは、行を表示する時点で同期的に解決できないためである。同梱のフォントを使うときは、そこから `android.graphics.Typeface` を作って `FontFamily` に包む。
+
+## 選択面の字と確定ボタンの色を変える
+
+`PickerCell` / `NumberPickerCell` / `TimePickerCell` / `DatePickerCell` の選択面には、`Theme` だけにある 3 つの色の項目がある。指定すると、Cell の `accentColor` と `CellStyle.accentColor` より先に効く。
+
+```kotlin
+val pickerTheme = Theme(
+    pickerAccentTextColor = Color(0xFF6A1B9A),
+    pickerConfirmButtonColor = Color(0xFF6A1B9A),
+    pickerConfirmButtonTextColor = Color.White,
+)
+```
+
+| 項目 | 効く所 | 未指定のとき |
+|---|---|---|
+| `pickerAccentTextColor` | 取消と「今日」の字、カレンダーの操作行 (取消 / 今日 / 確定) の字、年の一覧の「今年」の字、ホイールで選択中の行の字 | Cell のアクセントの色 |
+| `pickerConfirmButtonColor` | 塗りで描かれる確定ボタンの塗り: 複数選択の `PickerCell`、`NumberPickerCell`、`TimePickerCell`、`Spinner` 形式の `DatePickerCell` | Cell のアクセントの色 |
+| `pickerConfirmButtonTextColor` | その塗りの確定ボタンに載る字 | `Theme.backgroundColor` |
+
+Cell のアクセントの色は、Cell 固有の `accentColor` → `CellStyle.accentColor` → `Theme.cellAccentColor` の順の解決を指す。3 項目は互いに独立で、`pickerAccentTextColor` だけを指定しても確定の塗りは変わらない。`DatePickerCell` の `Material` のカレンダーは字だけの確定ボタンなので、`pickerConfirmButtonColor` は効かない。`Spinner` のシートの取消の字と確定の塗りでは、`DatePickerCell.androidButtonColor` が先に効く。選ばれていることを示す部位はアクセントの色のまま残る: 選択の印、ホイールの選択中の帯、「今日」の枠、カレンダーの選択日と選択中の年の塗り、今日の日付の枠、日付の入力欄の枠とキャレット。カレンダーの年の一覧で今年が選択中の年でもあるときは、`pickerAccentTextColor` ではなく選択中の年の字で描かれる。
 
 ## Section の区切り方を切り替える (Classic の罫線 / Modern の角丸 Container)
 

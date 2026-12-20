@@ -170,7 +170,7 @@ Cells generated from a collection need one more step. Each generated cell takes 
 | `EntryCell.SendCompleted()` | Not provided | It raised `Completed` and ran `CompletedCommand` |
 | `EntryCell.SetFocus()` | Not provided | Focus cannot be driven from MAUI; the cell takes focus when the user taps it |
 | `EntryCell.ShowDoneButtonOnIOS` (`bool`) | Not provided | The iOS keyboard accessory is the platform default |
-| `EntryCell.ValueTextColor` and the value-text font properties | `CellBase.ValueTextColor` and the same font properties | |
+| `EntryCell.ValueTextColor` and the value-text font properties | `CellBase.ValueTextColor` and the same font properties | On Android the input field follows the value-text font family and size too; with none set it takes the title's family and size. A password row (dots) keeps its monospace typeface and follows only the size |
 
 ## Pick from a list (PickerCell)
 
@@ -248,7 +248,7 @@ There is no `TextPickerCell`. A `PickerCell` in `Single` mode does the same job 
 | `DatePickerCell.TodayText` | `DatePickerCell.TodayText` (`string?`) | |
 | `DatePickerCell.InitialDate` (`DateTime`) | Not provided | It seeded the surface while `Date` was null, which cannot happen now; seed `Date` itself |
 | `DatePickerCell.IsAndroidSpinnerStyle` (`bool`, Android only) | `DatePickerCell.UIStyle` (`DatePickerUIStyle?`, both platforms) | `Wheels` is the old spinner, `Calendar` the calendar surface, null the platform default. On Android `Calendar` brings the Material date picker behaviors with it, including its text-entry mode; it puts no requirement on the host activity type or theme |
-| `DatePickerCell.AndroidButtonColor` (`Color`) | `DatePickerCell.AndroidButtonColor` (`Color?`) | |
+| `DatePickerCell.AndroidButtonColor` (`Color`) | `DatePickerCell.AndroidButtonColor` (`Color?`) | Android `Wheels` surface only: the header's cancel text and the confirm button's fill. It takes priority over `SettingsView.PickerAccentTextColor` and `SettingsView.PickerConfirmButtonColor`; it does not reach the confirm button's text, the Today text, the wheel text or the `Calendar` surface |
 
 For both pickers, the automatic row value and the selection surface use the same OS-selected locale: an app-level language chosen by the OS takes priority, otherwise the device language and region are used. The library does not consult an app-specific language setting or restrict the result to localizations in the app bundle. That locale supplies the language, date-field order and AM/PM presentation; it does not override `TimePickerCell.Is24Hour`. An explicit `ValueText` is not regenerated when the locale changes.
 
@@ -291,6 +291,11 @@ The `Cell*` defaults keep their names one for one. As on the cells, the sentinel
 | `SettingsView.ClearCache()` (public static) | Not provided | It emptied the renderer's icon cache. Icons go through the MAUI image source service, and there is no library-level cache to clear |
 | (new) | `DisabledTextColor` (`Color?`) | Text color for disabled cells |
 | (new) | `ScrollIndicatorVisible` (`bool?`) | Controls the vertical scrollbar of the settings list and the `PickerCell` candidate list; null (or true) leaves it visible and false hides it. Wheel surfaces are not affected |
+| (new) | `PickerAccentTextColor` (`Color?`) | Text color of the actions drawn directly on the selection surface of the four picker cells (cancel, Today, text-only confirm); on Android it also colors the selected wheel row. There is no per-cell or per-style counterpart, and it takes priority over `AccentColor` for those parts. The selection mark and similar "is selected" parts keep the accent color |
+| (new) | `PickerConfirmButtonColor` (`Color?`) | Fill of a confirm button drawn as a filled button. Independent of `PickerAccentTextColor` |
+| (new) | `AndroidPickerConfirmButtonTextColor` (`Color?`, Android only) | Text color on the filled confirm button; null uses the screen background color. Setting it on iOS has no effect |
+
+Font family names are passed to the native side as written. On Android, names the device knows (such as `monospace` or `serif`) take effect, and an unknown name falls back to the default typeface; a name registered through MAUI `ConfigureFonts` is not known to Android, so a font name you used with AiForms may not work as is. How a `ConfigureFonts` name is drawn in a running MAUI app on Android has not been confirmed. `FontAttributes` bold and italic and `FontSize` apply on top of whichever typeface is drawn.
 
 `SectionMargin` is a `Thickness?` whose `Left` and `Right` are read as leading and trailing, so right-to-left layouts resolve on the native side. In `Classic` only its vertical components apply.
 

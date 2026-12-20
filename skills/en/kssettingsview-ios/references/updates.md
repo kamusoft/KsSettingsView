@@ -136,6 +136,16 @@ store.updateAccessory(
 )
 ```
 
+A UIKit view in a header or footer, in the root or in a section, does not change the height of its area when its own size changes; the area follows only after you ask. Invalidate the intrinsic size of the view, then send the request for that area. Hosted SwiftUI content follows without a request.
+
+```swift
+footerLabel.text = "Signed in as hanako, on the Pro plan"
+footerLabel.invalidateIntrinsicContentSize()
+store.invalidateAccessoryMeasurement(target: .rootFooter)
+```
+
+Here `footerLabel` is the label your `KsAnyView.uiKit` factory built. Send one request for each area whose size changed. On iOS 18 and later only the named area is measured again; on iOS 17 and earlier the whole list is measured again. Another header or footer whose size changed without a request may be measured again with it. In both cases an area whose size did not change keeps its height, and a fixed-height area does not change at all.
+
 Root accessories are not part of `SettingsRoot`. Set `rootHeader` / `rootFooter` on the UIKit controller, or target them through the Store update path shown in [styling.md](styling.md); a value delivered before the controller's view loads is retained for that initial display, but it is not restored from a later Store snapshot.
 
 ## Switch the theme at runtime

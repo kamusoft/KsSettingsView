@@ -106,7 +106,7 @@ private void OnOpenLogTapped(object? sender, EventArgs e)
               IsPassword="True" />
 ```
 
-`Keyboard` には MAUI 標準のキーボード (`Default` / `Plain` / `Text` / `Chat` / `Url` / `Email` / `Numeric` / `Telephone`) を指定する。`TextAlignment` は入力テキストの揃え位置で、未指定 (null) なら Native 既定の末尾寄せになる。値変更イベントは公開していない — 値が戻る経路は TwoWay バインドだけ。`PlaceholderColor` は Cell ごとのプレースホルダ文字色で、未指定なら `SettingsView.CellPlaceholderColor`、それも未指定なら OS 既定色に落ち、ダークモードにも自動で追従する。
+`Keyboard` には MAUI 標準のキーボード (`Default` / `Plain` / `Text` / `Chat` / `Url` / `Email` / `Numeric` / `Telephone`) を指定する。`TextAlignment` は入力テキストの揃え位置で、未指定 (null) なら Native 既定の末尾寄せになる。値変更イベントは公開していない — 値が戻る経路は TwoWay バインドだけ。`PlaceholderColor` は Cell ごとのプレースホルダ文字色で、未指定なら `SettingsView.CellPlaceholderColor`、それも未指定なら OS 既定色に落ち、ダークモードにも自動で追従する。Android では、入力欄とそのプレースホルダが値テキストの書体 (書体名と大きさ。未指定ならタイトルの字) に従う ([styling.md](styling.md) の `CellValueTextFontFamily`・`ValueTextFontSize` など値テキストのプロパティ)。伏せ字の行 (`IsPassword`) は書体が等幅のままで、従うのは大きさだけ — 太字・斜体も効かない。
 
 ## リストから 1 項目を選ばせる
 
@@ -235,11 +235,13 @@ Android の選択面はホストによらず時・分ホイールのボトムシ
 
 選択面と自動生成の `ValueText` は同じ表示 Locale を使う。OS が管理するアプリ単位の言語設定を優先し、無ければ端末の言語・地域を使う。アプリ独自の言語設定やアプリに同梱した localization はこの選択を上書きしない。Android は選択面を開くときと Cell を bind するときに Host Context の現在 Locale を使う。iOS は選択面の表示中に Locale が変わると、選択面と自動生成の `ValueText` だけを更新し、未確定の日付を変えず値 callback も発火しない。`Format` は利用者が渡した書式を保ちつつ、月名など Locale に依存する要素と選択面の日付要素の並びは表示 Locale に従う。明示した `ValueText` は書き換えられない。
 
-Android の `Calendar` は Material 3 のカレンダーダイアログを開く。ユーザーが切り替えられるテキスト入力モードも付いていて、ホストの Activity 型・テーマを問わず動く。`Wheels` は Android のホイール形式の選択面を使う。`TodayText` を指定すると全形式に「今日」へ飛ぶ操作が出るが、変更されるのは確定前の選択だけで、`Date` のバインド先が変わるのは確定時。今日が `MinimumDate` / `MaximumDate` の範囲外なら選択は変わらない。`AndroidButtonColor` は Android の `Wheels` 選択面の OK / CANCEL 操作の色で、未指定なら `AccentColor` 系の解決に従う — Android 専用の指定で、他の platform では表示に影響しない。
+Android の `Calendar` は Material 3 のカレンダーダイアログを開く。ユーザーが切り替えられるテキスト入力モードも付いていて、ホストの Activity 型・テーマを問わず動く。`Wheels` は Android のホイール形式の選択面を使う。`TodayText` を指定すると全形式に「今日」へ飛ぶ操作が出るが、変更されるのは確定前の選択だけで、`Date` のバインド先が変わるのは確定時。今日が `MinimumDate` / `MaximumDate` の範囲外なら選択は変わらない。`AndroidButtonColor` は Android の `Wheels` 選択面のヘッダーの CANCEL の字と OK の塗りの色で、`SettingsView.PickerAccentTextColor` / `PickerConfirmButtonColor` より先に効く。未指定ならそれらに従い、それらも未指定なら `AccentColor` 系の解決に従う。OK の上の字・「今日」・`Calendar` のダイアログには効かない — Android 専用の指定で、他の platform では表示に影響しない。
 
 ## 選択系の Cell に共通する決まり
 
 `PickerCell` / `NumberPickerCell` / `TimePickerCell` / `DatePickerCell` が値を書き戻すのは、ユーザーが確定したときだけ — iOS の Done、Android の OK、単一選択の `PickerCell` なら候補行のタップ。キャンセル・外側タップ・Back・シートの下スワイプは作業中の状態を破棄し、バインド先は元のまま変わらない。複数選択の `PickerCell` も同じで、確定するまで `SelectedIndices` には触れない。選択面が閉じ切った後の完了通知を公開する経路は `PickerCell.SelectedCommand` だけで、`NumberPickerCell` / `TimePickerCell` / `DatePickerCell` には用意されていない。
+
+選択面の取消・確定の字と確定ボタンの色は、`SettingsView` の `PickerAccentTextColor`・`PickerConfirmButtonColor`・`AndroidPickerConfirmButtonTextColor` (最後は Android だけ) で、Cell の `AccentColor` とは別に指定できる。どの部位に効くか、未指定のときの色、platform ごとの違いは [styling.md](styling.md) にある。
 
 4 つとも `ValueText` を持つ。未指定なら Cell は現在の選択を自動で表示し、指定するとその文字列が代わりに表示される。
 
