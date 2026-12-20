@@ -9,15 +9,17 @@
 
 ## 1. iOS core
 
-- [ ] 1.1 `Theme` に `cellTitleWrapRatio` (`Double?`、既定 `nil`) を足し、init と `==` に含める。公開の説明は、先頭で「title と valueText が 1 行に並ばない行で、title に割り当てる幅の比率。指定すると title も valueText も折り返す」ことを書き、値のない行は比率に関わらず行の幅を全部使うこと、入力欄の行の扱い、0〜1 に丸めて 1 割を残すこと、固定の高さでは行が伸びないことを書く (→ Requirement: iOS の title の折り返しの指定)
+- [ ] 1.1 `Theme` に `cellTitleWrapRatio` (`Double?`、既定 `nil`) を足し、init と `==` に含める。公開の説明は、先頭で「title と valueText が 1 行に並ばない行で、title に割り当てる幅の比率。指定すると title も valueText も折り返す」ことを書き、値のない行は比率に関わらず行の幅を全部使うこと、入力欄の行の扱い、0.1〜0.9 に丸めること、固定の高さでは行が伸びないことを書く (→ Requirement: iOS の title の折り返しの指定)
 - [ ] 1.2 `EffectiveStyle` で正規化した比率を解決し、幅の分け方の計算を、View に依存しない関数として切り出す (入力は分ける幅・title と値の自然な幅・比率) (→ Requirement: iOS の title の折り返しの指定 / iOS の title と valueText の幅の分け方と折り返し)
 - [ ] 1.3 `KsListCellBase` と `applyCellBaseLayout` で、比率の指定があるときだけ title と value label を折り返し、計算した幅を当てる。指定がないときは今の行数・優先度・省略のしかたのまま。`prepareForReuse` と再 render で前の状態を残さない。先頭のコメントの構造の説明も合わせる (→ Requirement: iOS の値のない行の title の折り返し / iOS の title と valueText の幅の分け方と折り返し / iOS の比率を指定しない行の描画の維持 / iOS の折り返した行の高さの追随)
-- [ ] 1.4 `EntryCellView` の行で、title の上限だけを比率で決め、入力欄に残りの幅を渡す。入力中の再 render でフォーカスと変換中の文字を失わない今の動きを変えない (→ Requirement: iOS の入力欄の行の title の折り返し)
+- [ ] 1.4 `EntryCellView` の行で、title の上限だけを比率で決め、入力欄に残りの幅を渡す。入力中の再 render の扱い (文字の反映とフォーカス) は今のまま変えない (→ Requirement: iOS の入力欄の行の title の折り返し)
 - [ ] 1.5 `ButtonCellView` の `titleAlignment` が、折り返した各行に効くことを確認し、必要なら直す (→ Scenario: ボタンの行の長い title が折り返す)
 - [ ] 1.6 iOS のテストを足す。各 Scenario に加えて次を見る
   - 幅の分け方の計算の境目 (ちょうど収まる・片方だけ余る・両方余らない・比率 0 / 1 / 範囲の外 / 非有限値)
   - 全文が描かれていること (省略されていないこと) を、行数だけでなく必要な高さと比べて確かめる
-  - collection view に載せた状態での、`Theme` の差し替え・幅の変更・再利用のあとの高さ
+  - 幅の分け方の計算は、両 OS で同じ入力と期待値の表を使う
+  - collection view に載せた状態での、`Theme` の差し替え・幅の変更・再利用・同じ ID の行の内容の更新 (長くする・短くする・値を外す) のあとの幅と高さ
+  - 末尾の文字まで描かれていること (必要な高さと、描画範囲に入った文字の範囲の両方)
   - 既存の `CellRowWidthAllocationTests` が、期待値を変えずに通ること (指定しない行の維持)
   - (→ iOS の全 Requirement)
 
@@ -44,7 +46,7 @@
 ## 5. 画面での照合
 
 - [ ] 5.1 両 OS の Simulator / Emulator で、モック (`ui/mock/approved.png`・`approved-row-large.png`・`approved-row-max.png`) と照合する。折り返す文字の位置は照合の対象にせず、幅の分け方・縦のそろえ方・余白・省略の有無を見る。Sample は変えず、撮影のときだけリポジトリの写しで行を差し替える。画像は `ui/verification/` に置き、結果を `ui/brief.md` に記録する (→ 両 OS の幅の分け方と折り返しの Requirement)
-- [ ] 5.2 起票の「復習帳が取り込むときの条件」を、両 OS の実際の画面で確認する: `SwitchCell`・`CommandCell`・`PickerCell`・`TimePickerCell`・`ButtonCell` の title が折り返す / icon とアクセサリが縦の中央にある / 端末の文字の大きさが最大でも title が最後まで読める / 表示中に文字の大きさと画面の幅 (回転) を変えると高さが合い直す (→ 両 OS の折り返した行の高さの追随)
+- [ ] 5.2 起票の「復習帳が取り込むときの条件」を、両 OS の実際の画面で確認する: `SwitchCell`・`CommandCell`・`PickerCell`・`TimePickerCell`・`ButtonCell` の title が折り返す / icon とアクセサリが縦の中央にある / 端末の文字の大きさが最大でも title が最後まで読める / 表示中に画面の幅 (回転) を変える、端末の文字の大きさを変えてアプリが新しい大きさの `Theme` を渡す (iOS)・画面が作り直される (Android) と高さが合い直す (→ 両 OS の折り返した行の高さの追随)
 - [ ] 5.3 比率を指定しない Sample の画面を、変更前のコードの画面と画素で比べ、違いがないことを両 OS で確認する (→ 両 OS の比率を指定しない行の描画の維持)
 - [ ] 5.4 MAUI の検証ホストの写しで、両 OS で `CellTitleWrapRatio` の指定・表示中の変更・`null` への戻しが画面に届くことを確認する。手順は handbook の maui の規約に従う (→ Requirement: SettingsView の title の折り返しの指定 (Theme 段))
 

@@ -13,9 +13,9 @@ MAUI の `SettingsView` は、native の `Theme.cellTitleWrapRatio` に対応す
 - native の Theme (Bridge 経由。接続済みのときはその場で、未接続なら接続時): 更新
 
 #### Scenario: 指定すると長い title が折り返す
-- **GIVEN** 両 OS のそれぞれで、`CellTitleWrapRatio` を指定した `SettingsView` の中の、行に収まらない `Title` の `SwitchCell` と、`Title` と値が 1 行に並ばない `PickerCell`
+- **GIVEN** 両 OS のそれぞれで、可変高さで `CellTitleWrapRatio` を指定した `SettingsView` の中の、折り返した高さが最低の高さを超える長さの `Title` の `SwitchCell` と、`Title` と値が 1 行に並ばない `PickerCell`
 - **WHEN** 画面を表示する
-- **THEN** `Title` と値は省略されずに折り返し、行の高さは全文が見えるまで伸びる
+- **THEN** `Title` と値は省略されずに折り返し、行の高さは末尾の文字まで見えるように伸びる
 
 #### Scenario: 指定しない SettingsView は変更前と同じに描かれる
 - **GIVEN** `CellTitleWrapRatio` を指定しない `SettingsView`

@@ -1,6 +1,8 @@
 # Delta: settings-view-android-ui (cell-title-multiline)
 
-以下で「主行」は、行から icon と Cell 級アクセサリを除いた領域のうち title と行内の値 (`valueText`・入力欄) が横に並ぶ部分、「自然な幅」は折り返さずに描いたときの幅、「分ける幅」は主行の幅から title と行内の値の間の余白を引いた幅を指す。幅の値は、画素への丸めの差を許す。幅の分け方の決定は core/ADR-0039。
+以下で「主行」は、行から icon と Cell 級アクセサリを除いた領域のうち title と行内の値 (`valueText`・入力欄) が横に並ぶ部分、「自然な幅」は折り返さずに描いたときの幅、「分ける幅」は主行の幅から title と行内の値の間の余白を引いた幅を指す。文字列に改行を含むときの自然な幅は、改行で分けた各行のうち最も長い行の幅とする。幅の値は、画素への丸めの差を許す。
+
+`valueText` が未指定か空文字の行は、行内の値のない行として扱う (`cellTitleWrapRatio` を指定したときだけ。指定しないときの扱いは今のまま)。幅の分け方の決定は core/ADR-0039。
 
 ## ADDED Requirements
 
@@ -11,8 +13,7 @@ Android の `Theme` は、title の折り返しを指定する項目 `cellTitleW
 描画に使う値は次のとおり正規化する (SHALL)。`Theme` の構築では値を拒否せず、渡された値をそのまま保持する (SHALL)。
 
 - 非有限値 (NaN・±∞) は未指定として扱う
-- 0 より小さい値は 0、1 より大きい値は 1 として扱う
-- 主行の幅を分けるときは、0 や 1 に近い値でも、title と行内の値のどちらの取り分も分ける幅の 1 割を下回らない
+- 0.1 より小さい値は 0.1、0.9 より大きい値は 0.9 として使う (0 や 1 を指定しても、title と行内の値のどちらかの取り分が無くならないようにするため)
 
 `Theme` の同値判定はこの項目を含み、この項目だけが違う 2 つの `Theme` は等しくない (SHALL)。
 
@@ -36,13 +37,14 @@ Android の `Theme` は、title の折り返しを指定する項目 `cellTitleW
 #### Scenario: 0 と 1 を指定しても title と値のどちらも消えない
 - **GIVEN** `cellTitleWrapRatio` に 0 (または 1、または範囲の外の値) を指定した `Theme` と、title も `valueText` も自然な幅が分ける幅を超える行
 - **WHEN** 行を描く
-- **THEN** title と `valueText` のどちらにも、分ける幅の 1 割以上の幅がある
+- **THEN** title と `valueText` のどちらも 0 でない幅で描かれ、狭い側の幅は分ける幅の 1 割である
 
 ### Requirement: Android の比率を指定しない行の描画の維持
 
 `cellTitleWrapRatio` が未指定のとき、共通の行はこの項目が無かったときと同じに描く (SHALL)。title と `valueText` は 1 行で描き、主行の幅の分け方 (core/ADR-0026)・末尾の省略・行の高さ・縦のそろえ方は変わらない (SHALL)。
 
-**Side Effects**: なし
+**Side Effects**:
+- Store と Host が保持する現在の `Theme`: 更新 (`Theme` を差し替えたとき。今の適用の経路のまま)
 
 #### Scenario: 指定しない Theme の長い title は 1 行で末尾が省略される
 - **GIVEN** `cellTitleWrapRatio` を指定しない `Theme` と、主行の幅を超える title の行 (値のない行・`valueText` のある行・入力欄の行)
@@ -65,9 +67,9 @@ icon と Cell 級アクセサリは、折り返して高くなった行の縦の
 **Side Effects**: なし
 
 #### Scenario: スイッチの行の長い title が折り返す
-- **GIVEN** `cellTitleWrapRatio` を指定した `Theme` と、主行の幅を超える title を持つ、icon 付きの `SwitchCell` (`valueText` なし)
+- **GIVEN** 可変高さで `cellTitleWrapRatio` を指定した `Theme` と、折り返した高さが最低の高さを超える長さの title を持つ、icon 付きの `SwitchCell` (`valueText` なし)
 - **WHEN** 行を描く
-- **THEN** title は省略されずに複数行で全文が描かれ、行の高さは中身に合わせて伸び、icon とスイッチは行の縦の中央にある
+- **THEN** title は省略されずに複数行で末尾の文字まで描かれ、行の高さは最低の高さより高く、icon とスイッチは行の縦の中央にある
 
 #### Scenario: 値のない行の折り返す位置は比率で変わらない
 - **GIVEN** 主行の幅を超える title を持つ、行内の値のない行
@@ -88,12 +90,12 @@ icon と Cell 級アクセサリは、折り返して高くなった行の縦の
 
 `cellTitleWrapRatio` を指定した `Theme` では、`valueText` を持つ行を次のとおり描く (SHALL)。
 
-- title と `valueText` の自然な幅の和が、分ける幅に収まる行は、`cellTitleWrapRatio` を指定しないときと同じ配分で 1 行に描く
-- 収まらない行は、分ける幅を、title の取り分 (分ける幅 × 比率) と `valueText` の取り分 (残り) に分ける。片方の自然な幅が取り分より小さいときは、余った幅をもう片方が使う。title と `valueText` は、それぞれの幅の中で省略せずに必要な行数で折り返す
+- title と `valueText` の自然な幅の和が、分ける幅に収まる行は、`cellTitleWrapRatio` を指定しないときと同じ配分で描く。改行を含まなければどちらも 1 行になり、見た目は指定しないときと同じである。改行を含むときは、この配分のまま改行の位置で行を分ける
+- 収まらない行は、分ける幅を、title の取り分 (分ける幅 × 比率) と `valueText` の取り分 (残り) に分ける。片方の自然な幅が取り分より小さいときは、その側の幅を自然な幅にし、余った幅をすべてもう片方が使う (この結果、短い側の幅は分ける幅の 1 割より小さくなってよい)。title と `valueText` は、それぞれの幅の中で省略せずに必要な行数で折り返す
 - `valueText` は trailing 側にそろえ、折り返した各行も trailing 側にそろえる
-- 折り返した行の title と `valueText` は、互いの縦の中央でそろえる
+- title と `valueText` のどちらかが複数行になった行では、互いの縦の中央でそろえる
 
-title か `valueText` に改行が含まれるときは、改行の位置でも行を分け、自然な幅には最も長い行の幅を使う (SHALL)。icon と Cell 級アクセサリの幅は主行より先に譲らない (SHALL)。
+icon と Cell 級アクセサリの幅は主行より先に譲らない (SHALL)。その結果、分ける幅が 1 文字の幅より狭くなった行では、文字の見え方は保証しないが、クラッシュや終わらない測り直しを起こさない (SHALL)。
 
 **Side Effects**: なし
 
@@ -117,6 +119,16 @@ title か `valueText` に改行が含まれるときは、改行の位置でも�
 - **WHEN** 行を描く
 - **THEN** title は 1 行で全文が描かれ、`valueText` は残りの幅で折り返す
 
+#### Scenario: 改行を含む title は幅に余裕があっても行を分ける
+- **GIVEN** `cellTitleWrapRatio` を指定した `Theme` と、改行を 1 つ含む title と 1 行の `valueText` を持ち、自然な幅の和が分ける幅に収まる行
+- **WHEN** 行を描く
+- **THEN** title は改行の位置で 2 行になり、`valueText` は 1 行のまま title と縦の中央でそろう
+
+#### Scenario: 空文字の値の行は値のない行として折り返す
+- **GIVEN** `cellTitleWrapRatio` を指定した `Theme` と、主行の幅を超える title と空文字の `valueText` を持つ行
+- **WHEN** 行を描く
+- **THEN** title は主行の全幅で折り返す
+
 #### Scenario: Picker 系の Cell の自動の値も同じに分かれる
 - **GIVEN** `cellTitleWrapRatio` を指定した `Theme` と、選択中の項目から作られた値と title が 1 行に並ばない `PickerCell`・`TimePickerCell`
 - **WHEN** 行を描く
@@ -129,9 +141,9 @@ title か `valueText` に改行が含まれるときは、改行の位置でも�
 
 ### Requirement: Android の入力欄の行の title の折り返し
 
-`cellTitleWrapRatio` を指定した `Theme` では、`EntryCell` の title の幅の上限を、分ける幅 × 比率とする (SHALL)。title の自然な幅が上限に収まれば 1 行で描き、超えれば上限の幅で省略せずに折り返す (SHALL)。入力欄は残りの幅を占め、入力の文字は 1 行のまま変わらない (SHALL)。折り返した title と入力欄は、互いの縦の中央でそろえる (SHALL)。
+`cellTitleWrapRatio` を指定した `Theme` では、`EntryCell` の title の幅の上限を、分ける幅 × 比率とする (SHALL)。title の自然な幅が上限に収まれば自然な幅で描き、超えれば上限の幅で省略せずに折り返す (SHALL)。title に改行が含まれるときは、改行の位置でも行を分ける (SHALL)。入力欄は残りの幅を占める (SHALL)。title が複数行になった行では、title と入力欄を互いの縦の中央でそろえる (SHALL)。
 
-title の幅は入力欄の文字の長さに影響されず、入力の途中で折り返しが変わらない (SHALL)。入力中に行が描き直されても、フォーカスと変換中の文字は失われない (SHALL)。
+title の幅と行数は入力欄の文字の長さに影響されない (SHALL)。入力欄の行数・Enter の扱い (複数行の入力の設定では改行)・入力中に行が描き直されたときの文字とフォーカスの扱いは、この項目が無かったときと同じで、折り返しの指定によって変わらない (SHALL)。
 
 **Side Effects**: なし
 
@@ -141,25 +153,38 @@ title の幅は入力欄の文字の長さに影響されず、入力の途中�
 - **THEN** title は全文が複数行で描かれ、入力欄の幅は分ける幅の 3 割である
 
 #### Scenario: 入力しても title の折り返しは変わらない
-- **GIVEN** title が折り返している `EntryCell` の入力欄にフォーカスがある
-- **WHEN** 長い文字を入力する
+- **GIVEN** title が折り返している、1 行の入力の `EntryCell` の入力欄にフォーカスがある
+- **WHEN** 長い文字を入力し、書き戻しで行が描き直される
 - **THEN** title の幅・行数と行の高さは変わらず、フォーカスは入力欄に残る
+
+#### Scenario: 複数行の入力の設定は折り返しを指定しても変わらない
+- **GIVEN** `cellTitleWrapRatio` を指定した `Theme` と、折り返す title と、複数行の入力の設定 (`TYPE_TEXT_FLAG_MULTI_LINE`) を持つ `EntryCell`
+- **WHEN** 入力欄で Enter を押す
+- **THEN** 指定しないときと同じく改行が入り、title の幅と行数は変わらない
 
 ### Requirement: Android の折り返した行の高さの追随
 
-可変高さ (`Theme.hasUnevenRows` が true) の行は、折り返した title と `valueText` が全文見える高さに伸び、解決済みの最低の高さを下回らない (SHALL)。表示中に、`Theme` (文字の大きさ・比率)・行の幅・title・`valueText`・Cell 級アクセサリの有無のどれかが変わったときは、幅の分け方と行の高さを新しい内容に合わせ直す (SHALL)。再利用された行に、前の内容の折り返し・幅・高さを残さない (SHALL)。
+可変高さ (`Theme.hasUnevenRows` が true) の行は、折り返した title と `valueText` が全文見える高さに伸び、解決済みの最低の高さを下回らない (SHALL)。表示中に、`Theme` (フォント・比率)・行の幅・title・`valueText`・Cell 級アクセサリの有無のどれかが変わったときは、幅の分け方と行の高さを新しい内容に合わせ直す (SHALL)。
 
-固定の高さ (`hasUnevenRows` が false) の行でも title と `valueText` は折り返すが、行の高さは伸びない (SHALL — description と同じ契約で、収まる高さは利用者が指定する)。
+端末の文字の大きさの変更が行のフォントに届く経路は、この項目が無かったときと同じとする (SHALL — アプリが新しい大きさの `Theme` を渡す、または画面が作り直される)。届いたときの折り返しと高さは、上のとおり合わせ直す。再利用された行に、前の内容の折り返し・幅・高さを残さない (SHALL)。
 
-**Side Effects**: なし
+固定の高さ (`hasUnevenRows` が false) の行でも title と `valueText` は折り返すが、行の高さは伸びない (SHALL — description と同じ契約で、収まる高さは利用者が指定する)。収まらない分は全文の表示を保証しないが、隣の行へはみ出して描かない (SHALL)。
+
+**Side Effects**:
+- Store と Host が保持する現在の `Theme`: 更新 (`Theme` を差し替えたとき。今の適用の経路のまま)
 
 #### Scenario: 表示中に文字を大きくすると行が伸びる
-- **GIVEN** `cellTitleWrapRatio` を指定し、title が 1 行に収まっている行を表示している画面
-- **WHEN** title が収まらない大きさのフォントを持つ `Theme` に替える
-- **THEN** 表示中の行の title は折り返し、行の高さは全文が見えるまで伸びる
+- **GIVEN** 可変高さで `cellTitleWrapRatio` を指定し、title が 1 行に収まっている行を表示している画面
+- **WHEN** 折り返した高さが最低の高さを超える大きさのフォントを持つ `Theme` に替える
+- **THEN** 表示中の行の title は折り返し、行の高さは末尾の文字まで見えるように伸びる
+
+#### Scenario: 表示中の行の値が変わると幅と高さが合い直す
+- **GIVEN** 可変高さで `cellTitleWrapRatio` を指定し、短い値を持つ行を表示している画面
+- **WHEN** 同じ ID の行を通常の更新の経路で、折り返した高さが最低の高さを超える長い値に変え、次に短い値に、最後に値なしに変える
+- **THEN** そのつど title と値の幅・行数と行の高さは、その内容で初めて描いたときと同じになる
 
 #### Scenario: 表示中に幅が変わると折り返しと高さが合い直す
-- **GIVEN** `cellTitleWrapRatio` を指定し、title が折り返している行を表示している画面
+- **GIVEN** 可変高さで `cellTitleWrapRatio` を指定し、title が折り返して最低の高さを超えている行を表示している画面
 - **WHEN** 画面の幅を、title が 1 行に収まる幅まで広げ、その後に元の幅へ戻す
 - **THEN** 広げると title は 1 行になり行の高さは縮み、戻すと元の行数と高さに戻る
 
@@ -171,7 +196,7 @@ title の幅は入力欄の文字の長さに影響されず、入力の途中�
 #### Scenario: 固定の高さの行は折り返しても伸びない
 - **GIVEN** `hasUnevenRows` が false で、`cellTitleWrapRatio` と行の高さを指定した `Theme` と、主行の幅を超える title の行
 - **WHEN** 行を描く
-- **THEN** title は折り返し、行の高さは指定した高さのままである
+- **THEN** title は折り返し、行の高さは指定した高さのままで、文字は隣の行にはみ出さない
 
 ### Requirement: Android の Bridge の title の折り返しの指定の輸送
 
