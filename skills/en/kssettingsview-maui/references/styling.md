@@ -141,6 +141,7 @@ The screen-wide defaults live on `SettingsView` and the per-cell overrides on `C
 | Header format | `HeaderTextColor`, `HeaderBackgroundColor`, `HeaderFontFamily`, `HeaderFontSize`, `HeaderFontAttributes`, `HeaderHeight` |
 | Footer format | `FooterTextColor`, `FooterBackgroundColor`, `FooterFontFamily`, `FooterFontSize`, `FooterFontAttributes` |
 | Cell title defaults | `CellTitleColor`, `CellTitleFontFamily`, `CellTitleFontSize`, `CellTitleFontAttributes` |
+| Title wrapping | `CellTitleWrapRatio` (`double?`) |
 | Cell value text defaults | `CellValueTextColor`, `CellValueTextFontFamily`, `CellValueTextFontSize`, `CellValueTextFontAttributes` |
 | Cell description defaults | `CellDescriptionColor`, `CellDescriptionFontFamily`, `CellDescriptionFontSize`, `CellDescriptionFontAttributes` |
 | Cell hint defaults | `CellHintTextColor`, `CellHintFontFamily`, `CellHintFontSize`, `CellHintFontAttributes` |
@@ -186,6 +187,27 @@ On Android, a `FontFamily` takes effect only for a name the device knows, such a
   </ks:Section>
 </ks:SettingsView>
 ```
+
+## Wrap a long title and value
+
+By default the title and the value text each stay on one line, and whatever does not fit is cut off with an ellipsis. Set `CellTitleWrapRatio` on `SettingsView` to the share of the width the title gets, and rows whose title and value text do not fit side by side wrap instead of being cut off. It is a screen-wide property only; there is no per-cell setting.
+
+```xml
+<ks:SettingsView CellTitleWrapRatio="0.7">
+  <ks:Section HeaderText="Account">
+    <ks:LabelCell Title="Email address used for sign-in and account recovery"
+                  ValueText="tanaka.taro@example.com" />
+  </ks:Section>
+</ks:SettingsView>
+```
+
+- A row whose title and value text fit side by side looks the same with or without the ratio.
+- A row that does not fit splits the width that remains beside the icon and the switch, arrow or other accessory by the ratio. When one side does not use its share, the other side uses the rest. A row with no value text lets the title wrap across the full width, whatever the ratio is.
+- On an `EntryCell` the ratio is the upper limit of the title width, and the input field keeps the remaining width.
+- A wrapped value starts each line at the same position.
+- A value below 0.1 is treated as 0.1 and a value above 0.9 as 0.9. NaN and infinity count as unset.
+- A row grows to show the wrapped text only when the height is variable (the default: `HasUnevenRows` unset or `True`). With the fixed height of `False` the text wraps but the row does not grow, so set a height that fits through `RowHeight` or the cell's `Height`.
+- Rows inside a selection surface, `HintText`, and `CustomCell` are not affected.
 
 ## Choose how sections are separated (Classic separators / Modern rounded boxes)
 

@@ -51,7 +51,7 @@ private void OnOpenLogTapped(object? sender, EventArgs e)
 
 ## ボタンの Cell を置く
 
-`ButtonCell` は Disclosure Indicator を表示しない。`TitleAlignment` が視覚に出るのは `ValueText` を持たない Cell に限られる — 値テキストがある Cell では title に配る余白が残らないため。
+`ButtonCell` は Disclosure Indicator を表示しない。`TitleAlignment` が視覚に出るのは `ValueText` を持たない Cell に限られる — 値テキストがある Cell では title に配る余白が残らないため。`CellTitleWrapRatio` を指定した画面で title が複数行に折り返したときは、各行に効く ([styling.md](styling.md#長い-title-と値を折り返す))。
 
 ```xml
 <ks:ButtonCell Title="Sign out"

@@ -51,7 +51,7 @@ CommandCell(
 
 ## Put a button in a cell
 
-`ButtonCell` never shows a disclosure indicator and centers its title by default. `titleAlignment` takes a `CellTitleAlignment` - `.start`, `.center` or `.end` - and only shows visually on cells that have no `valueText`.
+`ButtonCell` never shows a disclosure indicator and centers its title by default. `titleAlignment` takes a `CellTitleAlignment` - `.start`, `.center` or `.end` - and only shows visually on cells that have no `valueText`. The exception is a screen that sets `Theme.cellTitleWrapRatio` (see [styling.md](styling.md)): once a title wraps onto several lines, the alignment applies to each line.
 
 ```swift
 ButtonCell(
@@ -320,7 +320,7 @@ LabelCell(
 )
 ```
 
-When the cell is too narrow, the title is kept and `valueText` is truncated.
+When the cell is too narrow, the title is kept and `valueText` is truncated. To wrap both instead of truncating, set `Theme.cellTitleWrapRatio` - see [styling.md](styling.md).
 
 ## Disable a cell
 

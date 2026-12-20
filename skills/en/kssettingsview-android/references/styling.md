@@ -111,6 +111,7 @@ These are all the fields of `Theme`, in declaration order. `Theme` is a data cla
 | Selection surface | `pickerAccentTextColor` | `Color` | `Color.Unspecified` - the accent color of the cell |
 | Selection surface | `pickerConfirmButtonColor` | `Color` | `Color.Unspecified` - the accent color of the cell |
 | Selection surface | `pickerConfirmButtonTextColor` | `Color` | `Color.Unspecified` - follows `backgroundColor` |
+| Cell defaults | `cellTitleWrapRatio` | `Double?` | `null` (title and value stay on one line, truncated at the end) |
 
 `cellTitleFontSize` is an independent size that overrides the point size of whichever title font was resolved, and `headerFontSize` / `footerFontSize` do the same for headers and footers. Any of the three is only applied when it is positive.
 
@@ -320,6 +321,26 @@ val compactTheme = Theme(rowHeight = 64, hasUnevenRows = false)
 ```
 
 With a fixed height, content that does not fit is not allowed to grow the cell, so pick a height that fits multi-line text. 60dp is also a floor rather than only a fallback: a smaller value resolved from either source is raised back to 60dp, so `Theme(rowHeight = 40)` still gives 60dp cells.
+
+## Wrap a long title and value instead of truncating
+
+By default the title and the `valueText` of a row stay on one line each, and whatever does not fit is cut off at the end. Set `Theme.cellTitleWrapRatio` to the share of the width the title gets, and rows whose title and value do not fit side by side wrap instead of truncating. It is a `Theme` field only: `CellStyle` has no counterpart, so it applies to the whole screen.
+
+```kotlin
+KsSettingsView(theme = Theme(cellTitleWrapRatio = 0.7)) {
+    Section(header = "General") {
+        LabelCell(
+            title = "Notification schedule for weekday mornings",
+            valueText = "Every weekday at 7:30, and again at 8:00 when the first alarm is dismissed",
+        )
+        LabelCell(title = "Version", valueText = "1.0.0")
+    }
+}
+```
+
+Rows whose title and value fit side by side look the same as before, whatever the ratio. On a row that does not fit, the ratio divides the width that remains beside the icon and the switch, arrow or other accessory: with `0.7` the title gets 70% and the value 30%. A side that does not use up its share leaves the rest to the other. A row without a `valueText` ignores the value of the ratio: its title wraps over the full width. In an `EntryCell` the ratio is the upper limit of the title width, and the text field keeps the width that remains. A wrapped value starts each of its lines at the same position.
+
+Values below `0.1` are treated as `0.1` and values above `0.9` as `0.9`; `NaN` and infinity count as unspecified. A row grows to show the wrapped text only while `hasUnevenRows` is `true`, the default. With a fixed height the text wraps but the row does not grow, so choose a height that fits it (see "Control cell height"). Rows inside a selection surface, `hintText` and `CustomCell` content are not affected.
 
 ## Size the icon of a cell
 

@@ -294,6 +294,7 @@ AiForms は `ButtonCell` で `Description` とそのフォント系プロパテ�
 | (新規) | `PickerAccentTextColor` (`Color?`) | 4 種の Picker 系 Cell の選択面に直接載る操作の字 (取消・「今日」・字だけの確定) の色。Android ではホイールの選択中の行の字にも効く。Cell 単位・スタイル単位の対応項目は無く、これらの部位では `AccentColor` より優先する。選択の印など「選ばれていること」を示す部位はアクセントの色のまま残る |
 | (新規) | `PickerConfirmButtonColor` (`Color?`) | 塗りで描かれる確定ボタンの塗りの色。`PickerAccentTextColor` とは独立している |
 | (新規) | `AndroidPickerConfirmButtonTextColor` (`Color?`、Android のみ) | 塗りの確定ボタンに載る字の色。null は画面の背景色になる。iOS に指定しても効かない |
+| (新規) | `CellTitleWrapRatio` (`double?`) | title に割り当てる幅の比率を画面全体で指定すると、title と値テキストが横に並んで収まらない行を、省略せずに折り返す。null (未指定) は title・値とも 1 行で、収まらない分は末尾を省略する。Theme だけの項目で Cell ごとの指定は無い。動くコードと細かな動きは kssettingsview-maui Skill のスタイル reference の「長い title と値を折り返す」を参照 |
 
 書体名は書いたとおりに native へ渡る。Android では端末が知っている書体名 (`monospace` や `serif` など) が効き、知らない名前は既定の書体になる。MAUI の `ConfigureFonts` で付けた登録名も Android は知らないため、AiForms で使っていた書体名がそのまま効くとは限らない。`ConfigureFonts` の名前が実機の MAUI アプリの Android でどう描かれるかは確かめていない。`FontAttributes` の太字・斜体と `FontSize` は、描かれる書体に重なる。
 

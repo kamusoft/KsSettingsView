@@ -69,7 +69,7 @@ CommandCell(
 
 ## Cell にボタンを置く
 
-`ButtonCell` は Disclosure Indicator を表示せず、title は既定で中央寄せになる。`titleAlignment` は `jp.kamusoft.kssettingsview.core` の `CellTitleAlignment` (`START` / `CENTER` / `END`) を取り、視覚に出るのは `valueText` を持たない Cell だけ。
+`ButtonCell` は Disclosure Indicator を表示せず、title は既定で中央寄せになる。`titleAlignment` は `jp.kamusoft.kssettingsview.core` の `CellTitleAlignment` (`START` / `CENTER` / `END`) を取り、視覚に出るのは `valueText` を持たない Cell だけ。ただし `Theme.cellTitleWrapRatio` を指定した画面で title が複数行に折り返した行では、各行に効く (詳しくは [styling.md](styling.md))。
 
 ```kotlin
 ButtonCell(
@@ -372,7 +372,7 @@ LabelCell(
 )
 ```
 
-Cell の幅が足りないときは title を守り、`valueText` 側を省略表示する。
+Cell の幅が足りないときは title を守り、`valueText` 側を省略表示する。`Theme.cellTitleWrapRatio` を指定した画面では、省略せずにどちらも折り返す (「長い title と値を省略せずに折り返す」を [styling.md](styling.md) で参照)。
 
 ## Cell を無効化する
 

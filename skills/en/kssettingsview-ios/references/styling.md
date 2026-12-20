@@ -60,6 +60,7 @@ These are all the fields of `Theme`, in declaration order. Arguments must be pas
 | Cell defaults | `cellPlaceholderColor` | `UIColor?` | `nil` (OS default) |
 | Cell defaults | `cellIconSize` | `CGFloat?` | `nil` (24pt) |
 | Cell defaults | `cellIconRadius` | `CGFloat?` | `nil` (0pt) |
+| Cell defaults | `cellTitleWrapRatio` | `Double?` | `nil` (one line, truncated) |
 | Section box | `sectionMargin` | `NSDirectionalEdgeInsets?` | `nil` |
 | Section box | `sectionCornerRadius` | `CGFloat?` | `nil` |
 | Section box | `sectionBorderWidth` | `CGFloat?` | `nil` (no border) |
@@ -309,6 +310,28 @@ let compactTheme = Theme(rowHeight: 52, hasUnevenRows: false)
 ```
 
 With a fixed height, content that does not fit is not allowed to grow the cell, so pick a height that fits multi-line text.
+
+## Wrap a long title and value instead of truncating
+
+By default the title and `valueText` sit on one line and whatever does not fit is truncated at the end. Set `Theme.cellTitleWrapRatio` to the share of the width the title gets, and rows whose title and value do not fit side by side wrap onto several lines instead. It is a `Theme`-only field: there is no per-cell setting.
+
+```swift
+let wrappingTheme = Theme(cellTitleWrapRatio: 0.7)
+
+KsSettingsView {
+    ksSection("About") {
+        LabelCell(
+            title: "Terms of service and privacy policy",
+            valueText: "Last updated on the first of the month"
+        )
+    }
+}
+.theme(wrappingTheme)
+```
+
+Rows that fit side by side look the same with or without the ratio. A row that does not fit splits the width that remains beside the icon and the switch, arrow or other accessory by the ratio, and when one side does not use its share the other side takes the rest. A row without a value lets the title wrap across the full width whatever the ratio is. On an `EntryCell` the ratio is the most width the title can take and the text field keeps the rest. A wrapped value keeps the start of its lines aligned. Values below 0.1 are treated as 0.1 and values above 0.9 as 0.9; NaN and infinity count as unspecified.
+
+Rows grow to show the wrapped text only while `hasUnevenRows` is `true` (the default). With a fixed height the text wraps but the row does not grow, so pick a height that fits. The ratio does not apply to rows inside a selection surface, to `hintText`, or to a `CustomCell`.
 
 ## Put a header and footer on a section
 
