@@ -38,5 +38,6 @@
 | [0036](0036-explicit-id-wins-over-collection-key.md) | 宣言ツリーで明示 ID と collection key が同じ要素に付いたときは明示 ID を採用する | accepted (amends 0008) | ADR-0008 の解決順のうち、collection key と明示 ID の併用時の関係だけを置き換え、iOS / Android の現行実装 (明示 ID 優先) に合わせる。位置 fallback・DSL 専用 ForEach / forEach・ID 再束縛は ADR-0008 のまま。実装を key 優先へ戻す案と併用のエラー化は却下。 |
 | [0037](0037-scroll-control-handle-attached-to-host.md) | スクロール制御は KsCollectionView と同形の命令ハンドルを Host につないで提供し、Store を経由しない | accepted | 両 OS 同名の plain ハンドル (ID と両端への命令・未接続 no-op・反映後に実行) を UIKit Host / View Host につなぎ、宣言 UI は修飾子・引数で渡す。状態で渡す案 (AiForms の bool) と Store につなぐ案は却下。maui/ADR-0001 は状態の更新の原則で命令とは衝突しない。 |
 | [0038](0038-picker-surface-colors-theme-only.md) | 選択面だけで使う色は Theme だけに置き、指定されれば Cell 固有と CellStyle のアクセントの色より優先させる | accepted | 選択面の字・確定の塗り・塗りに載る字の色を `Theme` の項目としてだけ持ち (Bridge・MAUI も Theme のプロパティだけ)、指定すれば Cell 固有と CellStyle の `accentColor` より先に効く。`androidButtonColor` は最優先のまま、選択の印などはアクセントの色のまま。Cell 固有値・CellStyle・Theme のそれぞれに持たせる案は却下。 |
+| [0039](0039-title-value-split-by-ratio-when-not-fitting.md) | 割合を指定した画面では、1 行に並ばない title と value を割合で幅を分けてそれぞれ折り返す | proposed (amends 0026) | title が主行に占める割合 (0〜1) を利用者が指定し、指定した画面だけ折り返す。1 行に並ぶ行と、指定しない画面は ADR-0026 のまま。値を下の段に移す案・題の折り返しと値を排他にする案・いつも割合で分ける案は却下。 |
 
 番号は旧フラット時代の採番を温存 (採番規則は [../index.md](../index.md) を参照)。
