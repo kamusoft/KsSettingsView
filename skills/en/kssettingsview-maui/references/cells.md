@@ -51,7 +51,7 @@ private void OnOpenLogTapped(object? sender, EventArgs e)
 
 ## Put a button in a cell
 
-`ButtonCell` never shows a disclosure indicator. `TitleAlignment` only shows visually on cells that carry no `ValueText`, because a cell with a value text gives the title only the width it needs.
+`ButtonCell` never shows a disclosure indicator. `TitleAlignment` only shows visually on cells that carry no `ValueText`, because a cell with a value text gives the title only the width it needs. On a screen that sets `CellTitleWrapRatio`, a title that wraps onto several lines is aligned on each line; see [styling.md](styling.md#wrap-a-long-title-and-value).
 
 ```xml
 <ks:ButtonCell Title="Sign out"

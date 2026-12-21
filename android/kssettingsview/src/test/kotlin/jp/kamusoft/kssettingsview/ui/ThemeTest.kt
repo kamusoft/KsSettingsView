@@ -114,6 +114,22 @@ class ThemeTest {
     }
 
     @Test
+    fun `title の折り返しの比率は既定で未指定で 渡した値をそのまま保持する`() {
+        assertNull(Theme().cellTitleWrapRatio)
+        for (ratio in listOf(0.7, 0.0, 1.0, -3.0, Double.NaN, Double.POSITIVE_INFINITY)) {
+            assertEquals(ratio, Theme(cellTitleWrapRatio = ratio).cellTitleWrapRatio)
+        }
+    }
+
+    @Test
+    fun `title の折り返しの比率だけが違う Theme は等しくない`() {
+        val base = Theme(cellTitleWrapRatio = 0.7)
+        assertEquals(base, Theme(cellTitleWrapRatio = 0.7))
+        assertNotEquals(base, Theme(cellTitleWrapRatio = 0.6))
+        assertNotEquals(base, Theme())
+    }
+
+    @Test
     fun `cellTitleFont に TextStyle を渡せる`() {
         val font = TextStyle(fontWeight = FontWeight.Bold)
         val theme = Theme(cellTitleFont = font)

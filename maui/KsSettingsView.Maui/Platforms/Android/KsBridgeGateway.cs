@@ -524,6 +524,7 @@ internal sealed class KsBridgeGateway : IKsSettingsGateway
         CellPlaceholderColor = Number(theme.CellPlaceholderColor),
         CellIconSize = Number(theme.CellIconSize),
         CellIconRadius = Number(theme.CellIconRadius),
+        CellTitleWrapRatio = Number(theme.CellTitleWrapRatio),
         SectionMarginTop = Number(theme.SectionMarginTop),
         SectionMarginLeading = Number(theme.SectionMarginLeading),
         SectionMarginBottom = Number(theme.SectionMarginBottom),

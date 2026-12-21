@@ -298,6 +298,21 @@ final class SettingsRootStoreTests: XCTestCase {
         XCTAssertEqual(themeChangeCount, 1)
     }
 
+    /// 通知が続くと、Store を監視する画面が再評価と適用を繰り返して止まらなくなる。
+    func test_applyTheme_比率がNaNの同じthemeを適用し直しても通知しない() {
+        let store = SettingsRootStore(initialRoot: SettingsRoot(), initialTheme: Theme(cellTitleWrapRatio: .nan))
+        var themeChangeCount = 0
+        store.$theme.dropFirst().sink { _ in themeChangeCount += 1 }.store(in: &cancellables)
+
+        store.applyTheme(Theme(cellTitleWrapRatio: .nan))
+        XCTAssertEqual(themeChangeCount, 0)
+
+        store.applyTheme(Theme(cellTitleWrapRatio: 0.7))
+        XCTAssertEqual(themeChangeCount, 1)
+        store.applyTheme(Theme(cellTitleWrapRatio: .nan))
+        XCTAssertEqual(themeChangeCount, 2)
+    }
+
     // MARK: - preview
 
     func test_preview_factoryで作ったstoreは渡したrootを保持する() {

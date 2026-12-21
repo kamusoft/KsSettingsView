@@ -513,4 +513,26 @@ class EffectiveStyleResolutionTest {
         val result = EffectiveStyle.effectiveFooterFont(theme = theme)
         assertEquals(28.sp, result.fontSize)
     }
+
+    // MARK: - title の折り返しの比率
+
+    @Test
+    fun `effectiveTitleWrapRatio は 0_1 から 0_9 に丸め 未指定と非有限値を未指定にする`() {
+        val expected = listOf(
+            null to null,
+            Double.NaN to null,
+            Double.POSITIVE_INFINITY to null,
+            Double.NEGATIVE_INFINITY to null,
+            -1.0 to 0.1f,
+            0.0 to 0.1f,
+            0.1 to 0.1f,
+            0.7 to 0.7f,
+            0.9 to 0.9f,
+            1.0 to 0.9f,
+            25.0 to 0.9f,
+        )
+        for ((ratio, resolved) in expected) {
+            assertEquals("$ratio", resolved, EffectiveStyle.effectiveTitleWrapRatio(Theme(cellTitleWrapRatio = ratio)))
+        }
+    }
 }

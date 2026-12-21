@@ -141,6 +141,7 @@ Cell に載る他の色も書き方は同じ — `CellBase` のテキスト系�
 | Header 書式 | `HeaderTextColor`、`HeaderBackgroundColor`、`HeaderFontFamily`、`HeaderFontSize`、`HeaderFontAttributes`、`HeaderHeight` |
 | Footer 書式 | `FooterTextColor`、`FooterBackgroundColor`、`FooterFontFamily`、`FooterFontSize`、`FooterFontAttributes` |
 | Cell タイトル既定 | `CellTitleColor`、`CellTitleFontFamily`、`CellTitleFontSize`、`CellTitleFontAttributes` |
+| title の折り返し | `CellTitleWrapRatio` (`double?`) |
 | Cell 値テキスト既定 | `CellValueTextColor`、`CellValueTextFontFamily`、`CellValueTextFontSize`、`CellValueTextFontAttributes` |
 | Cell 説明文既定 | `CellDescriptionColor`、`CellDescriptionFontFamily`、`CellDescriptionFontSize`、`CellDescriptionFontAttributes` |
 | Cell ヒント既定 | `CellHintTextColor`、`CellHintFontFamily`、`CellHintFontSize`、`CellHintFontAttributes` |
@@ -186,6 +187,27 @@ Android では、`FontFamily` は端末が知っている書体名 (`monospace`�
   </ks:Section>
 </ks:SettingsView>
 ```
+
+## 長い title と値を折り返す
+
+既定では title と値テキストはそれぞれ 1 行で、収まらない分は末尾を省略する。`SettingsView` の `CellTitleWrapRatio` に title が使う幅の比率を指定すると、title と値テキストが横に並んで収まらない行を、省略せずに折り返す。画面全体だけの指定で、Cell ごとの指定は無い。
+
+```xml
+<ks:SettingsView CellTitleWrapRatio="0.7">
+  <ks:Section HeaderText="Account">
+    <ks:LabelCell Title="Email address used for sign-in and account recovery"
+                  ValueText="tanaka.taro@example.com" />
+  </ks:Section>
+</ks:SettingsView>
+```
+
+- 横に並んで収まる行は、比率を指定しても見た目が変わらない。
+- 収まらない行は、アイコンとスイッチ・矢印などを除いた幅を比率で分ける。片方が使い切らない幅は、もう片方が使う。値テキストのない行は、比率の値によらず title が全幅で折り返す。
+- `EntryCell` では比率が title の幅の上限になり、入力欄の幅が残る。
+- 折り返した値は、各行の始まりがそろう。
+- 0.1 未満は 0.1、0.9 を超える値は 0.9 として扱う。NaN と無限大は未指定になる。
+- 行が折り返した文字の分だけ伸びるのは、高さが可変のとき (既定。`HasUnevenRows` が未指定か `True`) だけ。`False` の固定の高さでは折り返しても行は伸びないので、収まる高さを `RowHeight` か Cell の `Height` に指定する。
+- 選択面の中の行、`HintText`、`CustomCell` には効かない。
 
 ## Section の区切り方を切り替える (Classic の罫線 / Modern の角丸 Container)
 

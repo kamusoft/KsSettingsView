@@ -6,6 +6,7 @@
 //   - AiForms オリジナル `CellBaseView.cs` SetUpContentView() 準拠の自前 UIStackView 階層を contentView 直下に install
 //   - タッチフィードバック（`KsCellViewSupport.installSelectedColorHandler`）の登録
 //   - `preferredLayoutAttributesFitting(_:)` の override で `CellStyle.cellHeight` を frame.height に反映
+//   - `Theme.cellTitleWrapRatio` を指定した行の、title と行内 trailing の折り返しと幅の配分
 //   - `hintLabel`（右上 float 配置の hint テキスト）の所有とリサイクル管理
 //
 // 構造:
@@ -17,6 +18,8 @@
 //          │    ├─ contentStack (horizontal, spacing=6, Hugging=defaultLow, CCR=required)
 //          │    │    └─ titleLabel (Hugging=defaultLow, CCR=required)
 //          │    │    [render 時に行内 trailing (valueLabel / trailingViews) が addArrangedSubview される]
+//          │    │    [折り返しの指定がある行で title と行内 trailing が 1 行に並ばないときだけ、
+//          │    │     titleLabel に幅の制約が付く]
 //          │    └─ descriptionLabel (numberOfLines=0, 空時 isHidden=true)
 //          └─ accessoryHolder (Cell 級アクセサリ列。Hugging/CCR=required で自然幅を保ち、空時 isHidden=true)
 //             ※ stackV との間隔だけ custom spacing で 6 (contentStack と同じ行内間隔) に詰める
@@ -42,6 +45,7 @@ internal class KsListCellBase: UICollectionViewListCell {
     }()
 
     /// タイトルラベル。`titleLabel.text` を直接更新する。
+    /// 行数と省略のしかたは `setTitleWrapping(ratio:inlineTrailing:)` が切り替える。
     internal let titleLabel: UILabel = {
         let label = UILabel()
         label.numberOfLines = 1
@@ -281,6 +285,209 @@ internal class KsListCellBase: UICollectionViewListCell {
         accessoryHolder.isHidden = false
     }
 
+    // MARK: - title と行内の値の折り返し
+
+    /// 主行で title の右に並ぶもの。幅の分け方はこれで決まり、Cell の種類には依らない。
+    internal enum InlineTrailing {
+        /// 何も並ばない。title が主行の全幅を使う。
+        case none
+        /// `valueText` の label。
+        case value(UILabel)
+        /// 入力欄。
+        case field
+    }
+
+    /// 折り返しの比率（正規化済み）。`nil` は折り返しの指定がない行。
+    private var titleWrapRatio: CGFloat?
+    private var inlineTrailing: InlineTrailing = .none
+
+    /// 折り返しの幅を決めるのに使った主行の幅。折り返しの指定がない行では `nil`。
+    private var wrappingMainRowWidth: CGFloat?
+    /// collection view の求めで行の高さを測ったときの `wrappingMainRowWidth`。
+    private var measuredMainRowWidth: CGFloat?
+
+    /// 折り返しの指定があり、行内 trailing が並ぶ行で、title の幅を決める制約。
+    private lazy var titleWidthConstraint: NSLayoutConstraint = {
+        let constraint = titleLabel.widthAnchor.constraint(equalToConstant: 0)
+        // 行が icon とアクセサリだけで埋まる幅でも、stack の required の制約と競合させない。
+        constraint.priority = .required - 1
+        return constraint
+    }()
+
+    /// title と行内 trailing の折り返しを、今回の render の内容に合わせる。
+    ///
+    /// 幅の配分は行の幅が決まるまで求められないため、ここでは前の内容の配分を外すだけにし、
+    /// 測るとき（`systemLayoutSizeFitting` / `preferredLayoutAttributesFitting`）と
+    /// 並べるとき（`layoutSubviews`）に `updateTitleWrapping(rowWidth:)` で決める。
+    /// - Parameters:
+    ///   - ratio: 折り返しの比率（正規化済み）。`nil` なら 1 行 + 末尾省略に戻す
+    ///   - inlineTrailing: 主行で title の右に並ぶもの
+    internal func setTitleWrapping(ratio: CGFloat?, inlineTrailing: InlineTrailing) {
+        titleWrapRatio = ratio
+        self.inlineTrailing = inlineTrailing
+        wrappingMainRowWidth = nil
+        measuredMainRowWidth = nil
+        Self.applyLineWrapping(to: titleLabel, wraps: ratio != nil)
+        guard ratio == nil else {
+            setNeedsLayout()
+            return
+        }
+        titleLabel.preferredMaxLayoutWidth = 0
+        if titleWidthConstraint.isActive {
+            setTitleWidth(nil)
+        }
+    }
+
+    /// label を、折り返して全文を描く設定か、1 行 + 末尾省略の設定にする。
+    internal static func applyLineWrapping(to label: UILabel, wraps: Bool) {
+        label.numberOfLines = wraps ? 0 : 1
+        label.lineBreakMode = wraps ? .byWordWrapping : .byTruncatingTail
+    }
+
+    /// 行の幅から title と行内の値の幅を決める。折り返しの指定がない行では何もしない。
+    ///
+    /// 折り返す幅は `preferredMaxLayoutWidth` で明示する。label が自動で決める折り返しの幅は
+    /// 前回のレイアウトの幅に引きずられ、内容や行の幅が変わった直後の高さが合わないことがある。
+    private func updateTitleWrapping(rowWidth: CGFloat) {
+        guard let ratio = titleWrapRatio else { return }
+        let mainWidth = mainRowWidth(rowWidth: rowWidth)
+        wrappingMainRowWidth = mainWidth
+        let available = max(0, mainWidth - contentStack.spacing)
+        switch inlineTrailing {
+        case .none:
+            setTitleWidth(nil)
+            setWrappingWidth(mainWidth, of: titleLabel)
+        case .value(let valueLabel):
+            let valueNaturalWidth = Self.naturalWidth(of: valueLabel)
+            let split = MainRowWidthSplit.betweenTitleAndValue(
+                available: available,
+                titleNaturalWidth: Self.naturalWidth(of: titleLabel),
+                valueNaturalWidth: valueNaturalWidth,
+                ratio: ratio
+            )
+            let titleWidth: CGFloat
+            switch split {
+            case .natural:
+                // 折り返しの指定がない行では、並ぶときの余りは title 側に付く。揃え位置が変わらない
+                // よう、同じ幅にする。
+                titleWidth = flooredToPixel(available - valueNaturalWidth)
+            case .titleWidth(let width):
+                titleWidth = flooredToPixel(width)
+            }
+            setTitleWidth(titleWidth)
+            setWrappingWidth(titleWidth, of: titleLabel)
+            let valueWidth = available - titleWidth
+            setWrappingWidth(valueWidth, of: valueLabel)
+            // 割り切れる幅が、浮動小数点の誤差で折り返しと判定されないようにする。
+            let isSingleLine = valueNaturalWidth <= valueWidth + 0.001
+                && valueLabel.text?.contains(where: \.isNewline) != true
+            gatherLines(of: valueLabel, isSingleLine: isSingleLine)
+        case .field:
+            let titleNaturalWidth = Self.naturalWidth(of: titleLabel)
+            let split = MainRowWidthSplit.betweenTitleAndField(
+                available: available,
+                titleNaturalWidth: titleNaturalWidth,
+                ratio: ratio
+            )
+            let titleWidth: CGFloat
+            switch split {
+            case .natural:
+                titleWidth = titleNaturalWidth
+            case .titleWidth(let width):
+                titleWidth = flooredToPixel(width)
+            }
+            setTitleWidth(titleWidth)
+            setWrappingWidth(titleWidth, of: titleLabel)
+        }
+    }
+
+    /// 行の高さを測ったときと主行の幅が違っていたら、行の高さを測り直させる。
+    ///
+    /// 横向きの画面などで contentView を狭めるセーフエリアは、行の高さを測った後に届くことがある。
+    /// 測り直さないと、狭くなって増えた行数の分が切れる。
+    private func remeasureIfMainRowWidthChanged() {
+        guard let measured = measuredMainRowWidth, let current = wrappingMainRowWidth,
+              measured != current else { return }
+        // 測り直しが行われないまま並べ直しだけが続いても、要求を繰り返さない。
+        measuredMainRowWidth = current
+        invalidateIntrinsicContentSize()
+    }
+
+    /// title の幅の制約を更新する。`nil` なら制約を外し、共通の優先度の配分に任せる。
+    private func setTitleWidth(_ width: CGFloat?) {
+        guard let width else {
+            titleWidthConstraint.isActive = false
+            titleLabel.setContentCompressionResistancePriority(.required, for: .horizontal)
+            return
+        }
+        // title の内容の幅より制約の幅を優先させる。
+        titleLabel.setContentCompressionResistancePriority(.defaultLow, for: .horizontal)
+        if titleWidthConstraint.constant != width {
+            titleWidthConstraint.constant = width
+        }
+        titleWidthConstraint.isActive = true
+    }
+
+    /// label が折り返しと高さを求める幅を更新する。同じ値なら測り直しを起こさない。
+    private func setWrappingWidth(_ width: CGFloat, of label: UILabel) {
+        guard label.preferredMaxLayoutWidth != width else { return }
+        label.preferredMaxLayoutWidth = width
+    }
+
+    /// 折り返した値の文字のかたまりを、画面の向きに合わせて trailing 側へ寄せる。1 行の値は寄せない。
+    private func gatherLines(of label: UILabel, isSingleLine: Bool) {
+        guard let label = label as? WrappedValueLabel else { return }
+        let trailingEdge: CGRectEdge =
+            contentStack.effectiveUserInterfaceLayoutDirection == .rightToLeft ? .minXEdge : .maxXEdge
+        label.blockEdge = isSingleLine ? nil : trailingEdge
+    }
+
+    /// 行の幅から、icon 枠・Cell 級アクセサリ・余白を除いた主行の幅を求める。
+    private func mainRowWidth(rowWidth: CGFloat) -> CGFloat {
+        var width = rowWidth - safeAreaInsets.left - safeAreaInsets.right
+        width -= stackH.layoutMargins.left + stackH.layoutMargins.right
+        if !iconImageView.isHidden, let iconWidth = iconWidthConstraint?.constant {
+            width -= iconWidth + stackH.spacing
+        }
+        if let accessory = accessoryHolder.arrangedSubviews.first {
+            // holder ではなくアクセサリ自身を測る。空から戻した直後の holder は、空のときの幅 0 を返すことがある。
+            // stack は整列矩形で並べるため、frame の大きさから整列矩形の幅へ直す（UISwitch などで差がある）。
+            let fitting = accessory.systemLayoutSizeFitting(UIView.layoutFittingCompressedSize)
+            width -= accessory.alignmentRect(forFrame: CGRect(origin: .zero, size: fitting)).width
+            width -= stackH.customSpacing(after: stackV)
+        }
+        return max(0, width)
+    }
+
+    /// 折り返さずに描いたときの幅。改行を含むときは最も長い行の幅になる。
+    private static func naturalWidth(of label: UILabel) -> CGFloat {
+        let unlimited = CGSize(width: CGFloat.greatestFiniteMagnitude, height: .greatestFiniteMagnitude)
+        return label.sizeThatFits(unlimited).width
+    }
+
+    /// 画素の境目へ切り下げる。label の実際の幅と折り返しを測る幅がずれないようにし、端数は
+    /// 行内の値へ回して、自然な幅で描く値が端数の不足で折り返さないようにする。
+    private func flooredToPixel(_ width: CGFloat) -> CGFloat {
+        let scale = traitCollection.displayScale
+        guard scale > 0 else { return width }
+        // 割り切れる幅が、浮動小数点の誤差で 1 画素狭くならないようにする。
+        let tolerance: CGFloat = 0.001
+        return ((width * scale) + tolerance).rounded(.down) / scale
+    }
+
+    override func systemLayoutSizeFitting(
+        _ targetSize: CGSize,
+        withHorizontalFittingPriority horizontalFittingPriority: UILayoutPriority,
+        verticalFittingPriority: UILayoutPriority
+    ) -> CGSize {
+        updateTitleWrapping(rowWidth: targetSize.width)
+        return super.systemLayoutSizeFitting(
+            targetSize,
+            withHorizontalFittingPriority: horizontalFittingPriority,
+            verticalFittingPriority: verticalFittingPriority
+        )
+    }
+
     // MARK: - hintLabel
 
     /// `hintLabel` を lazy に生成し、cell 直下に AutoLayout 制約付きで `addSubview` する。
@@ -326,6 +533,8 @@ internal class KsListCellBase: UICollectionViewListCell {
     /// Modern の箱に収めるための mask を bounds の変化に追従させる。
     /// self-sizing で行高さが後から確定するため、clip の形状はここで作り直す。
     override func layoutSubviews() {
+        updateTitleWrapping(rowWidth: bounds.width)
+        remeasureIfMainRowWidthChanged()
         super.layoutSubviews()
         KsCellViewSupport.updateSectionBoxClipMask(self)
     }
@@ -337,6 +546,8 @@ internal class KsListCellBase: UICollectionViewListCell {
     override func preferredLayoutAttributesFitting(
         _ layoutAttributes: UICollectionViewLayoutAttributes
     ) -> UICollectionViewLayoutAttributes {
+        updateTitleWrapping(rowWidth: layoutAttributes.size.width)
+        measuredMainRowWidth = wrappingMainRowWidth
         let base = super.preferredLayoutAttributesFitting(layoutAttributes)
         return KsCellViewSupport.adjustedLayoutAttributes(self, proposed: base)
     }
@@ -360,6 +571,7 @@ internal class KsListCellBase: UICollectionViewListCell {
         hideIcon()
         // 行内 trailing 除去（titleLabel は残す）
         clearContentStackTrailingViews()
+        setTitleWrapping(ratio: nil, inlineTrailing: .none)
         // Cell 級アクセサリ除去（holder は恒常メンバーとして残す）
         setAccessoryView(nil)
         // hint label のリセット

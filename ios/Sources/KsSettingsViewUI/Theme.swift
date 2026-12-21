@@ -9,6 +9,7 @@
 // 主なフィールドは以下：
 // - 画面全体の背景色（`backgroundColor`）
 // - Cell 全体既定（`cellTitle*` / `cellValueText*` / `cellDescription*` / `cellHint*` / `cellIcon*`）
+// - title と `valueText` の折り返し（`cellTitleWrapRatio`）
 // - Header / Footer Font（`headerFont` / `footerFont`）および `headerHeight`
 // - `cellTitleFontSize`（`cellTitleFont` の pointSize を上書きする独立 `Double` フィールド）
 // - Section 装飾（`sectionMargin` / `sectionCornerRadius` / `sectionBorderWidth` / `sectionBorderColor`）
@@ -123,6 +124,24 @@ public struct Theme: Equatable, @unchecked Sendable {
     public let cellIconSize: CGFloat?
     /// アイコンの既定角丸半径（pt）。`nil` は未指定 → 0pt（角丸なし）にフォールバック。
     public let cellIconRadius: CGFloat?
+    /// title と `valueText` が 1 行に並ばない行で、title に割り当てる幅の比率 (0〜1)。`nil` は未指定。
+    ///
+    /// 指定すると、title も `valueText` も省略せずに折り返す。未指定のときは、どちらも 1 行で描き、
+    /// 収まらない分は末尾を省略する。指定したときの幅の使い方は行によって変わる:
+    ///
+    /// - title と `valueText` が 1 行に並ぶ行: 比率を使わず、未指定のときと同じに並べる
+    /// - 並ばない行: アイコンと、スイッチや矢印などを除いた幅を、比率で title と `valueText` に分ける。
+    ///   片方が使い切らない幅は、もう片方が使う
+    /// - `valueText` を持たない行 (空文字を含む): 比率の値に関わらず、スイッチや矢印などの手前まで
+    ///   全部の幅を title が使う
+    /// - `EntryCell`: 比率は title の幅の上限になり、残りの幅を入力欄が使う。入力欄は折り返さない
+    ///
+    /// 描画には 0.1〜0.9 に丸めた値を使う。0 や 1 を指定しても、title と値のどちらも消えない。
+    /// NaN と無限大は未指定として扱う。
+    ///
+    /// `hasUnevenRows` が `true` なら、行は折り返した文字が全部見える高さに伸びる。`false` の
+    /// 固定の高さでは、折り返しても行は伸びないので、収まる高さを指定する。`CustomCell` には効かない。
+    public let cellTitleWrapRatio: Double?
 
     // MARK: - Section 装飾
 
@@ -199,6 +218,7 @@ public struct Theme: Equatable, @unchecked Sendable {
         cellPlaceholderColor: UIColor? = nil,
         cellIconSize: CGFloat? = nil,
         cellIconRadius: CGFloat? = nil,
+        cellTitleWrapRatio: Double? = nil,
         sectionMargin: NSDirectionalEdgeInsets? = nil,
         sectionCornerRadius: CGFloat? = nil,
         sectionBorderWidth: CGFloat? = nil,
@@ -236,6 +256,7 @@ public struct Theme: Equatable, @unchecked Sendable {
         self.cellPlaceholderColor = cellPlaceholderColor
         self.cellIconSize = cellIconSize
         self.cellIconRadius = cellIconRadius
+        self.cellTitleWrapRatio = cellTitleWrapRatio
         self.sectionMargin = sectionMargin
         self.sectionCornerRadius = sectionCornerRadius
         self.sectionBorderWidth = sectionBorderWidth
@@ -277,12 +298,22 @@ public struct Theme: Equatable, @unchecked Sendable {
             && uiColorEqualOptional(lhs.cellPlaceholderColor, rhs.cellPlaceholderColor)
             && lhs.cellIconSize == rhs.cellIconSize
             && lhs.cellIconRadius == rhs.cellIconRadius
+            && titleWrapRatioEqual(lhs.cellTitleWrapRatio, rhs.cellTitleWrapRatio)
             && lhs.sectionMargin == rhs.sectionMargin
             && lhs.sectionCornerRadius == rhs.sectionCornerRadius
             && lhs.sectionBorderWidth == rhs.sectionBorderWidth
             && uiColorEqualOptional(lhs.sectionBorderColor, rhs.sectionBorderColor)
             && uiColorEqualOptional(lhs.pickerAccentTextColor, rhs.pickerAccentTextColor)
             && uiColorEqualOptional(lhs.pickerConfirmButtonColor, rhs.pickerConfirmButtonColor)
+    }
+
+    /// 折り返しの比率の等価判定。NaN どうしは等しいとみなす。
+    ///
+    /// `Double` の `==` のままでは NaN を持つ `Theme` が自分自身とも等しくならず、同じ `Theme` の適用を
+    /// 省く判定が効かない。Store を監視する SwiftUI の画面では、適用と再評価が止まらなくなる。
+    private static func titleWrapRatioEqual(_ lhs: Double?, _ rhs: Double?) -> Bool {
+        if let lhs, let rhs, lhs.isNaN, rhs.isNaN { return true }
+        return lhs == rhs
     }
 }
 

@@ -1,7 +1,7 @@
 ---
 type: concept
 title: スタイルの所有と実効値解決
-description: UI 層が Theme と CellStyle を所有し、platform の描画値へ段階的に解決する共通規則。ライブラリ所有の light / dark 既定色と未指定色の外観解決、Android で効く書体の範囲、明示した CellStyle 色 / Cell 固有色の外観契約と platform 別の切替手段、ライブラリ既定色を中立に保ち AiForms 互換色は利用側が設定する方針、Theme だけで指定する選択面の字と確定ボタンの色を含む
+description: UI 層が Theme と CellStyle を所有し、platform の描画値へ段階的に解決する共通規則。ライブラリ所有の light / dark 既定色と未指定色の外観解決、Android で効く書体の範囲、明示した CellStyle 色 / Cell 固有色の外観契約と platform 別の切替手段、ライブラリ既定色を中立に保ち AiForms 互換色は利用側が設定する方針、Theme だけで指定する title の折り返しの比率と、選択面の字と確定ボタンの色を含む
 tags: [styling, theme, cell-style, native-types, dark-appearance]
 timestamp: 2026-12-02
 ---
@@ -53,6 +53,12 @@ ButtonCell の title 色や Switch / Checkbox の accent など、Cell 固有の
 ### icon size / radius
 
 `CellStyle` → Theme → 既定 (24pt / 24dp と radius 0) の順で解決する。icon size は正の有限値のみ、radius は 0 以上の有限値のみを有効とし、無効値 (負・NaN・±∞) は未指定として次の段へ進める (正値を要求する `rowHeight` / `cellTitleFontSize` と同じパターン)。解決済み値は両 platform とも icon の正方形枠へ反映する ([Cell 共通行のレイアウト](cell-row-layout.md) の icon 枠、core/ADR-0025)。
+
+### title の折り返しの比率
+
+`cellTitleWrapRatio` は `Theme` だけが持ち、`CellStyle` の段を持たない。未指定 (`nil` / `null`、既定) の画面では、title と valueText を 1 行で描き、収まらない分は末尾を省略する。描画では 0.1 未満の値を 0.1、0.9 を超える値を 0.9 として扱うため、0 や 1 を指定しても title と valueText のどちらも消えない。NaN と無限大は未指定として扱う。幅の分け方は [Cell 共通行のレイアウト](cell-row-layout.md#title-の折り返しの比率を指定した画面) が持つ (core/ADR-0039)。
+
+iOS の `Theme` の `==` は、この項目の NaN どうしを等しいとみなす。`Double` の `==` のままでは NaN を持つ `Theme` が自分自身とも等しくならず、同値の `Theme` の適用を省く判定が効かないので、`SettingsRootStore` ([Store の状態と更新通知](../architecture/store-and-update-streams.md)) を監視する SwiftUI の画面で適用と再評価が止まらなくなる。Android の `Theme` は data class で、生成される `equals` が NaN どうしを等しいとみなすため、特別な扱いは要らない。
 
 ### Section 装飾4属性
 

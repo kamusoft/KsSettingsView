@@ -399,6 +399,53 @@ final class EffectiveStyleResolutionTests: XCTestCase {
         XCTAssertEqual(theme1, theme2)
     }
 
+    // MARK: - cellTitleWrapRatio の既定・同値判定・正規化
+
+    func test_cellTitleWrapRatio_既定は未指定() {
+        XCTAssertNil(Theme().cellTitleWrapRatio)
+        XCTAssertNil(EffectiveStyle(theme: Theme(), cellStyle: CellStyle()).titleWrapRatio)
+    }
+
+    func test_cellTitleWrapRatio_だけが違うThemeは等しくない() {
+        XCTAssertNotEqual(Theme(cellTitleWrapRatio: 0.7), Theme())
+        XCTAssertNotEqual(Theme(cellTitleWrapRatio: 0.7), Theme(cellTitleWrapRatio: 0.3))
+        XCTAssertEqual(Theme(cellTitleWrapRatio: 0.7), Theme(cellTitleWrapRatio: 0.7))
+    }
+
+    /// NaN を持つ Theme も自分自身と等しい。等しくないと、同じ Theme の適用を省く判定が効かない。
+    func test_cellTitleWrapRatio_NaNどうしのThemeは等しい() {
+        XCTAssertEqual(Theme(cellTitleWrapRatio: .nan), Theme(cellTitleWrapRatio: .nan))
+        XCTAssertNotEqual(Theme(cellTitleWrapRatio: .nan), Theme())
+        XCTAssertNotEqual(Theme(cellTitleWrapRatio: .nan), Theme(cellTitleWrapRatio: 0.7))
+        XCTAssertNotEqual(Theme(cellTitleWrapRatio: 0.7), Theme(cellTitleWrapRatio: .nan))
+    }
+
+    /// 描画に使う値だけを 0.1〜0.9 へ丸め、Theme は渡された値をそのまま保持する。
+    func test_cellTitleWrapRatio_範囲の外は端へ丸めThemeの値は変えない() {
+        let cases: [(specified: Double, effective: CGFloat)] = [
+            (-3, 0.1), (0, 0.1), (0.1, 0.1), (0.35, 0.35), (0.9, 0.9), (1, 0.9), (20, 0.9),
+        ]
+        for (specified, expected) in cases {
+            let theme = Theme(cellTitleWrapRatio: specified)
+            XCTAssertEqual(theme.cellTitleWrapRatio, specified)
+            XCTAssertEqual(
+                EffectiveStyle(theme: theme, cellStyle: CellStyle()).titleWrapRatio, expected,
+                "指定 \(specified)"
+            )
+        }
+    }
+
+    func test_cellTitleWrapRatio_非有限値は未指定として解決する() {
+        for invalid in [Double.nan, .infinity, -.infinity] {
+            let theme = Theme(cellTitleWrapRatio: invalid)
+            XCTAssertNotNil(theme.cellTitleWrapRatio, "Theme は渡された値を保持する")
+            XCTAssertNil(
+                EffectiveStyle(theme: theme, cellStyle: CellStyle()).titleWrapRatio,
+                "指定 \(invalid)"
+            )
+        }
+    }
+
     // MARK: - effectiveHeaderFont / effectiveFooterFont の解決
 
     /// `Theme.headerFont` 未指定 / `headerFontSize` 未指定 → footnote 既定にフォールバック。

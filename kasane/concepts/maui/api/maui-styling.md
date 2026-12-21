@@ -86,6 +86,7 @@ Android だけに効く項目は platform の接頭辞を付けた名前にす�
 | Header 書式 | `HeaderTextColor`、`HeaderBackgroundColor`、`HeaderFontFamily`、`HeaderFontSize`、`HeaderFontAttributes`、`HeaderHeight` (画面全体の既定。Section ごとの固定高さは `Section.HeaderHeight` — [MAUI facade の公開契約](maui-facade.md)) |
 | Footer 書式 | `FooterTextColor`、`FooterBackgroundColor`、`FooterFontFamily`、`FooterFontSize`、`FooterFontAttributes` |
 | Cell タイトル既定 | `CellTitleColor`、`CellTitleFontFamily`、`CellTitleFontSize`、`CellTitleFontAttributes` |
+| title の折り返し | `CellTitleWrapRatio` (`double?`)。値を丸めずに native へ渡し、範囲外の値と非有限値の扱いは native が決める ([スタイル解決](../../core/styling/style-resolution.md#title-の折り返しの比率)) |
 | Cell 値テキスト既定 | `CellValueTextColor`、`CellValueTextFontFamily`、`CellValueTextFontSize`、`CellValueTextFontAttributes` |
 | Cell 説明文既定 | `CellDescriptionColor`、`CellDescriptionFontFamily`、`CellDescriptionFontSize`、`CellDescriptionFontAttributes` |
 | Cell ヒント既定 | `CellHintTextColor`、`CellHintFontFamily`、`CellHintFontSize`、`CellHintFontAttributes` |

@@ -51,7 +51,7 @@ CommandCell(
 
 ## Cell をボタンにする
 
-`ButtonCell` は Disclosure Indicator を表示せず、title を既定で中央寄せにする。`titleAlignment` は `CellTitleAlignment` (`.start` / `.center` / `.end`) を受け、視覚に出るのは `valueText` を持たない Cell だけ。
+`ButtonCell` は Disclosure Indicator を表示せず、title を既定で中央寄せにする。`titleAlignment` は `CellTitleAlignment` (`.start` / `.center` / `.end`) を受け、視覚に出るのは `valueText` を持たない Cell だけ。ただし `Theme.cellTitleWrapRatio` を指定した画面で title が複数行に折り返したときは、各行に効く ([styling.md](styling.md) を参照)。
 
 ```swift
 ButtonCell(
@@ -320,7 +320,7 @@ LabelCell(
 )
 ```
 
-Cell の幅が足りないときは title を守り、`valueText` 側が末尾省略で切り詰められる。
+Cell の幅が足りないときは title を守り、`valueText` 側が末尾省略で切り詰められる。省略せずに両方を折り返したいときは `Theme.cellTitleWrapRatio` を指定する ([styling.md](styling.md) を参照)。
 
 ## Cell を無効にする
 

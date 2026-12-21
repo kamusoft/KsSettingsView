@@ -104,6 +104,24 @@ import androidx.compose.ui.unit.Dp
  * @property pickerConfirmButtonTextColor 選択面の塗りで描かれる確定ボタンの上に載る文字色。効く所は
  *   [pickerConfirmButtonColor] と同じで、`androidButtonColor` を指定しても効く。
  *   `Color.Unspecified` は未指定 → [backgroundColor] の解決値。外観の変更でライブラリが置き換えることはない
+ * @property cellTitleWrapRatio title と `valueText` が 1 行に並ばない行で、title に割り当てる幅の比率（0〜1）。
+ *   `null` は未指定。
+ *
+ *   指定すると、title も `valueText` も省略せずに折り返す。未指定のときは、どちらも 1 行で描き、
+ *   収まらない分は末尾を省略する。指定したときの幅の使い方は行によって変わる:
+ *
+ *   - title と `valueText` が 1 行に並ぶ行: 比率を使わず、未指定のときと同じに並べる
+ *   - 並ばない行: アイコンと、スイッチや矢印などを除いた幅を、比率で title と `valueText` に分ける。
+ *     片方が使い切らない幅は、もう片方が使う
+ *   - `valueText` を持たない行（空文字を含む）: 比率の値に関わらず、スイッチや矢印などの手前まで
+ *     全部の幅を title が使う
+ *   - `EntryCell`: 比率は title の幅の上限になり、残りの幅を入力欄が使う。入力欄の行数は変わらない
+ *
+ *   描画には 0.1〜0.9 に丸めた値を使う。0 や 1 を指定しても、title と値のどちらも消えない。
+ *   NaN と無限大は未指定として扱う。
+ *
+ *   [hasUnevenRows] が `true` なら、行は折り返した文字が全部見える高さに伸びる。`false` の
+ *   固定の高さでは、折り返しても行は伸びないので、収まる高さを指定する。[CustomCell] には効かない
  */
 public data class Theme(
     val separatorColor: Color = Color.Unspecified,
@@ -144,6 +162,8 @@ public data class Theme(
     val pickerAccentTextColor: Color = Color.Unspecified,
     val pickerConfirmButtonColor: Color = Color.Unspecified,
     val pickerConfirmButtonTextColor: Color = Color.Unspecified,
+    // 折り返しの指定は画面全体で揃える項目として Theme だけに置く (core/ADR-0039)
+    val cellTitleWrapRatio: Double? = null,
 ) {
     public companion object {
 

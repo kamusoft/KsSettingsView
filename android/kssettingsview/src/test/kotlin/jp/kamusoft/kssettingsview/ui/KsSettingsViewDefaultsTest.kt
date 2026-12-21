@@ -179,6 +179,15 @@ class KsSettingsViewDefaultsTest {
     }
 
     @Test
+    fun `解決は title の折り返しの比率を落とさない`() {
+        for (darkTheme in listOf(false, true)) {
+            assertEquals(null, KsSettingsViewDefaults.theme(darkTheme).cellTitleWrapRatio)
+            assertEquals(null, Theme().resolvedFor(darkTheme).cellTitleWrapRatio)
+            assertEquals(0.7, Theme(cellTitleWrapRatio = 0.7).resolvedFor(darkTheme).cellTitleWrapRatio)
+        }
+    }
+
+    @Test
     fun `解決は明示した選択面の 3 色を外観で置き換えない`() {
         val explicit = Theme(
             pickerAccentTextColor = Color(0xFF8F6500),

@@ -60,6 +60,7 @@ KsSettingsView {
 | Cell 既定 | `cellPlaceholderColor` | `UIColor?` | `nil` (OS 既定) |
 | Cell 既定 | `cellIconSize` | `CGFloat?` | `nil` (24pt) |
 | Cell 既定 | `cellIconRadius` | `CGFloat?` | `nil` (0pt) |
+| Cell 既定 | `cellTitleWrapRatio` | `Double?` | `nil` (1 行・末尾を省略) |
 | Section の Container | `sectionMargin` | `NSDirectionalEdgeInsets?` | `nil` |
 | Section の Container | `sectionCornerRadius` | `CGFloat?` | `nil` |
 | Section の Container | `sectionBorderWidth` | `CGFloat?` | `nil` (Border なし) |
@@ -309,6 +310,28 @@ let compactTheme = Theme(rowHeight: 52, hasUnevenRows: false)
 ```
 
 固定高では内容が Cell を押し広げないため、複数行のテキストが収まる高さを指定する。
+
+## 長い title と値を省略せずに折り返す
+
+既定では title と `valueText` を 1 行で描き、収まらない分は末尾を省略する。title に割り当てる幅の比率を `Theme.cellTitleWrapRatio` で指定すると、title と値が横に並んで収まらない行は省略されずに複数行へ折り返す。`Theme` だけの項目で、Cell ごとの指定は無い。
+
+```swift
+let wrappingTheme = Theme(cellTitleWrapRatio: 0.7)
+
+KsSettingsView {
+    ksSection("About") {
+        LabelCell(
+            title: "Terms of service and privacy policy",
+            valueText: "Last updated on the first of the month"
+        )
+    }
+}
+.theme(wrappingTheme)
+```
+
+横に並んで収まる行は、比率を指定しても見た目が変わらない。収まらない行は、アイコンとスイッチ・矢印などを除いた幅を比率で分け、片方が使い切らない幅はもう片方が使う。値のない行は、比率の値によらず title が全幅で折り返す。`EntryCell` では比率が title の幅の上限になり、残りの幅を入力欄が使う。折り返した値は、行の始まりがそろう。0.1 未満は 0.1、0.9 超は 0.9 として扱い、NaN と無限大は未指定になる。
+
+行が伸びて折り返した文字が全部見えるのは、`hasUnevenRows` が `true` (既定) のときだけ。固定の高さでは折り返しても行は伸びないため、収まる高さを指定する。選択面の中の行・`hintText`・`CustomCell` には効かない。
 
 ## Section に Header / Footer を付ける
 

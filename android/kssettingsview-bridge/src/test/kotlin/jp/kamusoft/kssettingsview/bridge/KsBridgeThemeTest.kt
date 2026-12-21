@@ -135,6 +135,29 @@ class KsBridgeThemeTest {
         assertEquals(Color.Unspecified, fixture.bridge.store.theme.value.cellPlaceholderColor)
     }
 
+    /** title の折り返しの比率は、範囲の外の値も含めて変えずに Native の Theme へ写される。 */
+    @Test
+    fun `setTheme の cellTitleWrapRatio が Theme へ変換される`() {
+        val fixture = KsBridgeFixture.standard()
+
+        for (ratio in listOf(0.7, 1.5)) {
+            fixture.bridge.setTheme(KsBridgeTheme().apply { cellTitleWrapRatio = ratio })
+
+            assertEquals(ratio, fixture.bridge.store.theme.value.cellTitleWrapRatio)
+        }
+    }
+
+    /** title の折り返しの比率の未指定 (null) は、Native の Theme の未指定になる。 */
+    @Test
+    fun `setTheme の cellTitleWrapRatio 未指定は Theme 側の未指定になる`() {
+        val fixture = KsBridgeFixture.standard()
+        fixture.bridge.setTheme(KsBridgeTheme().apply { cellTitleWrapRatio = 0.7 })
+
+        fixture.bridge.setTheme(KsBridgeTheme())
+
+        assertNull(fixture.bridge.store.theme.value.cellTitleWrapRatio)
+    }
+
     /** 選択面の 3 色が、それぞれ Native の Theme の同名の項目へ写される。 */
     @Test
     fun `setTheme の選択面の 3 色が Theme の同名の項目へ変換される`() {

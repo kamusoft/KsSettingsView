@@ -69,7 +69,7 @@ CommandCell(
 
 ## Put a button in a cell
 
-`ButtonCell` never shows a disclosure indicator and centers its title by default. `titleAlignment` takes a `CellTitleAlignment` (`START` / `CENTER` / `END`) from `jp.kamusoft.kssettingsview.core`, and only shows visually on cells that have no `valueText`.
+`ButtonCell` never shows a disclosure indicator and centers its title by default. `titleAlignment` takes a `CellTitleAlignment` (`START` / `CENTER` / `END`) from `jp.kamusoft.kssettingsview.core`, and only shows visually on cells that have no `valueText`, except that a title wrapped over several lines by `Theme.cellTitleWrapRatio` is aligned on each line (see [styling.md](styling.md)).
 
 ```kotlin
 ButtonCell(
@@ -372,7 +372,7 @@ LabelCell(
 )
 ```
 
-When the cell is too narrow, the title is kept and `valueText` is truncated.
+When the cell is too narrow, the title is kept and `valueText` is truncated. A screen that sets `Theme.cellTitleWrapRatio` wraps both instead of truncating; see "Wrap a long title and value instead of truncating" in [styling.md](styling.md).
 
 ## Disable a cell
 

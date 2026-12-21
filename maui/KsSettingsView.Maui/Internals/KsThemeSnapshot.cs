@@ -100,6 +100,10 @@ internal sealed record KsThemeSnapshot
     /// <summary>アイコンの既定角丸半径。</summary>
     public double? CellIconRadius { get; init; }
 
+    /// <summary>Title と ValueText を折り返すときの、Title に割り当てる幅の比率。</summary>
+    /// <remarks>利用側が指定した値のまま運ぶ。範囲の外の値と非有限値の扱いは Native が決める。</remarks>
+    public double? CellTitleWrapRatio { get; init; }
+
     /// <summary>Section の外側余白の上成分。</summary>
     /// <remarks>4 成分は余白全体で 1 つの指定として扱い、全部が null か全部が非 null になる。</remarks>
     public double? SectionMarginTop { get; init; }

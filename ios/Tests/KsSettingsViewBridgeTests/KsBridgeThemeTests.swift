@@ -73,6 +73,32 @@ final class KsBridgeThemeTests: XCTestCase {
         XCTAssertNil(fixture.bridge.store.theme.cellPlaceholderColor)
     }
 
+    /// title の折り返しの比率の輸送値は、丸めずに Native の `Theme.cellTitleWrapRatio` へ写される。
+    func test_setTheme_のcellTitleWrapRatioがThemeへ変換される() {
+        for ratio in [0.7, 0, 1.5] {
+            let fixture = KsBridgeFixture.standard()
+            let theme = KsBridgeTheme()
+            theme.cellTitleWrapRatio = NSNumber(value: ratio)
+            fixture.bridge.setTheme(theme)
+
+            XCTAssertEqual(fixture.bridge.store.theme.cellTitleWrapRatio, ratio)
+        }
+    }
+
+    /// title の折り返しの比率を `nil` にした DTO は Native 側でも未指定になる。
+    func test_setTheme_のcellTitleWrapRatioのnilはTheme側の未指定になる() {
+        let fixture = KsBridgeFixture.standard()
+        let specified = KsBridgeTheme()
+        specified.cellTitleWrapRatio = NSNumber(value: 0.7)
+        fixture.bridge.setTheme(specified)
+
+        let unspecified = KsBridgeTheme()
+        unspecified.cellTitleWrapRatio = nil
+        fixture.bridge.setTheme(unspecified)
+
+        XCTAssertNil(fixture.bridge.store.theme.cellTitleWrapRatio)
+    }
+
     /// 選択面の 2 項目の輸送値が Native の `Theme` の同名の項目へ写される。
     func test_setTheme_の選択面の2項目がThemeへ変換される() {
         let fixture = KsBridgeFixture.standard()

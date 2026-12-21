@@ -132,25 +132,39 @@ internal func applyCellBaseLayout(
 
     // valueLabelText が指定された場合、内部で UILabel を生成して trailingViews の先頭に詰む
     // （AiForms.Maui.SettingsView と同じく title の右に value label が来る）
-    if let valueText = valueLabelText {
-        let valueLabel = UILabel()
+    // 折り返しの指定がある行では、空文字の値は行内の値がないものとして扱う（core/ADR-0039）。
+    let titleWrapRatio = effective.titleWrapRatio
+    var arrangedValueLabel: UILabel?
+    if let valueText = valueLabelText, titleWrapRatio == nil || !valueText.isEmpty {
+        let valueLabel = titleWrapRatio == nil ? UILabel() : WrappedValueLabel()
         valueLabel.text = valueText
         valueLabel.font = effective.valueTextFont
         valueLabel.textColor = valueTextColor
         valueLabel.textAlignment = .right
-        valueLabel.numberOfLines = 1
-        valueLabel.lineBreakMode = .byTruncatingTail
+        KsListCellBase.applyLineWrapping(to: valueLabel, wraps: titleWrapRatio != nil)
         // value label は行内の残り領域を吸って広がる。trailingViews が無ければ contentStack の右端
         // （= Cell 級アクセサリ列の手前）まで、あれば trailingViews との間で按分する。
         valueLabel.setContentHuggingPriority(.defaultLow, for: .horizontal)
         valueLabel.setContentCompressionResistancePriority(.defaultLow, for: .horizontal)
         listCell.contentStack.addArrangedSubview(valueLabel)
+        arrangedValueLabel = valueLabel
     }
 
     // trailingViews を contentStack に順次 addArrangedSubview
     for view in trailingViews {
         listCell.contentStack.addArrangedSubview(view)
     }
+
+    // title と行内の値の折り返しを更新する。幅の配分は行の幅が決まった時点で KsListCellBase が行う。
+    let inlineTrailing: KsListCellBase.InlineTrailing
+    if let arrangedValueLabel {
+        inlineTrailing = .value(arrangedValueLabel)
+    } else if !trailingViews.isEmpty {
+        inlineTrailing = .field
+    } else {
+        inlineTrailing = .none
+    }
+    listCell.setTitleWrapping(ratio: titleWrapRatio, inlineTrailing: inlineTrailing)
 
     // Cell 級アクセサリを accessoryHolder に配置する（旧内容は setAccessoryView 内で必ず除去され、
     // 再 render で蓄積しない）。nil のとき holder は空・非表示になり空領域を残さない。

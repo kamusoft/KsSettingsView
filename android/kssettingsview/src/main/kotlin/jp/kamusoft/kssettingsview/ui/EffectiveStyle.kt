@@ -61,6 +61,7 @@ import androidx.compose.ui.unit.sp
  * @property iconRadiusDp icon 領域の枠にかける角丸半径（dp、0 は角丸なし）。`CellStyle.iconRadius` → `Theme.cellIconRadius` → 既定 0dp の順で解決済み
  * @property effectiveHeightDp 実効行高さ（dp）。`CellStyle.cellHeight ?? Theme.rowHeight ?? MIN_ROW_HEIGHT_DP` を MIN_ROW_HEIGHT_DP（= 60dp）で下限ガード
  * @property isFixedHeight 固定高さモードか（`!Theme.hasUnevenRows`）
+ * @property titleWrapRatio title の折り返しの比率（0.1〜0.9 に丸め済み）。`null` は折り返さない
  */
 internal data class EffectiveStyle(
     @ColorInt val titleColor: Int,
@@ -83,6 +84,7 @@ internal data class EffectiveStyle(
     val iconRadiusDp: Float,
     val effectiveHeightDp: Int,
     val isFixedHeight: Boolean,
+    val titleWrapRatio: Float?,
 ) {
     companion object {
         /** タイトル既定サイズ（sp）。プラットフォーム既定 17sp 相当。 */
@@ -209,6 +211,7 @@ internal data class EffectiveStyle(
                 iconRadiusDp = iconRadiusDp,
                 effectiveHeightDp = effectiveHeightDp,
                 isFixedHeight = !theme.hasUnevenRows,
+                titleWrapRatio = effectiveTitleWrapRatio(theme),
             )
         }
 
@@ -399,6 +402,20 @@ internal data class EffectiveStyle(
          */
         fun effectiveAccentColor(cellStyle: CellStyle, theme: Theme): Color =
             cellStyle.accentColor.takeOrElse { theme.cellAccentColor }
+
+        /** 描画に使う折り返しの比率の範囲。端の指定でも、title と行内の値の取り分がどちらも残る。 */
+        private val TITLE_WRAP_RATIO_RANGE: ClosedRange<Double> = 0.1..0.9
+
+        /**
+         * title の折り返しの比率を解決する。`Theme` の段だけの項目で、`CellStyle` には対応する指定がない。
+         *
+         * 非有限値は未指定として扱い、有限値は [TITLE_WRAP_RATIO_RANGE] へ丸める。
+         */
+        fun effectiveTitleWrapRatio(theme: Theme): Float? =
+            theme.cellTitleWrapRatio
+                ?.takeIf { it.isFinite() }
+                ?.coerceIn(TITLE_WRAP_RATIO_RANGE)
+                ?.toFloat()
 
         /**
          * 実効行高さ（dp）を解決する。

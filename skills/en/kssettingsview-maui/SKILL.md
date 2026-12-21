@@ -22,6 +22,7 @@ KsSettingsView is a UI library for building settings screens - the list-style sc
 | Receive user edits in a view model, generate cells from a collection, keep state across page visits | [references/updates.md](references/updates.md) |
 | Scroll to a cell, a section, the top, or the end from code, including right after the screen opens or after adding an item | [references/updates.md](references/updates.md) |
 | Colors, fonts, cell height, the list scrollbar, Classic / Modern list appearance, section boxes | [references/styling.md](references/styling.md) |
+| Wrap a long title and value text instead of cutting it off (`CellTitleWrapRatio`) | [references/styling.md](references/styling.md) |
 | Color the cancel / confirm text and the confirm button of the picker selection surfaces (`PickerAccentTextColor`, `PickerConfirmButtonColor`, `AndroidPickerConfirmButtonTextColor`) | [references/styling.md](references/styling.md) |
 | Follow the light and dark appearance of the device, decide the colors of both yourself, or switch the colors of one cell with the appearance | [references/styling.md](references/styling.md) |
 | Look up the style property list (screen-wide defaults and per-cell overrides) | [references/styling.md](references/styling.md) |

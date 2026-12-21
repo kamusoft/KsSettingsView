@@ -23,13 +23,13 @@ import jp.kamusoft.kssettingsview.R
 /**
  * 全 Cell ViewHolder が共通で保持する View 参照群。
  *
- * View 構造（ConstraintLayout root + 本体行 LinearLayout）:
+ * View 構造（ConstraintLayout root + 本体行 [MainRowLayout]）:
  *
  * ```
  *  root (ConstraintLayout, padding なし)
  *  ├─ iconView           (Start=parent+16dp, Top=parent+4dp, Bottom=parent+4dp) ← 左端中央
  *  ├─ contentRow         (Start=iconView.End, Top=parent+4dp, End=accessoryHolder.Start, Bottom=descriptionView.Top, width=0dp)
- *  │                     ← 本体行（水平 LinearLayout）。vertical chain head
+ *  │                     ← 本体行（水平の LinearLayout）。vertical chain head
  *  │   ├─ titleView      (wrap_content, weight=0) ← コンテンツ幅（主行幅が上限）
  *  │   └─ valueTextView  (0dp + weight=1) ← 主行の残り幅を占める行内 trailing
  *  ├─ descriptionView    (Start=iconView.End, Top=contentRow.Bottom, End=accessoryHolder.Start, Bottom=parent+4dp) ← chain tail
@@ -58,9 +58,15 @@ import jp.kamusoft.kssettingsview.R
  * `titleView` は原典 `CellTitle` の `paddingRight="6dp"` 踏襲で `paddingEnd` を持ち、
  * title と行内 trailing が文字同士で接するのを防ぐ。
  *
+ * **折り返しを指定した行の幅配分**: `Theme.cellTitleWrapRatio` を指定した行では、title と
+ * `valueTextView` を省略せずに折り返す（[applyTitleWrapping]）。行内 trailing のない行と、title と
+ * 値が 1 行に並ぶ行の配分は上と同じで、並ばない行だけ [MainRowLayout] が測る時点の幅を比率で分ける
+ * （core/ADR-0039）。
+ *
  * **ベースライン揃え**: `titleView` と行内 trailing のベースライン揃えは
  * `LinearLayout.isBaselineAligned`（水平 LinearLayout の既定挙動）が担う。本体行を
  * `contentRow` に入れ子化しているため、root の ConstraintLayout からは baseline 制約を張れない。
+ * title か `valueTextView` が複数行になった行だけは、[MainRowLayout] が互いの縦の中央揃えへ切り替える。
  *
  * **縦中央**: `contentRow` と `descriptionView` が vertical chain（`CHAIN_PACKED` +
  * `verticalBias = 0.5f`）で結ばれ、cell 縦中央付近に packed 配置される。`descriptionView` が
@@ -79,10 +85,10 @@ import jp.kamusoft.kssettingsview.R
 internal class CellBaseViews(
     val root: ConstraintLayout,
     val iconView: AppCompatImageView,
-    val contentRow: LinearLayout,
+    val contentRow: MainRowLayout,
     val titleView: TextView,
     val descriptionView: TextView,
-    val valueTextView: TextView,
+    val valueTextView: WrappedValueTextView,
     val accessoryHolder: FrameLayout,
     val hintTextView: TextView,
 ) {
@@ -207,7 +213,7 @@ internal fun buildCellBaseViews(ctx: Context): CellBaseViews {
 
     // 本体行（主行）: title と行内 trailing が水平に並び、weight で残り幅を配分する。
     // 移植元 AiForms.SettingsView の `CellContentStack` と同型（android/ADR-0002）。
-    val contentRow = LinearLayout(ctx).apply {
+    val contentRow = MainRowLayout(ctx).apply {
         id = View.generateViewId()
         orientation = LinearLayout.HORIZONTAL
         // 既定値だが、title と行内 trailing のベースライン揃えの根拠として明示する
@@ -247,7 +253,7 @@ internal fun buildCellBaseViews(ctx: Context): CellBaseViews {
         visibility = View.GONE
     }
 
-    val valueTextView = TextView(ctx).apply {
+    val valueTextView = WrappedValueTextView(ctx).apply {
         id = View.generateViewId()
         // 既定配分: valueText は主行の残り幅を占め、収まらない分を末尾省略する（core/ADR-0026）。
         // 残り幅が 0 なら表示幅も 0 になる。
@@ -284,8 +290,7 @@ internal fun buildCellBaseViews(ctx: Context): CellBaseViews {
     }
 
     // 本体行の子: titleView → valueTextView（左から title、右に行内 trailing）。
-    contentRow.addView(titleView)
-    contentRow.addView(valueTextView)
+    contentRow.addTexts(titleView, valueTextView)
 
     // root の addView 順序: iconView → contentRow → descriptionView → accessoryHolder → hintTextView
     // 最後の hintTextView を addView することで accessoryHolder より Z 順前面に置く。
@@ -509,6 +514,30 @@ internal fun applyTitleWidthMode(views: CellBaseViews, fillsRow: Boolean) {
 }
 
 /**
+ * title と `valueText` の折り返しを、解決済みの比率の有無に合わせて切り替える。
+ *
+ * - [ratio] が非 `null`: どちらも省略せずに折り返す。幅の分け方と縦の揃え方は [MainRowLayout] が
+ *   測る時点で決める（core/ADR-0039）
+ * - [ratio] が `null`: どちらも 1 行で描き、収まらない分を末尾省略する
+ *
+ * 共通行の描画を [applyCellBaseLayout] に通さない ViewHolder（`ButtonCell` のボタンスタイル）も呼ぶ。
+ * 値が変わるときだけ View へ代入し、不要な `requestLayout()` を避ける。
+ */
+internal fun applyTitleWrapping(views: CellBaseViews, ratio: Float?) {
+    val wraps = ratio != null
+    val ellipsize = if (wraps) null else TextUtils.TruncateAt.END
+    for (view in listOf(views.titleView, views.valueTextView)) {
+        // `setSingleLine` は同値の代入でも `requestLayout()` を呼ぶため、変化時だけ代入する。
+        if (view.isSingleLine == wraps) view.isSingleLine = !wraps
+        view.ellipsize = ellipsize
+    }
+    // 折り返した値は、行の始まりをそろえたまま、文字のかたまりを trailing 側へ寄せる。
+    views.valueTextView.gravity = if (wraps) Gravity.START else Gravity.END
+    views.valueTextView.gathersAtEnd = wraps
+    views.contentRow.titleWrapRatio = ratio
+}
+
+/**
  * 全 Cell 共通の行レイアウト関数。
  *
  * `title` / `description` / `valueText` / `icon` / `hintText` を [views] 内の対応する View に
@@ -516,7 +545,8 @@ internal fun applyTitleWidthMode(views: CellBaseViews, fillsRow: Boolean) {
  * `isEnabled == false` のときは各テキスト色を [EffectiveStyle.disabledTextColor] で上書きする。
  *
  * あわせて、行内 trailing の有無に応じた主行の幅配分（[applyTitleWidthMode]）と、
- * icon 領域の正方形枠・角丸（[applyIconFrame]）も bind のたびに再評価する。
+ * title と `valueText` の折り返し（[applyTitleWrapping]）、icon 領域の正方形枠・角丸
+ * （[applyIconFrame]）も bind のたびに再評価する。
  * 再利用された行に前回の bind の配分や clip が残らないのはこのためである。
  *
  * `accessoryHolder` への trailing コントロールの addView は本関数の責務外
@@ -528,7 +558,7 @@ internal fun applyTitleWidthMode(views: CellBaseViews, fillsRow: Boolean) {
  * @param views CellBaseViews インスタンス（ViewHolder が保持するもの）
  * @param title タイトル（必須）
  * @param description 副題（任意、null で descriptionView を GONE）
- * @param valueText 値テキスト（任意、null で valueTextView を GONE）
+ * @param valueText 値テキスト（任意、null で valueTextView を GONE。折り返しを指定した行では空文字も同じ）
  * @param icon アイコン（任意、null / SystemName で iconView を GONE）
  * @param hintText ヒントテキスト（任意、null で hintTextView を GONE。右上 float 配置）
  * @param effective 実効スタイル
@@ -572,10 +602,17 @@ internal fun applyCellBaseLayout(
         views.descriptionView.text = null
     }
 
-    // valueText 反映
-    if (valueText != null) {
+    // title と valueText の折り返し。再利用された行に前の指定が残らないよう、bind のたびに評価する。
+    val wraps = effective.titleWrapRatio != null
+    applyTitleWrapping(views, effective.titleWrapRatio)
+
+    // valueText 反映。折り返しを指定した行では、空文字の値を値のない行として扱う。
+    val inlineValue = if (wraps) valueText?.ifEmpty { null } else valueText
+    if (inlineValue != null) {
         views.valueTextView.visibility = View.VISIBLE
-        views.valueTextView.text = valueText
+        // 高さが同じままの値の変更では、この代入は `requestLayout()` を呼ばない。比率で分ける行では
+        // 値の長さが title の幅も変えるが、`wrap_content` の title への上の代入が必ず測り直しを求める。
+        views.valueTextView.text = inlineValue
         views.valueTextView.setTextColor(valueColor)
         views.valueTextView.typeface = effective.valueTextTypeface
         views.valueTextView.textSize = effective.valueTextSizeSp
@@ -589,7 +626,7 @@ internal fun applyCellBaseLayout(
     // 再利用された行でも valueText の有無に追随するよう、bind のたびに評価する。
     applyTitleWidthMode(
         views,
-        fillsRow = valueText == null && !views.hasFillingInlineTrailing,
+        fillsRow = inlineValue == null && !views.hasFillingInlineTrailing,
     )
 
     // icon 枠: 画像の有無・実寸によらず、解決済みの寸法と角丸を毎 bind で反映する。

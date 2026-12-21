@@ -3,12 +3,12 @@ type: design-tokens
 title: Cell 共通行のレイアウト
 description: Cell 種別をまたいで共有する視覚文法と platform 別の行寸法
 tags: [styling, layout, cell, design-tokens]
-timestamp: 2026-09-26
+timestamp: 2026-12-21
 ---
 
 # Cell 共通行のレイアウト
 
-この文書は、基本 Cell と入力 Cell が共有する行構造と platform 別の高さ規則を説明する。読むと、共通要素、trailing 2 系統 (Cell 級アクセサリと行内 trailing) の責務、主行の幅配分、icon 枠、可変高・固定高、iOS / Android の最低行高が分かる。
+この文書は、基本 Cell と入力 Cell が共有する行構造と platform 別の高さ規則を説明する。読むと、共通要素、trailing 2 系統 (Cell 級アクセサリと行内 trailing) の責務、主行の幅配分 (title の折り返しの比率を指定した画面を含む)、icon 枠、可変高・固定高、iOS / Android の最低行高が分かる。
 
 適用範囲は**共通行構造を持つ Cell** (標準の基本・入力 Cell 群および同型の利用者定義 Cell)。full-bleed 宣言 UI ホスティング型の [CustomCell](../cells/custom-cell.md) は適用除外で ([core/ADR-0022](../../../decisions/core/0022-customcell-lifecycle-delegated-to-platform-adr.md))、共通の視覚文法・主行の幅配分は適用されない (「高さの解決」の契約には CustomCell も従う)。
 
@@ -37,17 +37,62 @@ timestamp: 2026-09-26
 
 ## 主行の幅配分
 
-title と行内 trailing は同じ主行で行幅を分け合い、互いの表示領域に重ならない。「残り幅を誰に割り当てるか」が構造として表現されていないと、行内 trailing が固定最低幅 (旧 Android の `minWidth = 160dp` ハック) のような帳尻合わせに頼ることになる。行幅が足りないときは **title を守り、行内 trailing が譲る** ([core/ADR-0026](../../../decisions/core/0026-main-row-protects-title-truncates-value.md) — 移植元 AiForms の時点で iOS と Android の配分は逆で、それぞれ忠実に移植した結果生じていた platform 差を iOS 側へ統一した)。配分は次の 3 通りである (Android は本体行の水平 LinearLayout + weight で実現する — 実現手段は [android/ADR-0002](../../../decisions/android/0002-cell-row-width-allocation-linearlayout-weight.md)、配分の向きは core/ADR-0026 が置き換えた。iOS は `UIStackView` 階層の優先度が同じ配分を満たしている):
+title と行内 trailing は同じ主行で行幅を分け合い、互いの表示領域に重ならない。「残り幅を誰に割り当てるか」が構造として表現されていないと、行内 trailing が固定最低幅 (旧 Android の `minWidth = 160dp` ハック) のような帳尻合わせに頼ることになる。
 
-- **既定 (valueText 系)**: title はコンテンツ幅 (主行幅を上限とし、超過分は末尾省略)。valueText が主行の残り幅を占め、収まらない場合は末尾省略で切り詰める。
-- **EntryCell**: 既定と同型。title はコンテンツ幅、入力フィールドが主行の残り幅全体を占める。title が主行幅を使い切ると入力フィールドの表示幅は 0 まで縮む — これは原典と同じ挙動として許容する。
+幅の決まりは、`Theme.cellTitleWrapRatio` (title の折り返しの比率) を指定した画面と、指定しない画面で分かれる。指定しない画面 (`Theme` の既定) では、行幅が足りないとき **title を守り、行内 trailing が譲る** ([core/ADR-0026](../../../decisions/core/0026-main-row-protects-title-truncates-value.md))。配分は次の 3 通りである。指定した画面の決まりは [後の小節](#title-の折り返しの比率を指定した画面) に書く。
+
+- **valueText 系**: title はコンテンツ幅 (主行幅を上限とし、超過分は末尾省略)。valueText が主行の残り幅を占め、収まらない場合は末尾省略で切り詰める。
+- **EntryCell**: valueText 系と同型。title はコンテンツ幅、入力フィールドが主行の残り幅全体を占める。title が主行幅を使い切ると入力フィールドの表示幅は 0 まで縮む — これは原典と同じ挙動として許容する。
 - **行内 trailing がない場合** (valueText を持たない・空にした Cell): title が主行の全幅を使える。
 
-title は行内 trailing の有無にかかわらず**単一行 + 末尾省略**で描画し、description は複数行折り返しを維持する (原典 AiForms の `CellTitle` と iOS の `titleLabel` がともに単一行であり、両 platform で揃えた)。
+この配分は、Android では本体行の水平 LinearLayout + weight で実現し ([android/ADR-0002](../../../decisions/android/0002-cell-row-width-allocation-linearlayout-weight.md)。配分の向きは core/ADR-0026 が置き換えた)、iOS では `UIStackView` 階層の優先度が満たしている。移植元 AiForms の時点で iOS と Android の配分は逆で、それぞれ忠実に移植した結果生じていた platform 差を iOS 側へ統一した。
 
-title と行内 trailing の間には最小クリアランスを確保する (Android は原典を踏襲した title の `paddingEnd` 6dp。iOS は既存実装のスタック間隔を正とする)。padding は title の View 幅に含まれるため「title 幅 + 行内 trailing 幅 = 主行幅」の等式は保たれるが、text の gravity / alignment は content box (padding を除いた領域) の中で働くため、`ButtonCell` の全幅中央揃えは厳密な中央より 3dp (= `paddingEnd` 6dp の半分) leading 側に寄る。これは原典 AiForms でも同じ構造で生じており、ずれではなく仕様である。
+比率を指定しない画面では、title は行内 trailing の有無にかかわらず**単一行 + 末尾省略**で描画し、description は複数行折り返しを維持する (原典 AiForms の `CellTitle` と iOS の `titleLabel` がともに単一行であり、両 platform で揃えた)。
 
-`ButtonCell.titleAlignment` などの title alignment は、title に配分された領域の中で働く ([基本 Cell](../cells/basic-cells.md) の契約)。行内 trailing がない行では title 領域 = 主行全幅なので alignment がそのまま視覚に出る。行内 trailing がある行では title 領域はコンテンツ幅になるため配る余白がなく、CENTER / END を指定しても視覚に出ない (icon / hintText は主行の幅配分に参加しないため、これらだけを持つ行の alignment は主行全幅の中で働く)。
+title と行内 trailing の間には最小クリアランスを確保する (Android は原典を踏襲した title の `paddingEnd` 6dp。iOS は既存実装のスタック間隔を正とする)。Android の padding は title の View 幅に含まれるため「title 幅 + 行内 trailing 幅 = 主行幅」の等式は保たれるが、text の gravity / alignment は content box (padding を除いた領域) の中で働くため、Android の `ButtonCell` の全幅中央揃えは厳密な中央より 3dp (= `paddingEnd` 6dp の半分) leading 側に寄る。これは原典 AiForms でも同じ構造で生じており、ずれではなく仕様である。
+
+`ButtonCell.titleAlignment` などの title alignment は、title に配分された領域の中で働く ([基本 Cell](../cells/basic-cells.md) の契約)。行内 trailing がない行では title 領域 = 主行全幅なので alignment がそのまま視覚に出る。行内 trailing があり title が 1 行の行では、title 領域はコンテンツ幅になるため配る余白がなく、CENTER / END を指定しても視覚に出ない (icon / hintText は主行の幅配分に参加しないため、これらだけを持つ行の alignment は主行全幅の中で働く)。比率を指定した画面で title が複数行になった行では、行内 trailing の有無にかかわらず各行に効く。
+
+### title の折り返しの比率を指定した画面
+
+`Theme.cellTitleWrapRatio` に title の取り分の比率を指定した画面では、title と valueText が横に並んで収まらない行を、省略せずに複数行へ折り返す ([core/ADR-0039](../../../decisions/core/0039-title-value-split-by-ratio-when-not-fitting.md))。比率で分けるのは、主行の幅から title と行内 trailing の間の余白を引いた幅 (以下「分ける幅」) で、title の取り分に余白は含まない。分け方は Cell の種類ではなく、行の内容で決まる。
+
+| 行の内容 | 幅の決まり方 |
+|---|---|
+| title と valueText を折り返さずに並べても、分ける幅に収まる | 比率を使わない。配分も描く位置も、指定しない画面と同じ |
+| title と valueText を折り返さずに並べると、分ける幅に収まらない | 分ける幅を比率で分け、それぞれ折り返す。片方が取り分を使い切らなければ、余った幅をもう片方が使う |
+| 入力フィールドを持つ (EntryCell) | 比率は title の幅の上限になり、上限を超える title は折り返す。残りの幅を入力フィールドが使う。入力フィールドの中の字は折り返さない |
+| 行内 trailing がない (空文字の valueText を含む) | 比率の値によらず、title が主行の全幅で折り返す |
+
+title か valueText が複数行になった行では、title と行内 trailing (valueText / 入力フィールド) を互いの縦の中央でそろえる。icon と Cell 級アクセサリの縦の位置の決まりは変わらない。
+
+可変高さの行は、折り返した文字が全文見える高さに伸びる。固定高の行も折り返すが高さは伸びず、収まらない分の表示は保証しない (「[高さの解決](#高さの解決)」)。
+
+選択面 (行のタップで開く選択の UI) の中の行・hintText・CustomCell は対象にしない。比率の未指定と範囲外の値の扱いは [スタイルの所有と実効値解決](style-resolution.md#title-の折り返しの比率) を参照する。
+
+#### 折り返した valueText のそろえ方
+
+折り返した valueText は各行の始まりをそろえ、文字のかたまり (最も長い行) を trailing の端へ付ける。長い文は行の始まりがそろうほうが読みやすいためである。1 行に収まる valueText は、指定しない画面と同じく trailing の端にそろえる。
+
+かたまりを端へ付けるときは、label の幅を縮めずに描く位置だけを寄せる (iOS は `WrappedValueLabel`、Android は `WrappedValueTextView`)。幅を縮めると折り返しが計算し直され、行の分かれ方と高さが測ったときと変わりうる。
+
+右から左へ書く言語 (ヘブライ語・アラビア語など) が関わると、折り返した valueText の位置が上の決まりから外れることがある。どれも文字は欠けない。
+
+| OS | 条件 | 起きること |
+|---|---|---|
+| 両 OS | 画面と逆向きに書く値 (左から右の画面のヘブライ語、右から左の画面の英語など) | そろえる側が両 OS で違う。行の始まりの側を、iOS は画面の向き、Android は段落の書字方向で決めるため |
+| iOS だけ | 右から左の画面で、最も長い行が空白の位置で折れる値 | かたまりが空白 1 つ分だけ端から離れる。label が返す幅が空白を含むため |
+| iOS だけ | 右から左の画面で、空の行を含む値 | かたまりが端へ寄らない |
+
+#### 幅を決める時点
+
+行の幅は表示中にも変わる (回転・セーフエリア・icon とアクセサリの有無) ため、両 platform とも bind ではなく行を測る時点で幅を決める。
+
+| | iOS | Android |
+|---|---|---|
+| 決める場所 | `KsListCellBase.updateTitleWrapping(rowWidth:)`。行を測るときと並べるときに呼ぶ | `MainRowLayout.onMeasure`。`MainRowLayout` は本体行の LinearLayout の派生で、比率を指定しない画面では weight の配分のまま測る |
+| 守ること | 折り返す幅を毎回 label へ明示する。label が自動で決める幅に頼ると前の幅が残り、行の幅が戻った後に文字が切れる | bind のたびに、同じ文字でも title を代入する。この代入が主行の測り直しのきっかけになっていて、省くと valueText だけの変更で幅が合わなくなる |
+| 幅が後から変わるとき | セーフエリアの分は行の高さを測った後に届くことがある。測ったときと幅が違えば測り直しを求める | 行の幅が変わると OS が測り直すため、再 bind なしで合い直す |
 
 ## platform 別の実装
 
@@ -62,7 +107,7 @@ title と行内 trailing の間には最小クリアランスを確保する (An
 
 ## icon 枠
 
-icon は解決済み icon size (`CellStyle.iconSize` → `Theme.cellIconSize` → 標準 24pt / 24dp — [スタイルの所有と実効値解決](style-resolution.md)) の**正方形枠**に aspect fit で収める。枠の寸法は画像の intrinsic size に依存しない — SF Symbols のように字形ごとに幅が異なる画像を並べても icon 列の幅は揃い、title の開始位置がずれない。行幅の取り合いで icon 枠は譲らない (譲るのは主行の幅配分の規則に従う行内 trailing)。
+icon は解決済み icon size (`CellStyle.iconSize` → `Theme.cellIconSize` → 標準 24pt / 24dp — [スタイルの所有と実効値解決](style-resolution.md)) の**正方形枠**に aspect fit で収める。枠の寸法は画像の intrinsic size に依存しない — SF Symbols のように字形ごとに幅が異なる画像を並べても icon 列の幅は揃い、title の開始位置がずれない。行幅の取り合いで icon 枠は譲らない (幅が足りない分は、主行の中の title と行内 trailing が「主行の幅配分」の決まりで引き受ける)。
 
 `cellIconRadius` / `CellStyle.iconRadius` の角丸はこの正方形枠に対して適用し、aspect fit 後の画像の描画矩形には追従しない ([core/ADR-0025](../../../decisions/core/0025-cell-icon-radius-applies-to-square-frame.md))。非正方形画像では画像の実描画域が枠に満たず角丸が視覚に出ないことがあるが、これは契約どおりの挙動である。
 
@@ -80,9 +125,12 @@ CellStyle の高さを指定しない場合は Theme へ継承し、Theme の ro
 
 - 全組み込み Cell が共通行へ共通フィールドと実効 style を渡す。
 - trailing 側の要素の種類が変わっても title、description、valueText、icon、hintText の基本配置を揃える。
-- title と行内 trailing は主行の幅を重なりなく分け合う。既定・EntryCell とも title はコンテンツ幅を確保し、行内 trailing (valueText / 入力フィールド) が残り幅を占め、固定の最低幅には依存しない (core/ADR-0026)。
+- title と行内 trailing は主行の幅を重なりなく分け合い、固定の最低幅には依存しない。
+- 比率を指定しない画面では、title がコンテンツ幅を確保し、行内 trailing (valueText / 入力フィールド) が残り幅を占める (core/ADR-0026)。
+- 比率を指定した画面では、可変高さの行の title と valueText を省略せず、入力フィールドの幅を必ず残す (core/ADR-0039)。
+- 比率を指定しても、title と valueText を折り返さずに並べて収まる行の見た目は、指定しない画面と同じになる。
 - icon 枠は解決済み icon size の正方形で、画像の intrinsic size と行幅の取り合いに影響されない (core/ADR-0025)。
-- title は単一行 + 末尾省略、description は複数行折り返し。
+- 比率を指定しない画面の title は単一行 + 末尾省略。description は指定によらず複数行折り返し。
 - Cell 級アクセサリはセル全体に対して垂直センターに置かれ、description はアクセサリの領域と重ならない幅で折り返す。
 - 可変高さでは内容を最低行高に切り詰めない。
 - 任意要素がないときに空の layout 領域を残さない。
@@ -114,3 +162,4 @@ CellStyle の高さを指定しない場合は Theme へ継承し、Theme の ro
 - [ios/ADR-0001](../../../decisions/ios/0001-accessory-column-outside-content-stack.md) — Cell 級アクセサリを contentStack 外の列に置く決定
 - [core/ADR-0025](../../../decisions/core/0025-cell-icon-radius-applies-to-square-frame.md) — icon の角丸を正方形枠に対して適用する決定
 - [core/ADR-0026](../../../decisions/core/0026-main-row-protects-title-truncates-value.md) — 主行の幅配分を「title を守り valueText を省略」へ両 platform で統一する決定
+- [core/ADR-0039](../../../decisions/core/0039-title-value-split-by-ratio-when-not-fitting.md) — 比率を指定した画面で、1 行に並ばない title と valueText を比率で分けて折り返す決定 (core/ADR-0026 の一部改訂)

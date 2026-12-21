@@ -111,6 +111,7 @@ KsSettingsView(theme = warmTheme) {
 | 選択面 | `pickerAccentTextColor` | `Color` | `Color.Unspecified` - Cell のアクセントの色 |
 | 選択面 | `pickerConfirmButtonColor` | `Color` | `Color.Unspecified` - Cell のアクセントの色 |
 | 選択面 | `pickerConfirmButtonTextColor` | `Color` | `Color.Unspecified` - `backgroundColor` に従う |
+| Cell 既定値 | `cellTitleWrapRatio` | `Double?` | `null` (title と値は 1 行のまま、収まらない分は末尾を省略) |
 
 `cellTitleFontSize` は独立したサイズで、解決された title font のサイズを上書きする。`headerFontSize` / `footerFontSize` も Header / Footer に対して同じ働きをする。3 つとも正の値のときだけ適用される。
 
@@ -320,6 +321,26 @@ val compactTheme = Theme(rowHeight = 64, hasUnevenRows = false)
 ```
 
 固定高では内容がはみ出しても Cell は伸びないので、複数行のテキストが入る高さを選ぶ。60dp は fallback であるだけでなく下限でもある。どちらの経路から解決した値でもこれを下回れば 60dp へ引き上げられるため、`Theme(rowHeight = 40)` としても Cell の高さは 60dp になる。
+
+## 長い title と値を省略せずに折り返す
+
+既定では、行の title と `valueText` はそれぞれ 1 行で描かれ、収まらない分は末尾が省略される。`Theme.cellTitleWrapRatio` に title へ割り当てる幅の比率を指定すると、title と値が横に並んで収まらない行は、省略されずに折り返される。この項目は `Theme` だけにあり、`CellStyle` には対応する指定がないので、Cell ごとには指定できず画面全体に効く。
+
+```kotlin
+KsSettingsView(theme = Theme(cellTitleWrapRatio = 0.7)) {
+    Section(header = "General") {
+        LabelCell(
+            title = "Notification schedule for weekday mornings",
+            valueText = "Every weekday at 7:30, and again at 8:00 when the first alarm is dismissed",
+        )
+        LabelCell(title = "Version", valueText = "1.0.0")
+    }
+}
+```
+
+title と値が横に並んで収まる行は、比率によらず指定前と見た目が変わらない。収まらない行では、アイコンとスイッチ・矢印などを除いた幅を比率で分ける (`0.7` なら title が 7 割、値が 3 割)。片方が割り当て分を使い切らないときは、余った幅をもう片方が使う。`valueText` のない行は比率の値によらず、title が全幅で折り返す。`EntryCell` では比率が title の幅の上限になり、入力欄には残りの幅が残る。折り返した値は、各行の始まりがそろう。
+
+`0.1` 未満は `0.1`、`0.9` 超は `0.9` として扱い、`NaN` と無限大は未指定になる。折り返した文字が全文見えるように行が伸びるのは、`hasUnevenRows` が既定の `true` のときだけ。固定の高さでは文字は折り返されても行は伸びないので、収まる高さを自分で指定する (「Cell の高さを決める」を参照)。選択面の中の行、`hintText`、`CustomCell` の中身には効かない。
 
 ## Cell のアイコンの大きさを決める
 
