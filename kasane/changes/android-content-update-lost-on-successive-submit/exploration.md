@@ -2,7 +2,7 @@
 
 ## 課題 / 動機
 
-起票元: ../KsAppKMP/kasane/changes/reference-sync-demo/deviation.md
+起票元: ../KsAppKMP/kasane/changes/archive/2026-12-28-reference-sync-demo/deviation.md
 
 Android で、Cell の内容が短い間に続けて変わると、先に変わった Cell の表示が古いまま残る。画面を開き直すと正しくなる。
 
