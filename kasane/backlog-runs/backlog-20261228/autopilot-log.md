@@ -19,3 +19,9 @@
 - 2026-12-28 android-content-update-lost-on-successive-submit [起動] 蒸留担当を起動 — 根拠: — / 覆すコスト: — / 記録: —
 - 2026-12-28 android-content-update-lost-on-successive-submit [見送り] ADR は起票しない (`android/ADR-0012` の範囲の中の、1 ファイルに閉じた可逆な修正)。`ContentUpdatePayloadTest` のクラスの説明への 1 文の追記は、蒸留ではコードを変えないため入れていない — 根拠: 蒸留報告 / 覆すコスト: 低 / 記録: 蒸留コミット 20e230f
 - 2026-12-28 android-content-update-lost-on-successive-submit [観測] 以前から昇格待ちの教訓: `out-of-repo-config-opened-during-investigation` (critical) が inbox に残っている — 根拠: 蒸留報告 / 覆すコスト: — / 記録: `kasane/lessons/inbox/`
+- 2026-12-28 ios-description-clipped-after-safe-area-narrows-row [決定] 比べる値を、主行の幅から「左右のセーフエリアを除いた行の幅」に替え、比率の指定に関わらず同じ判定にした — 根拠: 優先順の 1 (前倒しの判断「推奨どおり」)・4 / 覆すコスト: 低 (1 ファイルの内部の判定) / 記録: exploration.md
+- 2026-12-28 ios-description-clipped-after-safe-area-narrows-row [決定] 固定の高さの行は判定を分けない (測り直しても高さは変わらない) — 根拠: 優先順の 1・4 / 覆すコスト: 低 (条件を 1 つ足すだけ) / 記録: exploration.md
+- 2026-12-28 ios-description-clipped-after-safe-area-narrows-row [付随修正] iOS 17.5 で、横向きで末尾まで送ってから縦に戻すと、多くの行で title が見えず description も切れたまま残る不具合を直した — 根拠: 優先順の 4・change-scope.md の同梱条件 (原因は幅の違いとは別だが、症状と触るファイルが同じ) / 覆すコスト: 低 (補助の関数 1 つ) / 記録: deviation.md
+- 2026-12-28 ios-description-clipped-after-safe-area-narrows-row [観測] 起票の「横向きなどで起きる」は推測で、iPhone の横向きだけでは再現しなかった。実アプリで条件を探したことで、本当の発生画面 (iPad のサイドバーの開閉) と、別の原因の iOS 17.5 の不具合が見つかった — 根拠: 完了報告 / 覆すコスト: — / 記録: evidence/measurements.txt
+- 2026-12-28 ios-description-clipped-after-safe-area-narrows-row [点検] 所要 33 分 (最長のワーカー: ksn-reviewer 5 分) — 根拠: 完了報告 / 覆すコスト: — / 記録: —
+- 2026-12-28 ios-customcell-content-inserted-view-not-drawn [起動] 担当を起動 (レーン 1) — 根拠: — / 覆すコスト: — / 記録: —

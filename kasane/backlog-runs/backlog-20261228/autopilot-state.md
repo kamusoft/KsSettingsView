@@ -6,6 +6,6 @@
 |---|---|---|---|---|
 | android-content-update-lost-on-successive-submit | 完了 | `autopilot/backlog-20261228--android-content-update-lost-on-successive-submit` | `cc0e92c` | まだ通知していない Cell をためておき、最後の反映のあとにまとめて通知するように直した |
 | picker-action-text-override | 担当中 | `autopilot/backlog-20261228--picker-action-text-override` | — | |
-| ios-description-clipped-after-safe-area-narrows-row | 担当中 | `autopilot/backlog-20261228--ios-description-clipped-after-safe-area-narrows-row` | — | |
-| ios-customcell-content-inserted-view-not-drawn | 未着手 | — | — | |
+| ios-description-clipped-after-safe-area-narrows-row | マージ待ち | `autopilot/backlog-20261228--ios-description-clipped-after-safe-area-narrows-row` | — | 測ったときと幅が違えば 1 回だけ測り直すようにし、後からセーフエリアが変わっても全文が見えるようにした |
+| ios-customcell-content-inserted-view-not-drawn | 担当中 | `autopilot/backlog-20261228--ios-customcell-content-inserted-view-not-drawn` | — | |
 | android-radiocell-selected-description-always | 未着手 | — | — | |
