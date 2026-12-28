@@ -9,3 +9,9 @@
 - 2026-12-28 — [点検] 起点で `doc-structure-lint.py` に既存の違反が 4 件ある (`kasane/concepts/core/styling/cell-row-layout.md` と `kasane/roadmaps/maui-support/`)。蒸留では自分が書いた文書の違反だけを見る — 根拠: preflight.md 7 / 覆すコスト: 低 / 記録: —
 - 2026-12-28 android-content-update-lost-on-successive-submit [起動] 担当を起動 (レーン 1) — 根拠: — / 覆すコスト: — / 記録: —
 - 2026-12-28 picker-action-text-override [起動] 担当を起動 (レーン 2) — 根拠: — / 覆すコスト: — / 記録: —
+- 2026-12-28 android-content-update-lost-on-successive-submit [決定] 表示中の Cell を削除してすぐ同じ id で入れ直すと古い中身が残る、同じ仕組みの穴も一緒に直した (起票には無かったが、テストと画面で再現した) — 根拠: 優先順の 4 (同じファイルの同じ仕組みの中で数行で閉じる) / 覆すコスト: 低 (1 change の中で閉じる) / 記録: exploration.md の決定事項
+- 2026-12-28 android-content-update-lost-on-successive-submit [決定] ためるのは表示中の Cell の id だけにした。挿入した直後に内容を更新した行には、今まで重ねて出ていた内容の通知が出なくなる (挿入のときに最新の内容で表示される) — 根拠: 優先順の 2 (android/ADR-0012) / 覆すコスト: 低 (1 change の中で閉じる) / 記録: exploration.md の決定事項
+- 2026-12-28 android-content-update-lost-on-successive-submit [決定] レビューの任意の指摘 (`ContentUpdatePayloadTest` のクラスの説明に、足したテストの範囲を 1 文足す) は入れていない — 根拠: 優先順の 4 (説明文だけで、動作に関わらない) / 覆すコスト: 低 (1 文) / 記録: review-001.md
+- 2026-12-28 android-content-update-lost-on-successive-submit [発見] メインスレッド以外から `SettingsRootStore.replaceCells` と `insertCell` を続けて呼ぶと、足した行が画面に二重に出る (以前からある問題。レビュアーが一時のテストで 1 回再現。メインスレッドからは起きない。別スレッドから呼んでよいかは公開の説明に書かれていない) `android/kssettingsview/src/main/kotlin/jp/kamusoft/kssettingsview/ui/KsSettingsView.kt:846` — 根拠: 完了報告 / 覆すコスト: 低 / 記録: review-001.md
+- 2026-12-28 android-content-update-lost-on-successive-submit [点検] 所要 18 分 (最長のワーカー: ksn-reviewer 6 分) — 根拠: 完了報告 / 覆すコスト: — / 記録: —
+- 2026-12-28 ios-description-clipped-after-safe-area-narrows-row [起動] 担当を起動 (レーン 1) — 根拠: — / 覆すコスト: — / 記録: —
