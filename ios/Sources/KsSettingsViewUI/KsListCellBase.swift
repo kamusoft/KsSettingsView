@@ -213,6 +213,17 @@ internal class KsListCellBase: UICollectionViewListCell {
         iconHeightConstraint = height
     }
 
+    // MARK: - stack に並ぶ View の表示の切り替え
+
+    /// stack に並ぶ View を出す・隠す。
+    ///
+    /// アニメーションの中で `isHidden` を変えると、続けて測った行の高さに切り替えが入らず、出した View の
+    /// 分だけ低い行がアニメーションの後も残ることがある。行は画面の回転のアニメーションの中でも描かれる
+    /// ため、切り替えだけはアニメーションなしで行う。
+    internal static func setArrangedViewHidden(_ view: UIView, _ isHidden: Bool) {
+        UIView.performWithoutAnimation { view.isHidden = isHidden }
+    }
+
     // MARK: - icon 領域
 
     /// icon 領域を表示し、正方形枠の一辺を `size` にする。
@@ -227,7 +238,7 @@ internal class KsListCellBase: UICollectionViewListCell {
         iconHeightConstraint?.constant = size
         iconWidthConstraint?.isActive = true
         iconHeightConstraint?.isActive = true
-        iconImageView.isHidden = false
+        Self.setArrangedViewHidden(iconImageView, false)
     }
 
     /// icon 領域を非表示にし、サイズ制約を無効化する。
@@ -235,7 +246,7 @@ internal class KsListCellBase: UICollectionViewListCell {
     /// 非表示のとき UIStackView は arranged subview へ required の寸法 0 制約を張るため、
     /// required のサイズ制約を有効なままにすると解けない制約の組み合わせになる。
     internal func hideIcon() {
-        iconImageView.isHidden = true
+        Self.setArrangedViewHidden(iconImageView, true)
         iconWidthConstraint?.isActive = false
         iconHeightConstraint?.isActive = false
     }
@@ -276,13 +287,13 @@ internal class KsListCellBase: UICollectionViewListCell {
         }
         guard let view = view else {
             // nil のときはアクセサリ用の空領域を残さない
-            accessoryHolder.isHidden = true
+            Self.setArrangedViewHidden(accessoryHolder, true)
             return
         }
         if !accessoryHolder.arrangedSubviews.contains(where: { $0 === view }) {
             accessoryHolder.addArrangedSubview(view)
         }
-        accessoryHolder.isHidden = false
+        Self.setArrangedViewHidden(accessoryHolder, false)
     }
 
     // MARK: - title と行内の値の折り返し
@@ -301,10 +312,9 @@ internal class KsListCellBase: UICollectionViewListCell {
     private var titleWrapRatio: CGFloat?
     private var inlineTrailing: InlineTrailing = .none
 
-    /// 折り返しの幅を決めるのに使った主行の幅。折り返しの指定がない行では `nil`。
-    private var wrappingMainRowWidth: CGFloat?
-    /// collection view の求めで行の高さを測ったときの `wrappingMainRowWidth`。
-    private var measuredMainRowWidth: CGFloat?
+    /// collection view の求めで行の高さを測ったときの `contentWidth(rowWidth:)`。
+    /// 今の内容で測っていなければ `nil`。
+    private var measuredContentWidth: CGFloat?
 
     /// 折り返しの指定があり、行内 trailing が並ぶ行で、title の幅を決める制約。
     private lazy var titleWidthConstraint: NSLayoutConstraint = {
@@ -325,8 +335,7 @@ internal class KsListCellBase: UICollectionViewListCell {
     internal func setTitleWrapping(ratio: CGFloat?, inlineTrailing: InlineTrailing) {
         titleWrapRatio = ratio
         self.inlineTrailing = inlineTrailing
-        wrappingMainRowWidth = nil
-        measuredMainRowWidth = nil
+        measuredContentWidth = nil
         Self.applyLineWrapping(to: titleLabel, wraps: ratio != nil)
         guard ratio == nil else {
             setNeedsLayout()
@@ -351,7 +360,6 @@ internal class KsListCellBase: UICollectionViewListCell {
     private func updateTitleWrapping(rowWidth: CGFloat) {
         guard let ratio = titleWrapRatio else { return }
         let mainWidth = mainRowWidth(rowWidth: rowWidth)
-        wrappingMainRowWidth = mainWidth
         let available = max(0, mainWidth - contentStack.spacing)
         switch inlineTrailing {
         case .none:
@@ -401,15 +409,15 @@ internal class KsListCellBase: UICollectionViewListCell {
         }
     }
 
-    /// 行の高さを測ったときと主行の幅が違っていたら、行の高さを測り直させる。
+    /// 行の高さを測ったときと内容を並べる幅が違っていたら、行の高さを測り直させる。
     ///
-    /// 横向きの画面などで contentView を狭めるセーフエリアは、行の高さを測った後に届くことがある。
-    /// 測り直さないと、狭くなって増えた行数の分が切れる。
-    private func remeasureIfMainRowWidthChanged() {
-        guard let measured = measuredMainRowWidth, let current = wrappingMainRowWidth,
-              measured != current else { return }
+    /// contentView の幅を変える左右のセーフエリアは、iPad のサイドバーの開閉などで、行の高さを測った後に
+    /// 変わることがある。測り直さないと、狭くなって増えた行数の分だけ、title か description が切れる。
+    private func remeasureIfContentWidthChanged() {
+        let current = contentWidth(rowWidth: bounds.width)
+        guard let measured = measuredContentWidth, measured != current else { return }
         // 測り直しが行われないまま並べ直しだけが続いても、要求を繰り返さない。
-        measuredMainRowWidth = current
+        measuredContentWidth = current
         invalidateIntrinsicContentSize()
     }
 
@@ -442,9 +450,14 @@ internal class KsListCellBase: UICollectionViewListCell {
         label.blockEdge = isSingleLine ? nil : trailingEdge
     }
 
+    /// 行の幅から左右のセーフエリアを除いた、行の内容を並べる幅。
+    private func contentWidth(rowWidth: CGFloat) -> CGFloat {
+        return rowWidth - safeAreaInsets.left - safeAreaInsets.right
+    }
+
     /// 行の幅から、icon 枠・Cell 級アクセサリ・余白を除いた主行の幅を求める。
     private func mainRowWidth(rowWidth: CGFloat) -> CGFloat {
-        var width = rowWidth - safeAreaInsets.left - safeAreaInsets.right
+        var width = contentWidth(rowWidth: rowWidth)
         width -= stackH.layoutMargins.left + stackH.layoutMargins.right
         if !iconImageView.isHidden, let iconWidth = iconWidthConstraint?.constant {
             width -= iconWidth + stackH.spacing
@@ -534,7 +547,7 @@ internal class KsListCellBase: UICollectionViewListCell {
     /// self-sizing で行高さが後から確定するため、clip の形状はここで作り直す。
     override func layoutSubviews() {
         updateTitleWrapping(rowWidth: bounds.width)
-        remeasureIfMainRowWidthChanged()
+        remeasureIfContentWidthChanged()
         super.layoutSubviews()
         KsCellViewSupport.updateSectionBoxClipMask(self)
     }
@@ -547,7 +560,7 @@ internal class KsListCellBase: UICollectionViewListCell {
         _ layoutAttributes: UICollectionViewLayoutAttributes
     ) -> UICollectionViewLayoutAttributes {
         updateTitleWrapping(rowWidth: layoutAttributes.size.width)
-        measuredMainRowWidth = wrappingMainRowWidth
+        measuredContentWidth = contentWidth(rowWidth: layoutAttributes.size.width)
         let base = super.preferredLayoutAttributesFitting(layoutAttributes)
         return KsCellViewSupport.adjustedLayoutAttributes(self, proposed: base)
     }
@@ -565,7 +578,7 @@ internal class KsListCellBase: UICollectionViewListCell {
         // 共通 subview のリセット
         titleLabel.text = nil
         descriptionLabel.text = nil
-        descriptionLabel.isHidden = true
+        Self.setArrangedViewHidden(descriptionLabel, true)
         iconImageView.image = nil
         iconImageView.layer.cornerRadius = 0
         hideIcon()

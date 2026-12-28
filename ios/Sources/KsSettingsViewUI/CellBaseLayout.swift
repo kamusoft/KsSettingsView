@@ -84,10 +84,10 @@ internal func applyCellBaseLayout(
         listCell.descriptionLabel.text = desc
         listCell.descriptionLabel.font = effective.descriptionFont
         listCell.descriptionLabel.textColor = descriptionColor
-        listCell.descriptionLabel.isHidden = false
+        KsListCellBase.setArrangedViewHidden(listCell.descriptionLabel, false)
     } else {
         listCell.descriptionLabel.text = nil
-        listCell.descriptionLabel.isHidden = true
+        KsListCellBase.setArrangedViewHidden(listCell.descriptionLabel, true)
     }
 
     // icon

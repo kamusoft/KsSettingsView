@@ -656,6 +656,78 @@ final class TitleWrappingTests: XCTestCase {
         }
     }
 
+    /// 比率を指定しない行でも、title と、狭まった幅で折り返した description の全文が行に入る。
+    func test_未指定でもセーフエリアで狭まる行のtitleとdescriptionの全文が入る() {
+        let text = Self.veryLongTitle
+        let items = [PickerItem(text: "毎日")]
+        let cells: [any KsCell] = [
+            LabelCell(title: "通知", description: text, valueText: "オン", icon: .systemName("bell")),
+            CommandCell(title: "通知", description: text),
+            SwitchCell(title: "通知", description: text),
+            CheckboxCell(title: "通知", description: text),
+            RadioCell(title: "通知", description: text, groupId: "g", value: "a", selectedValue: "a"),
+            SimpleCheckCell(title: "通知", description: text),
+            PickerCell(title: "通知", description: text, items: items, selectedIndex: 0),
+            NumberPickerCell(title: "通知", description: text, value: 3),
+            TimePickerCell(title: "通知", description: text, time: Date(timeIntervalSince1970: 0)),
+            DatePickerCell(title: "通知", description: text, date: Date(timeIntervalSince1970: 0)),
+            EntryCell(title: "通知", description: text, text: "入力"),
+        ]
+        let controller = KsSettingsViewController(
+            root: SettingsRoot(sections: [Section(cells: cells)]), theme: makeTheme(ratio: nil)
+        )
+        controller.additionalSafeAreaInsets = UIEdgeInsets(top: 0, left: 50, bottom: 0, right: 50)
+        let host = Host(controller: controller, height: 2400)
+        defer { host.close() }
+
+        /// 高さの足りない行では、description の末尾のほかに title が潰れることもある。
+        func fits(_ row: KsListCellBase) -> Bool {
+            let height = row.contentStack.bounds.height + row.stackV.spacing
+                + textSize(row.descriptionLabel, width: row.descriptionLabel.bounds.width).height + 12
+            return isFullyDrawn(row.titleLabel) && isFullyDrawn(row.descriptionLabel)
+                && abs(row.bounds.height - height) <= 1
+        }
+        host.awaitRows("セーフエリアを除いた幅で測った高さの反映") {
+            $0.contentView.bounds.width == $0.bounds.width - 100 && fits($0)
+        }
+        XCTAssertEqual(host.visibleRows().count, cells.count, "すべての行を確かめている")
+        for (item, row) in host.visibleRows() {
+            assertFullyDrawn(row.titleLabel, "\(type(of: cells[item]))")
+            assertFullyDrawn(row.descriptionLabel, "\(type(of: cells[item]))")
+            XCTAssertGreaterThan(lineCount(row.descriptionLabel), 2, "折り返している")
+        }
+    }
+
+    /// 測り直しの求めは、測ったときと並べるときの幅が違うときだけ、幅の変化 1 回につき 1 回。
+    func test_行の測り直しは幅が変わったときに1回だけ求める() {
+        for ratio in [nil, 0.7] as [Double?] {
+            let row = RemeasureCountingRow(frame: CGRect(x: 0, y: 0, width: 320, height: 48))
+            let theme = makeTheme(ratio: ratio)
+            applyCellBaseLayout(
+                row, title: "通知", description: Self.longTitle, icon: nil, hintText: nil,
+                effective: EffectiveStyle(theme: theme, cellStyle: CellStyle()), theme: theme, isEnabled: true
+            )
+            let attributes = UICollectionViewLayoutAttributes(forCellWith: IndexPath(item: 0, section: 0))
+            attributes.frame = row.frame
+
+            /// 並べ直しを 3 回くり返す間に、測り直しを求めた回数。
+            func requests() -> Int {
+                row.requestCount = 0
+                for _ in 0..<3 { layoutNow(row) }
+                return row.requestCount
+            }
+
+            _ = row.preferredLayoutAttributesFitting(attributes)
+            XCTAssertEqual(requests(), 0, "測ったときと同じ幅 (比率 \(String(describing: ratio)))")
+            row.horizontalSafeArea = 50
+            XCTAssertEqual(requests(), 1, "測った後に狭まった")
+            _ = row.preferredLayoutAttributesFitting(attributes)
+            XCTAssertEqual(requests(), 0, "狭まった幅で測り直した後")
+            row.horizontalSafeArea = 0
+            XCTAssertEqual(requests(), 1, "測った後に広がった")
+        }
+    }
+
     // MARK: - 再利用
 
     /// 一覧を端まで送って戻しても、どの行も自分の内容に合った形で描かれる。
@@ -760,6 +832,23 @@ final class TitleWrappingTests: XCTestCase {
                 XCTAssertLessThanOrEqual(frame.maxY, row.bounds.maxY)
             }
             XCTAssertGreaterThanOrEqual(host.row(item + 1).frame.minY, row.frame.maxY - 0.01)
+        }
+    }
+
+    // MARK: - Helper: 測り直しの求め
+
+    /// 左右のセーフエリアを差し替えられ、行の高さの測り直しを求めた回数を数える行。
+    private final class RemeasureCountingRow: KsListCellBase {
+        var requestCount = 0
+        var horizontalSafeArea: CGFloat = 0
+
+        override var safeAreaInsets: UIEdgeInsets {
+            UIEdgeInsets(top: 0, left: horizontalSafeArea, bottom: 0, right: horizontalSafeArea)
+        }
+
+        override func invalidateIntrinsicContentSize() {
+            requestCount += 1
+            super.invalidateIntrinsicContentSize()
         }
     }
 
