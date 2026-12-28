@@ -1,0 +1,189 @@
+使い捨ての最小アプリでの実測 (2026-12-28、Xcode 27.3、シミュレータ)
+
+アプリ: KsSettingsView (DSL、.style(.modern)、既定の Theme) に CustomCell を並べ、@Published の Bool を
+off → on → off → on → off と動かす。content は CustomCell(content: on) { on in HStack { 名前; <下の形>; "|" } }。
+切り替えるごとに待ってから window を写し、行の中の赤 (on で現れる) と青 (off で現れる・常にある) の面積を数えて、
+期待する個数と合えば「描」、足りなければ「×」。4 文字は左から on, off, on, off。
+「×」の行でも右端の "|" は現れる View の分だけ右へ寄っている (場所は取っている)。画像は forms-*.png・placement-*.png
+(on にした状態を端末の画面撮影で撮ったもの)。
+"既定" は .transition を付けない形、"identity" は .transition(.identity) を付けた形。
+Section の View 見出しにも同じ if を置いたが、見出しは状態を変えても作り直されず (画像の「見出し off」)、
+この足場では Header / Footer で同じ症状が出るかは確かめられなかった。
+
+1. 1 画面に 1 行だけ (待ち 0.45 秒)   更新のしかた: 通常 = そのまま代入 / withAnimation = withAnimation の中で代入
+   [通常]  17.5 | 18.6 | 26.0 | 27.3 | 形
+   ×描×描 | ×描×描 | ×描×描 | ×描×描 | if/既定
+   描描描描 | 描描描描 | 描描描描 | 描描描描 | if/identity
+   描描描描 | 描描描描 | 描描描描 | 描描描描 | if else/既定
+   描描描描 | 描描描描 | 描描描描 | 描描描描 | if else/両方identity
+   描×描× | 描×描× | 描×描× | 描×描× | if else/if側だけidentity
+   描描×描 | ×描×描 | ×描×描 | ×描×描 | ForEach追加/既定
+   描描描描 | 描描描描 | 描描描描 | 描描描描 | ForEach追加/identity
+   描描描描 | 描描描描 | 描描描描 | 描描描描 | ForEach入替/既定
+   描描描描 | 描描描描 | 描描描描 | 描描描描 | ForEach入替/identity
+   描描×描 | ×描×描 | ×描×描 | ×描×描 | 箱をif/既定
+   描描描描 | 描描描描 | 描描描描 | 描描描描 | 箱をif/箱にidentity
+   描描×描 | ×描×描 | ×描×描 | ×描×描 | 箱をif/中身だけidentity
+   描描描描 | 描描描描 | 描描描描 | 描描描描 | ifの中に2つ/各identity
+   描描×描 | ×描×描 | ×描×描 | ×描×描 | 外のHStackにidentity
+   描描描描 | 描描描描 | 描描描描 | 描描描描 | 外のGroupにidentity
+   描描描描 | 描描描描 | 描描描描 | 描描描描 | identityの後にpadding
+   描描×描 | ×描×描 | ×描×描 | ×描×描 | ほかの見た目も変化/既定
+   描描描描 | 描描描描 | 描描描描 | 描描描描 | ほかの見た目も変化/identity
+   描描描描 | 描描描描 | 描描描描 | 描描描描 | idの変更/既定
+   描描描描 | 描描描描 | 描描描描 | 描描描描 | idの変更/identity
+   描描×描 | ×描×描 | ×描×描 | ×描×描 | transition opacity
+   描描×描 | ×描×描 | ×描×描 | ×描×描 | transition scale
+   描描描描 | 描描描描 | 描描描描 | 描描描描 | transition slide
+   描描描描 | 描描描描 | 描描描描 | 描描描描 | 挿入identity 削除opacity
+   描描描描 | ×描×描 | ×描×描 | ×描×描 | animation修飾/既定
+   描描描描 | 描描描描 | 描描描描 | 描描描描 | animation修飾/identity
+   描描描描 | 描描描描 | 描描描描 | 描描描描 | 内側で監視/既定
+   描描×描 | ×描×描 | ×描×描 | ×描×描 | Text if/既定
+
+   [withAnimation]  17.5 | 18.6 | 26.0 | 27.3 | 形
+   描描×描 | ×描×描 | ×描×描 | ×描×描 | if/既定
+   描描描描 | 描描描描 | 描描描描 | 描描描描 | if/identity
+   描描描描 | 描描描描 | 描描描描 | 描描描描 | if else/既定
+   描描描描 | 描描描描 | 描描描描 | 描描描描 | if else/両方identity
+   描×描× | 描×描× | 描×描× | 描×描× | if else/if側だけidentity
+   描描×描 | ×描×描 | ×描×描 | ×描×描 | ForEach追加/既定
+   描描描描 | 描描描描 | 描描描描 | 描描描描 | ForEach追加/identity
+   描描描描 | 描描描描 | 描描描描 | 描描描描 | ForEach入替/既定
+   描描描描 | 描描描描 | 描描描描 | 描描描描 | ForEach入替/identity
+   描描×描 | ×描×描 | ×描×描 | ×描×描 | 箱をif/既定
+   描描描描 | 描描描描 | 描描描描 | 描描描描 | 箱をif/箱にidentity
+   描描×描 | ×描×描 | ×描×描 | ×描×描 | 箱をif/中身だけidentity
+   描描描描 | 描描描描 | 描描描描 | 描描描描 | ifの中に2つ/各identity
+   描描×描 | ×描×描 | ×描×描 | ×描×描 | 外のHStackにidentity
+   描描描描 | 描描描描 | 描描描描 | 描描描描 | 外のGroupにidentity
+   描描描描 | 描描描描 | 描描描描 | 描描描描 | identityの後にpadding
+   描描×描 | ×描×描 | ×描×描 | ×描×描 | ほかの見た目も変化/既定
+   描描描描 | 描描描描 | 描描描描 | 描描描描 | ほかの見た目も変化/identity
+   描描描描 | 描描描描 | 描描描描 | 描描描描 | idの変更/既定
+   描描描描 | 描描描描 | 描描描描 | 描描描描 | idの変更/identity
+   描描×描 | ×描×描 | ×描×描 | ×描×描 | transition opacity
+   描描×描 | ×描×描 | ×描×描 | ×描×描 | transition scale
+   描描描描 | 描描描描 | 描描描描 | 描描描描 | transition slide
+   描描描描 | 描描描描 | 描描描描 | 描描描描 | 挿入identity 削除opacity
+   描描描描 | ×描×描 | ×描×描 | ×描×描 | animation修飾/既定
+   描描描描 | 描描描描 | 描描描描 | 描描描描 | animation修飾/identity
+   描描描描 | 描描描描 | 描描描描 | 描描描描 | 内側で監視/既定
+   描描×描 | ×描×描 | ×描×描 | ×描×描 | Text if/既定
+
+2. 1 画面に 8〜11 行 (待ち 0.8 秒)   更新のしかた: 通常 = そのまま代入 / withAnimation = withAnimation の中で代入 / UIKit = SettingsRootStore を UIKit から直接更新 (on, off の 2 回)
+   [通常]  17.5 | 18.6 | 26.0 | 27.3 | 形
+   ×描×描 | ×描×描 | ×描×描 | ×描×描 | if/既定
+   描描描描 | 描描描描 | 描描描描 | 描描描描 | if/identity
+   描描描描 | 描描描描 | 描描描描 | 描描描描 | if else/既定
+   描描描描 | 描描描描 | 描描描描 | 描描描描 | if else/両方identity
+   描×描× | 描×描× | 描×描× | 描×描× | if else/if側だけidentity
+   ×描×描 | ×描×描 | ×描×描 | ×描×描 | ForEach追加/既定
+   描描描描 | 描描描描 | 描描描描 | 描描描描 | ForEach追加/identity
+   描描描描 | 描描描描 | 描描描描 | 描描描描 | ForEach入替/既定
+   描描描描 | 描描描描 | 描描描描 | 描描描描 | ForEach入替/identity
+   描描×描 | ×描×描 | ×描×描 | ×描×描 | 箱をif/既定
+   描描描描 | 描描描描 | 描描描描 | 描描描描 | 箱をif/箱にidentity
+   描描×描 | ×描×描 | ×描×描 | ×描×描 | 箱をif/中身だけidentity
+   描描描描 | 描描描描 | 描描描描 | 描描描描 | ifの中に2つ/各identity
+   描描×描 | ×描×描 | ×描×描 | ×描×描 | 外のHStackにidentity
+   描描描描 | 描描描描 | 描描描描 | 描描描描 | 外のGroupにidentity
+   描描描描 | 描描描描 | 描描描描 | 描描描描 | identityの後にpadding
+   描描×描 | ×描×描 | ×描×描 | ×描×描 | ほかの見た目も変化/既定
+   描描描描 | 描描描描 | 描描描描 | 描描描描 | ほかの見た目も変化/identity
+   描描描描 | 描描描描 | 描描描描 | 描描描描 | idの変更/既定
+   描描描描 | 描描描描 | 描描描描 | 描描描描 | idの変更/identity
+   描描×描 | ×描×描 | ×描×描 | ×描×描 | transition opacity
+   描描×描 | ×描×描 | ×描×描 | ×描×描 | transition scale
+   描描描描 | 描描描描 | 描描描描 | 描描描描 | transition slide
+   描描描描 | 描描描描 | 描描描描 | 描描描描 | 挿入identity 削除opacity
+   描描描描 | ×描×描 | ×描×描 | ×描×描 | animation修飾/既定
+   描描描描 | 描描描描 | 描描描描 | 描描描描 | animation修飾/identity
+   描描描描 | 描描描描 | 描描描描 | 描描描描 | 内側で監視/既定
+   描描×描 | ×描×描 | ×描×描 | ×描×描 | Text if/既定
+
+   [withAnimation]  17.5 | 18.6 | 26.0 | 27.3 | 形
+   描描×描 | ×描×描 | ×描×描 | ×描×描 | if/既定
+   描描描描 | 描描描描 | 描描描描 | 描描描描 | if/identity
+   描描描描 | 描描描描 | 描描描描 | 描描描描 | if else/既定
+   描描描描 | 描描描描 | 描描描描 | 描描描描 | if else/両方identity
+   描×描× | 描×描× | 描×描× | 描×描× | if else/if側だけidentity
+   描描×描 | ×描×描 | ×描×描 | ×描×描 | ForEach追加/既定
+   描描描描 | 描描描描 | 描描描描 | 描描描描 | ForEach追加/identity
+   描描描描 | 描描描描 | 描描描描 | 描描描描 | ForEach入替/既定
+   描描描描 | 描描描描 | 描描描描 | 描描描描 | ForEach入替/identity
+   描描×描 | ×描×描 | ×描×描 | ×描×描 | 箱をif/既定
+   描描描描 | 描描描描 | 描描描描 | 描描描描 | 箱をif/箱にidentity
+   描描×描 | ×描×描 | ×描×描 | ×描×描 | 箱をif/中身だけidentity
+   描描描描 | 描描描描 | 描描描描 | 描描描描 | ifの中に2つ/各identity
+   描描×描 | ×描×描 | ×描×描 | ×描×描 | 外のHStackにidentity
+   描描描描 | 描描描描 | 描描描描 | 描描描描 | 外のGroupにidentity
+   描描描描 | 描描描描 | 描描描描 | 描描描描 | identityの後にpadding
+   描描×描 | ×描×描 | ×描×描 | ×描×描 | ほかの見た目も変化/既定
+   描描描描 | 描描描描 | 描描描描 | 描描描描 | ほかの見た目も変化/identity
+   描描描描 | 描描描描 | 描描描描 | 描描描描 | idの変更/既定
+   描描描描 | 描描描描 | 描描描描 | 描描描描 | idの変更/identity
+   描描×描 | ×描×描 | ×描×描 | ×描×描 | transition opacity
+   描描×描 | ×描×描 | ×描×描 | ×描×描 | transition scale
+   描描描描 | 描描描描 | 描描描描 | 描描描描 | transition slide
+   描描描描 | 描描描描 | 描描描描 | 描描描描 | 挿入identity 削除opacity
+   描描描描 | ×描×描 | ×描×描 | ×描×描 | animation修飾/既定
+   描描描描 | 描描描描 | 描描描描 | 描描描描 | animation修飾/identity
+   描描描描 | 描描描描 | 描描描描 | 描描描描 | 内側で監視/既定
+   描描×描 | ×描×描 | ×描×描 | ×描×描 | Text if/既定
+
+   [UIKit]  17.5 | 18.6 | 26.0 | 27.3 | 形
+   描描 | 描描 | 描描 | 描描 | if/既定
+   描描 | 描描 | 描描 | 描描 | if/identity
+   描描 | 描描 | 描描 | 描描 | if else/既定
+   描描 | 描描 | 描描 | 描描 | if else/両方identity
+   描描 | 描描 | 描描 | 描描 | if else/if側だけidentity
+   描描 | 描描 | 描描 | 描描 | ForEach追加/既定
+   描描 | 描描 | 描描 | 描描 | ForEach追加/identity
+   描描 | 描描 | 描描 | 描描 | ForEach入替/既定
+   描描 | 描描 | 描描 | 描描 | ForEach入替/identity
+   描描 | 描描 | 描描 | 描描 | 箱をif/既定
+   描描 | 描描 | 描描 | 描描 | 箱をif/箱にidentity
+   描描 | 描描 | 描描 | 描描 | 箱をif/中身だけidentity
+   描描 | 描描 | 描描 | 描描 | ifの中に2つ/各identity
+   描描 | 描描 | 描描 | 描描 | 外のHStackにidentity
+   描描 | 描描 | 描描 | 描描 | 外のGroupにidentity
+   描描 | 描描 | 描描 | 描描 | identityの後にpadding
+   描描 | 描描 | 描描 | 描描 | ほかの見た目も変化/既定
+   描描 | 描描 | 描描 | 描描 | ほかの見た目も変化/identity
+   描描 | 描描 | 描描 | 描描 | idの変更/既定
+   描描 | 描描 | 描描 | 描描 | idの変更/identity
+   描描 | 描描 | 描描 | 描描 | transition opacity
+   描描 | 描描 | 描描 | 描描 | transition scale
+   描描 | 描描 | 描描 | 描描 | transition slide
+   描描 | 描描 | 描描 | 描描 | 挿入identity 削除opacity
+   描描 | 描描 | 描描 | 描描 | animation修飾/既定
+   描描 | 描描 | 描描 | 描描 | animation修飾/identity
+   描描 | 描描 | 描描 | 描描 | 内側で監視/既定
+   描描 | 描描 | 描描 | 描描 | Text if/既定
+
+読み方
+- 出し入れされる View そのものに identity を付けた形 (if / if else の両方 / ForEach の追加・入れ替え / 箱ごと / if の中に 2 つ /
+  後ろに padding / ほかの見た目も同時に変わる / .animation 修飾の中 / id の変更) は、4 つの OS・全手順で描かれた。
+- 効かなかった付け方: 囲む HStack に付ける、出し入れする箱の中身だけに付ける、if else の片方だけに付ける (付けない側が残る)。
+- .opacity・.scale を明示しても既定と同じく残る。17.5 は 1 回目の on で描かれることがあり、2 回目で残る。
+- withAnimation の有無で、残る形と描かれる形は同じ (違うのは 17.5 の既定の 1 回目だけ)。UIKit から更新すると、どの形も描かれる。
+- content の値は変えず、content の中の View が ObservableObject を監視して出し入れする形 (内側で監視) は、既定の遷移でも描かれた。
+- "if else/既定"・"ForEach入替/既定"・"idの変更/既定" (出ていく View と現れる View の両方が既定のまま) は、測った範囲では描かれた。
+  if else は、3 の改変したテスト (else 側に余白がある形) でも描かれた。片方だけに identity を付けると、付けていない側が残る。
+
+3. 回帰テスト (CustomCellDSLTests の 13 件) を 17.5・18.6・26.0・27.3 で実行。落ちた組はどの改変でも 4 つの OS で同じ
+
+   改変なし                                                   → 13 件成功
+   足した 3 件の .transition(.identity) をすべて外す           → if と ForEach の 2 件が失敗、if else は成功
+     状態 true の if の View (期待値: true) 実測: false
+     状態 true の [元からある要素, 足した要素] (期待値: [true, true]) 実測: [true, false]
+   if と ForEach は外し、if else は else 側だけ外す            → 足した 3 件が失敗
+     状態 false の [if の View, else の View] (期待値: [false, true]) 実測: [false, false]
+
+   検出の分担: .identity が既定の遷移と同じ扱いになる回帰は if と ForEach の 2 件が、片方だけに付けた書き方で残ることは
+   if else の 1 件が検出する。if else のテストは、両方とも外した形では落ちない。
+
+4. 全件と Swift 6 言語モード (27.3)
+   xcodebuild test: 891 + 7 + 137 + 88 + 194 = 1317 件、失敗 0 (38 秒)
+   swiftLanguageVersions: [.version("6")] を一時追加した xcodebuild build: error 0 件、BUILD SUCCEEDED (設定は戻した)

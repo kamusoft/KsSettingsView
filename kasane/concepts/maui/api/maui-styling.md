@@ -1,7 +1,7 @@
 ---
 type: concept
 title: スタイルの MAUI 表現 (Theme / CellStyle / ListStyle)
-description: native の Theme / CellStyle / style 切替が KsSettingsView.Maui でどう公開されるか — 個別プロパティへの展開・Android で効く書体名・未設定の色と外観・Cell の色を外観ごとに変える手段とマルチウィンドウでの制約・Style が当たる範囲・ListStyle・Section 装飾 4 属性・選択面の字と確定ボタンの色・プロパティ一覧
+description: native の Theme / CellStyle / style 切替が KsSettingsView.Maui でどう公開されるか — 個別プロパティへの展開・Android で効く書体名・未設定の色と外観・Cell の色を外観ごとに変える手段とマルチウィンドウでの制約・Style が当たる範囲・ListStyle・Section 装飾 4 属性・選択面の字と確定ボタンの色・選択面の取消と確定の文字・プロパティ一覧
 tags: [maui, facade, styling, theme]
 timestamp: 2026-09-17
 ---
@@ -73,6 +73,17 @@ Picker 系 4 種の選択面の字と確定ボタンの色は、`SettingsView` �
 
 Android だけに効く項目は platform の接頭辞を付けた名前にする (maui/ADR-0004)。ほかの Theme のプロパティと同じく、`null` は未指定として native へ渡り、`AppThemeBinding` で外観ごとに書け、表示中の変更は次に開く選択面から効く。
 
+## 選択面の取消と確定の文字
+
+Picker 系 4 種の選択面の取消と確定の文字も、`SettingsView` の Theme のプロパティだけで指定する ([core/ADR-0040](../../../decisions/core/0040-picker-action-text-theme-only.md))。未指定のときの文字、iOS で記号のまま残る場合、変わらない文字 (「今日」・月・曜日など) は native の規則に従う ([スタイル解決](../../core/styling/style-resolution.md#選択面の取消と確定の文字))。
+
+| プロパティ (`string?`、既定 `null`) | 写す先 |
+|---|---|
+| `PickerCancelText` | 両 OS の `Theme.pickerCancelText` |
+| `PickerConfirmText` | 両 OS の `Theme.pickerConfirmText` |
+
+facade は値を加工せずに native へ渡し、空文字を未指定とみなすのは native である。表示中の変更は次に開く選択面から効き、`null` に戻すと未指定に戻る。
+
 ## プロパティ一覧
 
 各プロパティの意味の正は native の `Theme` / `CellStyle` の対応項目で、視覚的契約は [設定 list の外観](../../core/styling/list-appearance.md) と [スタイル解決](../../core/styling/style-resolution.md) が持つ。facade は名前を MAUI 向けに展開して公開するだけで、独自の意味は足さない。
@@ -82,7 +93,8 @@ Android だけに効く項目は platform の接頭辞を付けた名前にす�
 | 分類 | プロパティ |
 |---|---|
 | 色・挙動 | `SeparatorColor`、`SelectedColor`、`CellBackgroundColor`、`CellAccentColor`、`DisabledTextColor`、`CellPlaceholderColor`、`ScrollIndicatorVisible`、`RowHeight`、`HasUnevenRows` |
-| 選択面の色 | `PickerAccentTextColor`、`PickerConfirmButtonColor`、`AndroidPickerConfirmButtonTextColor` (下記「選択面の字と確定ボタンの色」) |
+| 選択面の色 | `PickerAccentTextColor`、`PickerConfirmButtonColor`、`AndroidPickerConfirmButtonTextColor` (上記「選択面の字と確定ボタンの色」) |
+| 選択面の文字 | `PickerCancelText`、`PickerConfirmText` (上記「選択面の取消と確定の文字」) |
 | Header 書式 | `HeaderTextColor`、`HeaderBackgroundColor`、`HeaderFontFamily`、`HeaderFontSize`、`HeaderFontAttributes`、`HeaderHeight` (画面全体の既定。Section ごとの固定高さは `Section.HeaderHeight` — [MAUI facade の公開契約](maui-facade.md)) |
 | Footer 書式 | `FooterTextColor`、`FooterBackgroundColor`、`FooterFontFamily`、`FooterFontSize`、`FooterFontAttributes` |
 | Cell タイトル既定 | `CellTitleColor`、`CellTitleFontFamily`、`CellTitleFontSize`、`CellTitleFontAttributes` |

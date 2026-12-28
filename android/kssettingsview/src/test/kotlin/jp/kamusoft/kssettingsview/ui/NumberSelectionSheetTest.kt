@@ -103,6 +103,19 @@ class NumberSelectionSheetTest {
     }
 
     @Test
+    fun `Theme で指定した文字が取消と確定に出て 空文字の指定は OS の文字になる`() {
+        val cell = NumberPickerCell(title = "サイズ", min = 0, max = 10)
+
+        val specified = openSheet(cell, Theme(pickerCancelText = "やめる", pickerConfirmText = "決める"))
+        assertEquals("やめる", specified.cancelView.text?.toString())
+        assertEquals("決める", specified.confirmView.text?.toString())
+
+        val empty = openSheet(cell, Theme(pickerCancelText = "", pickerConfirmText = ""))
+        assertEquals(ctx.getString(android.R.string.cancel), empty.cancelView.text?.toString())
+        assertEquals(ctx.getString(android.R.string.ok), empty.confirmView.text?.toString())
+    }
+
+    @Test
     fun `無効 Cell の行タップでは選択面を提示しない`() {
         val vh = NumberPickerCellViewHolder.create(parent)
         vh.bind(NumberPickerCell(title = "サイズ", isEnabled = false), Theme())

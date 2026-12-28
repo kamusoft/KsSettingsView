@@ -15,6 +15,7 @@ import android.widget.FrameLayout
 import android.widget.LinearLayout
 import android.widget.TextView
 import androidx.annotation.ColorInt
+import androidx.annotation.StringRes
 import androidx.core.graphics.ColorUtils
 import androidx.recyclerview.widget.RecyclerView
 import com.google.android.material.color.MaterialColors
@@ -50,6 +51,15 @@ internal object SheetMetrics {
 
 /** dp を現在の画面条件の px へ換算する。 */
 internal fun Context.sheetDp(value: Float): Int = (value * resources.displayMetrics.density).toInt()
+
+/**
+ * 選択面の操作（取消 / 確定）の文字を決める。
+ *
+ * Theme で指定された文字 [specified] を使い、未指定（`null`）と空文字なら OS の公開文字列リソース
+ * [fallback] へ倒す。
+ */
+internal fun Context.pickerActionText(specified: String?, @StringRes fallback: Int): String =
+    specified?.takeIf { it.isNotEmpty() } ?: getString(fallback)
 
 /**
  * 制約なしで測ったときの [view] の希望幅。
@@ -142,15 +152,16 @@ internal fun buildSheetDragHandle(context: Context, @ColorInt fallbackColor: Int
  * 総高を抑える。
  *
  * 左右のスロットは操作ラベルの実測幅（と最小タップ領域）を確保した対称幅を持ち、中央のタイトルが
- * 残り幅を占める。幅が足りないときに先に縮むのはタイトル側であり、OS ロケール由来で長さが変わる
- * 操作ラベルは切り詰められない。左右が同幅であることでタイトルはシート幅の中央に置かれ、
+ * 残り幅を占める。幅が足りないときに先に縮むのはタイトル側であり、Theme の指定や OS ロケールで
+ * 長さが変わる操作ラベルは切り詰められない。左右が同幅であることでタイトルはシート幅の中央に置かれ、
  * 確定ラベルを隠してもタイトルの中央位置は変わらない。
  * 対称幅ではヘッダーに収まらない場合（狭い画面・大きな文字サイズ・長いロケール文字列）は、
  * 左右を各ラベルの固有幅へ縮退させ、対称性より操作ラベルの表示を優先する。スロットの最小幅は
  * 操作ラベルを実測して決めるため、文字サイズが Theme 由来で変わっても配分は成立する。
  *
- * 操作ラベルの文字列は OS の公開文字列リソース（`android.R.string.ok` / `android.R.string.cancel`）
- * から解決し、ライブラリ側で文字列リソースを同梱しない。
+ * 操作ラベルの文字列は [PickerSheetStyle.cancelText] / [PickerSheetStyle.confirmText] を使い、未指定なら
+ * OS の公開文字列リソース（`android.R.string.cancel` / `android.R.string.ok`）から解決する。ライブラリ側で
+ * 文字列リソースを同梱しない。
  *
  * @param style 解決済みのシートスタイル
  * @param title ヘッダー中央に表示するタイトル
@@ -194,7 +205,7 @@ internal class SheetHeaderView(
         )
 
         cancelView.apply {
-            text = context.getString(android.R.string.cancel)
+            text = context.pickerActionText(style.cancelText, android.R.string.cancel)
             setTextColor(style.cancelTextColor)
             typeface = style.itemTypeface
             textSize = style.headerActionTextSizeSp
@@ -223,7 +234,7 @@ internal class SheetHeaderView(
         }
 
         confirmView.apply {
-            text = context.getString(android.R.string.ok)
+            text = context.pickerActionText(style.confirmText, android.R.string.ok)
             setTextColor(style.confirmButtonTextColor)
             typeface = style.itemTypeface.toBold()
             textSize = style.headerActionTextSizeSp

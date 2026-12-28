@@ -1,7 +1,7 @@
 ---
 type: concept
 title: スタイルの所有と実効値解決
-description: UI 層が Theme と CellStyle を所有し、platform の描画値へ段階的に解決する共通規則。ライブラリ所有の light / dark 既定色と未指定色の外観解決、Android で効く書体の範囲、明示した CellStyle 色 / Cell 固有色の外観契約と platform 別の切替手段、ライブラリ既定色を中立に保ち AiForms 互換色は利用側が設定する方針、Theme だけで指定する title の折り返しの比率と、選択面の字と確定ボタンの色を含む
+description: UI 層が Theme と CellStyle を所有し、platform の描画値へ段階的に解決する共通規則。ライブラリ所有の light / dark 既定色と未指定色の外観解決、Android で効く書体の範囲、明示した CellStyle 色 / Cell 固有色の外観契約と platform 別の切替手段、ライブラリ既定色を中立に保ち AiForms 互換色は利用側が設定する方針、Theme だけで指定する title の折り返しの比率・選択面の字と確定ボタンの色・選択面の取消と確定の文字を含む
 tags: [styling, theme, cell-style, native-types, dark-appearance]
 timestamp: 2026-12-02
 ---
@@ -78,7 +78,7 @@ PickerCell・NumberPickerCell・TimePickerCell・DatePickerCell の選択面 (�
 
 既定はどれも未指定で、3 項目を指定しないアプリの選択面は上の表の「未指定のとき」の色で描かれる。Android では、外観に合わせて未指定の色を埋めた解決済み Theme でも、`KsSettingsViewDefaults` の factory が返す Theme でも、3 項目は `Color.Unspecified` のまま残す — 未指定は「部位の既定の色を使う」意思で、外観ごとの既定色を持たないためである。明示した色は外観の変更で置き換えない (下記「既定色と外観の追随」の明示色の契約と同じ)。部位ごとの解決順は選択面の文書 ([PickerCell](../cells/picker-selection-surface.md)・[NumberPickerCell](../cells/number-picker-selection-surface.md)・[TimePickerCell](../cells/time-picker-selection-surface.md)・[DatePickerCell](../cells/date-picker-selection-surface.md)) が持つ。
 
-iOS の完了ボタンは OS が描き方を決めるため、ライブラリは描き方を判定して効かせる項目を選ぶ。塗り丸 + ✓ で描かれるなら `pickerConfirmButtonColor`、字だけで描かれるなら `pickerAccentTextColor` を使う。下の表は OS の描画の観測 (iOS 18.6 / 26.0 / 27.0 の Simulator) で、OS の契約ではない。選択面の文書の「塗り丸で描かれるとき」「字だけで描かれるとき」はこの表で決まる。
+iOS の完了ボタンは OS が描き方を決めるため、ライブラリは描き方を判定して効かせる項目を選ぶ。塗り丸 + ✓ で描かれるなら `pickerConfirmButtonColor`、字だけで描かれるなら `pickerAccentTextColor` を使う。下の表は OS の描画の観測 (iOS 18.6 / 26.0 / 27.0 の Simulator) で、OS の契約ではない。`calendar` 形式の DatePickerCell のシートは、完了をいつも字だけで描くので、この表の対象に含めない。選択面の文書の「塗り丸で描かれるとき」「字だけで描かれるとき」はこの表で決まる。
 
 | iOS | 完了の描き方 | 効く項目 |
 |---|---|---|
@@ -87,7 +87,24 @@ iOS の完了ボタンは OS が描き方を決めるため、ライブラリは
 | 26 (上記以外。古い SDK でビルドしたアプリは、判定する公開の手段が無いのでこの行として扱う。実際には字だけで描かれても、効くのは `pickerConfirmButtonColor` になる) | 塗り丸 + ✓ | `pickerConfirmButtonColor` |
 | 27 以降 (設定に関係なく) | 塗り丸 + ✓ | `pickerConfirmButtonColor` |
 
-iOS 26 以降の取消は記号の ✕ で描かれ、色はボタンに付けた tint で決まる。ナビゲーションバー (PickerCell) はボタンごとに tint を付けるので、✕ にもアクセントの色が付く。入力ツールバー (ホイール型) は Cell の `accentColor` をツールバー全体の tint として付けていて、iOS 26 以降はツールバー全体の tint が完了の塗りにしか効かないため、✕ と「今日」は OS 既定の字の色になる。`pickerAccentTextColor` を指定したときだけ、ライブラリがボタンごとに tint を付けて ✕ と「今日」にも色を付ける。
+完了が塗り丸 + ✓ で描かれる iOS では、取消も記号の ✕ で描かれ、色はボタンに付けた tint で決まる。ナビゲーションバー (PickerCell) はボタンごとに tint を付けるので、✕ にもアクセントの色が付く。入力ツールバー (ホイール型) は Cell の `accentColor` をツールバー全体の tint として付けていて、iOS 26 以降はツールバー全体の tint が完了の塗りにしか効かないため、✕ と「今日」は OS 既定の字の色になる。`pickerAccentTextColor` を指定したときだけ、ライブラリがボタンごとに tint を付けて ✕ と「今日」にも色を付ける。
+
+### 選択面の取消と確定の文字
+
+PickerCell・NumberPickerCell・TimePickerCell・DatePickerCell の選択面の取消と確定 (iOS の完了) の文字は、`Theme` だけが持つ `pickerCancelText` / `pickerConfirmText` で指定する。アプリの中で表示言語を選べるアプリが、選択面の文字をアプリの表示言語に揃えるための項目で、Cell 固有値と `CellStyle` には無い ([core/ADR-0040](../../../decisions/core/0040-picker-action-text-theme-only.md))。既定は未指定で、空文字も未指定として扱う (空白だけの文字は指定になる)。2 項目は互いに独立で、確定の操作を持たない単一選択の PickerCell には `pickerConfirmText` が効かない。下の表のホイール型は NumberPickerCell・TimePickerCell・`wheels` 形式の DatePickerCell、カレンダー型は `calendar` 形式の DatePickerCell を指す。
+
+| 選択面 | 未指定のとき | 指定したとき |
+|---|---|---|
+| Android の全形式 | 選択面を開く画面の Context の言語で OS が持つ文字 (`android.R.string.cancel` / `android.R.string.ok`) | 指定した文字 |
+| iOS の PickerCell の一覧とホイール型で、完了が字だけで描かれるとき | OS の標準の取消と完了 | 指定した文字 |
+| iOS の PickerCell の一覧とホイール型で、完了が塗り丸 + ✓ で描かれるとき | OS の標準の記号 (✕ と ✓) | 記号のまま。読み上げ (VoiceOver) の名前だけが指定した文字になる |
+| iOS のカレンダー型 | アプリの文字列リソース (`NSLocalizedString`) のキー `Cancel` / `Done` の文字。キーが無ければ英語 | 指定した文字 (iOS のどのバージョンでも字で描く) |
+
+iOS で完了がどちらに描かれるかは、上の「選択面の字と確定ボタンの色」の表で決まる。取消にも同じ判定を使う。表で塗り丸として扱う「古い SDK でビルドしたアプリ」の iOS 26 で、実際には字だけで描かれるときは、画面には OS の文字が出たままで、読み上げの名前だけが指定した文字になる。
+
+ライブラリは渡された文字を翻訳も加工もせず 1 行で表示し、取消と確定が並びきらない長さの文字の表示は保証しない。言語を切り替えるのはアプリの役目で、新しい文字の `Theme` を適用すると、そのあとに開いた選択面から変わる。開いている選択面は、Android の全形式と iOS の PickerCell・カレンダー型では開いた時点の文字のままで、iOS のホイール型では新しい文字がその場で見えることを保証しない。
+
+次のものは 2 項目で変わらない: 操作の色と動作、「今日」の文字 (`DatePickerCell.todayText` で指定する)、`EntryCell` のキーボードの完了、月・曜日・午前と午後の言語 (OS の言語と地域に従う。[core/ADR-0035](../../../decisions/core/0035-date-time-display-follows-user-device-locale.md))。
 
 ## Android の font の写し
 

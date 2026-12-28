@@ -50,6 +50,19 @@ iOS では `KsCell`、Android では `Cell` を実装する。直接構築時の
 
 iOS の Cell が利用者の操作を知らせる閉包 (`onTap`・`onValueChanged`・`onSelected` など。入力 Cell・`CustomCell` を含む全種) は、常にメインスレッドから呼ばれる。閉包の型は `@Sendable` だが、中で SwiftUI の `@State` などメインアクターに隔離された値を書き換えるときは `MainActor.assumeIsolated { ... }` の中で書き換えられる (`KsCell` の公開 doc「通知のクロージャが呼ばれるスレッド」)。本体の入力 Cell の Binding initializer が行う書き戻しも同じ形である。
 
+## 選択の状態の読み上げ (Android)
+
+Android の `CheckboxCell`・`RadioCell`・`SimpleCheckCell` は、選択の状態を右端の印ではなく**行**から、TalkBack などのアクセシビリティサービスへ公開する。印は操作を受けない部品なので読み上げの対象から外し、状態が二重に読まれるのを避けている。
+
+| 項目 | 内容 |
+|---|---|
+| 状態 | 行が `AccessibilityNodeInfo` の checkable と checked で公開する。無効の行も公開する |
+| 状態を表す言葉 | ライブラリは文字列を持たず、読み上げるサービスに任せる。`title` などの行の文字は、これまでどおりそのまま読まれる |
+| 変化の知らせ | 表示中の行の状態が変わったら、行から知らせる。変わるきっかけは、タップ・値の更新・同じグループのほかの `RadioCell` の選択 |
+| 役割 | `CheckboxCell` の行だけがチェックボックスの役割を持つ。`RadioCell` と `SimpleCheckCell` の行は役割を持たない |
+
+この共通の処理は `CheckableRowAccessibility.kt` にある。実際の発話を確かめたのは、エミュレータ (API 36) の英語の TalkBack で、有効の行だけである。日本語の発話・実機・無効の行の発話は確かめていない (無効の行が公開する状態はユニットテストで確かめた)。
+
 ## 保証すること
 
 - `isEnabled = false` では操作 callback を発火せず、control も操作不能になる。
@@ -65,6 +78,7 @@ iOS の Cell が利用者の操作を知らせる閉包 (`onTap`・`onValueChang
 - callback が状態を所有すると仮定してはならない。
 - `CheckboxCell`、`RadioCell`、`SimpleCheckCell` を交換可能な同義 Cell として扱ってはならない。独立二値、共有単一選択、簡易な独立選択という意味が異なる。
 - iOS の基本 Cell に `Binding` initializer があると仮定してはならない。現行 API は値 + callback である。
+- iOS の選択系の Cell が、上の「選択の状態の読み上げ (Android)」と同じように VoiceOver へ状態を伝えると仮定してはならない。iOS の `CheckboxCell`・`RadioCell`・`SimpleCheckCell` の実装に同じ指定は無く、実際の発話も確かめていない。
 - 独自 Cell を標準7種の一括登録だけで描画できると仮定してはならない。独自 renderer / ViewHolder 登録は [設定ツリー](../core-model/settings-tree.md) を参照する。
 
 ## 利用例

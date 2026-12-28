@@ -535,6 +535,8 @@ internal sealed class KsBridgeGateway : IKsSettingsGateway
         PickerAccentTextColor = Number(theme.PickerAccentTextColor),
         PickerConfirmButtonColor = Number(theme.PickerConfirmButtonColor),
         PickerConfirmButtonTextColor = Number(theme.AndroidPickerConfirmButtonTextColor),
+        PickerCancelText = theme.PickerCancelText,
+        PickerConfirmText = theme.PickerConfirmText,
     };
 
     /// <summary>フォントの記述子を輸送側の表現へ写す。未指定なら null。</summary>

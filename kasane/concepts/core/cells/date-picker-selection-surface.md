@@ -42,6 +42,18 @@ Android のホイール `KsWheelView` は internal の内部部品であり、�
 
 Android は Host Context の現在 Locale を選択面の提示時と Cell の bind 時に使う。iOS は表示中に Locale 変更通知が届いた場合も、Wheels / Calendar と自動 `valueText` の Locale だけを更新する。利用者がまだ確定していない日付は保持し、Locale 変更を値変更として通知しない。
 
+### 取消と確定の文字
+
+取消と確定 (iOS の完了) の文字は、全形式とも `Theme.pickerCancelText` / `Theme.pickerConfirmText` でアプリの文字に替えられる。未指定 (空文字を含む) のときの文字は形式で違う:
+
+| プラットフォーム × uiStyle | 未指定のとき | 指定したとき |
+|---|---|---|
+| iOS `.wheels` | OS の標準の取消と完了 (iOS 26 以降は記号の場合がある) | 指定した文字。記号で描かれるときは記号のままで、読み上げ (VoiceOver) の名前だけが変わる |
+| iOS `.calendar` | アプリの文字列リソース (`NSLocalizedString`) のキー `Cancel` / `Done` の文字。キーが無ければ端末の言語に関係なく英語 | 指定した文字 |
+| Android `Spinner` / `Material` | OS の公開文字列リソース (`android.R.string.cancel` / `android.R.string.ok`) | 指定した文字 |
+
+「今日」の文字は `todayText` で、月・曜日の言語は上の「表示言語・地域」で決まり、この 2 項目では変わらない。共通の規則は [スタイルの所有と実効値解決](../styling/style-resolution.md#選択面の取消と確定の文字) が持つ。
+
 ### 閉じ切り通知
 
 確定操作で選択面が閉じ切ったことは、値の callback とは別の callback `onValueCompleted` (引数は確定した日付) で知らせる ([core/ADR-0034](../../../decisions/core/0034-picker-selection-completed-after-dismiss.md))。iOS では確定直後にモーダル (ダイアログ等) を提示しても UIKit が提示を無視するため、利用側が固定待ちなしに次の提示へ進むための通知である。
@@ -108,7 +120,7 @@ iOS の `accentColor` は埋め込み picker の `tintColor` と入力ツール�
 
 再提示は、保存時と同一 `cell.id` の DatePickerCell (uiStyle `Material`) が復元後の root に存在する場合に限る。不成立なら再提示せず、いかなる Cell へも値を書き込まない。ここでいう `KsSettingsView` は設定画面を表示する Android の Host View である ([Android Native Host](../../android/api/android-native-host.md))。
 
-- 復元後の選択面でも配色・今日ジャンプ・確定/破棄の契約はすべて有効である
+- 復元後の選択面でも配色・今日ジャンプ・確定/破棄の契約はすべて有効である。取消と確定の文字は、再提示した時点の Theme の指定で決まる
 - バックグラウンド遷移 (Home キー・他アプリ起動) では閉じない。閉じるのはホスト破棄への追随と detach の経路である
 - Android のシート系選択面 (`Spinner` の3連ホイールや [TimePickerCell の選択面](time-picker-selection-surface.md) 等のボトムシート) は復元対象外で、回転で閉じる (無発火)
 
@@ -127,7 +139,7 @@ View 階層の状態保存は ID を持つ View にしか働かないため、`K
 - 日候補の追随: 年・月の変更で日候補件数が実日数 (閏年含む) に追随し、末日超過は末日へ、範囲外は範囲内最近傍へ丸める (1/31 → 2月 → 2/28。iOS `UIDatePicker` の標準挙動と揃えた形)
 - 不正・過大な範囲への防御: `minDate > maxDate`、既定値 (1900 / 2100) を当てた結果として範囲が空になる構成 (例: `maxDate` のみ 1850 年を指定すると既定の下限 1900 年と逆転する)、年候補件数が提示上限 1,000,000 件を超える指定 (件数は桁あふれを避けるため 64bit 整数で算出する) では、選択面を提示せず警告ログを残す
 - 候補表示: 表示 Locale の日付表記慣行から導出する (自前の翻訳文字列は同梱しない。日本語なら「2026年 / 8月 / 2日」)。系列の並びは Locale によらず年→月→日で固定
-- 操作ラベル: OS の公開文字列リソース (`android.R.string.ok` / `android.R.string.cancel`) — [NumberPickerCell の選択面](number-picker-selection-surface.md) と同じ方針
+- 操作ラベル: 上の「取消と確定の文字」のとおり
 - スナップ静止 (ホイールが候補位置で止まって初めてその候補が選択中になること) の意味論・候補領域の下スワイプが dismiss にならないこと・アクセシビリティ (系列ごとの選択中公開と前後候補アクション) も NumberPicker の選択面と同じ契約
 
 ヘッダーのキャンセルの文字と確定の塗りは、`DatePickerCell.androidButtonColor` が指定されていればそれを最優先し、未指定なら `Theme.pickerAccentTextColor` (キャンセル) / `Theme.pickerConfirmButtonColor` (確定の塗り) → accent の3段解決 (`DatePickerCell.accentColor` → `CellStyle.accentColor` → `Theme.cellAccentColor`) に従う。確定の上の文字・「今日」の文字・ホイールで選択中の行の文字には `androidButtonColor` は効かず、NumberPickerCell と同じ規則 ([NumberPickerCell の選択面](number-picker-selection-surface.md) の「スタイル継承」。「今日」の文字は `Theme.pickerAccentTextColor` → 3段解決で、枠は3段解決のまま) で描く。`androidButtonColor` はこの `Spinner` ヘッダー専用で、`Material` のカレンダーダイアログには適用されない (操作行は上の「操作の文字」の色ロール)。

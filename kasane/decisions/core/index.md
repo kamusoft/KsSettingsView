@@ -39,5 +39,6 @@
 | [0037](0037-scroll-control-handle-attached-to-host.md) | スクロール制御は KsCollectionView と同形の命令ハンドルを Host につないで提供し、Store を経由しない | accepted | 両 OS 同名の plain ハンドル (ID と両端への命令・未接続 no-op・反映後に実行) を UIKit Host / View Host につなぎ、宣言 UI は修飾子・引数で渡す。状態で渡す案 (AiForms の bool) と Store につなぐ案は却下。maui/ADR-0001 は状態の更新の原則で命令とは衝突しない。 |
 | [0038](0038-picker-surface-colors-theme-only.md) | 選択面だけで使う色は Theme だけに置き、指定されれば Cell 固有と CellStyle のアクセントの色より優先させる | accepted | 選択面の字・確定の塗り・塗りに載る字の色を `Theme` の項目としてだけ持ち (Bridge・MAUI も Theme のプロパティだけ)、指定すれば Cell 固有と CellStyle の `accentColor` より先に効く。`androidButtonColor` は最優先のまま、選択の印などはアクセントの色のまま。Cell 固有値・CellStyle・Theme のそれぞれに持たせる案は却下。 |
 | [0039](0039-title-value-split-by-ratio-when-not-fitting.md) | 比率を指定した画面では、1 行に並ばない title と value を比率で幅を分けてそれぞれ折り返す | accepted (amends 0026) | title が主行に占める比率 (0〜1) を利用者が指定し、指定した画面だけ折り返す。1 行に並ぶ行と、指定しない画面は ADR-0026 のまま。値を下の段に移す案・題の折り返しと値を排他にする案・いつも比率で分ける案は却下。 |
+| [0040](0040-picker-action-text-theme-only.md) | 選択面の取消と確定の文字は Theme だけでアプリに指定させ、OS が記号で描く操作は記号のまま読み上げに使う | accepted | 4 種の選択面すべてに同じ指定を効かせ、Cell 固有値・CellStyle には持たせない (置き場は [0038](0038-picker-surface-colors-theme-only.md) と同じ)。未指定なら項目が無かったときと同じ文字。月・曜日・午前午後の言語は [0035](0035-date-time-display-follows-user-device-locale.md) のまま。Cell ごとの項目・言語全体の指定・記号を文字のボタンに替える案は却下。 |
 
 番号は旧フラット時代の採番を温存 (採番規則は [../index.md](../index.md) を参照)。

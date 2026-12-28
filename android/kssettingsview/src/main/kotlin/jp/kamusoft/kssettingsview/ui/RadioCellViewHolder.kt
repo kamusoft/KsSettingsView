@@ -14,6 +14,10 @@ internal class RadioCellViewHolder(
     private val checkView: KsSimpleCheckView,
 ) : CellViewHolder<RadioCell>(views.root) {
 
+    init {
+        exposeCheckedStateOnRow(row = views.root, mark = checkView) { checkView.isChecked }
+    }
+
     override fun bind(cell: RadioCell, theme: Theme) {
         val effective = EffectiveStyle.from(theme, cell.style, views.root.context.isKsDarkAppearance())
         applyCellBaseLayout(
@@ -31,7 +35,7 @@ internal class RadioCellViewHolder(
         // 解決順序: RadioCell.accentColor → CellStyle.accentColor → Theme.cellAccentColor
         val resolvedAccent: Int = cell.accentColor.toArgbOrElse(effective.accentColor)
         checkView.color = resolvedAccent
-        checkView.isChecked = cell.value == cell.selectedValue
+        setChecked(cell.value == cell.selectedValue)
         checkView.isEnabled = cell.isEnabled
 
         if (cell.isEnabled) {
@@ -40,7 +44,7 @@ internal class RadioCellViewHolder(
             views.root.isClickable = true
             views.root.setOnClickListener {
                 if (!checkView.isChecked) {
-                    checkView.isChecked = true
+                    setChecked(true)
                     handler?.invoke(value)
                 }
             }
@@ -50,6 +54,13 @@ internal class RadioCellViewHolder(
         }
 
         applyEffectiveHeight(views.root, effective)
+    }
+
+    /** 印の表示を変え、変わったときだけ読み上げへ知らせる。 */
+    private fun setChecked(checked: Boolean) {
+        if (checkView.isChecked == checked) return
+        checkView.isChecked = checked
+        notifyCheckedStateChangedOnRow(views.root)
     }
 
     override fun reset() {
@@ -75,7 +86,6 @@ internal class RadioCellViewHolder(
                 layoutParams = FrameLayout.LayoutParams(size, size)
                 isFocusable = false
                 isClickable = false
-                contentDescription = "Selected"
             }
             views.accessoryHolder.addView(check)
             return RadioCellViewHolder(views = views, checkView = check)

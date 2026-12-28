@@ -169,6 +169,8 @@ internal final class DatePickerCellView: KsListCellBase, @MainActor KsCellRender
             todayText: cell.todayText,
             accentColor: cell.accentColor,
             pickerAccentTextColor: lastTheme?.pickerAccentTextColor,
+            cancelText: lastTheme?.pickerCancelText,
+            confirmText: lastTheme?.pickerConfirmText,
             locale: localeProvider(),
             onDone: { [weak self] newDate in
                 self?.applyDoneDate(newDate, for: cell)
@@ -195,6 +197,8 @@ internal final class DatePickerCellView: KsListCellBase, @MainActor KsCellRender
             accentColor: cell.accentColor,
             pickerAccentTextColor: theme.pickerAccentTextColor,
             pickerConfirmButtonColor: theme.pickerConfirmButtonColor,
+            cancelText: theme.pickerCancelText,
+            confirmText: theme.pickerConfirmText,
             cancelTarget: self,
             cancelAction: #selector(handleWheelsCancel),
             doneTarget: self,

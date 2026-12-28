@@ -178,6 +178,19 @@ class DateSelectionSheetTest {
     }
 
     @Test
+    fun `Theme で指定した文字が取消と確定に出て 空文字の指定は OS の文字になる`() {
+        val cell = spinnerCell()
+
+        val specified = openSheet(cell, Theme(pickerCancelText = "やめる", pickerConfirmText = "決める"))
+        assertEquals("やめる", specified.cancelView.text?.toString())
+        assertEquals("決める", specified.confirmView.text?.toString())
+
+        val empty = openSheet(cell, Theme(pickerCancelText = "", pickerConfirmText = ""))
+        assertEquals(ctx.getString(android.R.string.cancel), empty.cancelView.text?.toString())
+        assertEquals(ctx.getString(android.R.string.ok), empty.confirmView.text?.toString())
+    }
+
+    @Test
     fun `年 月 日の3系列が提示されそれぞれ独立に選択できる`() {
         val sheet = openSheet(spinnerCell(date = LocalDate.of(2026, 8, 2)))
 

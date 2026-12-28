@@ -59,7 +59,7 @@ internal class DatePickerCellViewHolder(
             val dialogColors = resolveDialogColors(cell, theme, effective)
             views.root.setOnClickListener {
                 when (cell.uiStyle) {
-                    DatePickerUIStyle.Material -> showCalendarDialog(cell, dialogColors)
+                    DatePickerUIStyle.Material -> showCalendarDialog(cell, theme, dialogColors)
                     DatePickerUIStyle.Spinner -> showDateSelectionSheet(cell, theme, effective)
                 }
             }
@@ -96,7 +96,7 @@ internal class DatePickerCellViewHolder(
      * 閉じ切り callback は選択面が閉じたことを知る dismiss 経路で、選択面が控えた確定日付が
      * あるときだけ発火する。
      */
-    private fun showCalendarDialog(cell: DatePickerCell, dialogColors: PickerDialogColors) {
+    private fun showCalendarDialog(cell: DatePickerCell, theme: Theme, dialogColors: PickerDialogColors) {
         val range = DateCalendarRange.of(cell) ?: return
         val dialog = DateCalendarDialog(
             hostContext = views.root.context,
@@ -106,6 +106,8 @@ internal class DatePickerCellViewHolder(
             todayText = cell.todayText?.takeIf { it.isNotEmpty() },
             today = todayProvider,
             colors = dialogColors,
+            cancelText = theme.pickerCancelText,
+            confirmText = theme.pickerConfirmText,
             onConfirmed = { newDate -> cell.onValueChanged?.invoke(newDate) },
         )
         // 構成変更をまたいで提示を続けられるよう、行を載せている View へ表示中であることを預ける。
