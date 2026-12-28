@@ -17,3 +17,5 @@
 - 2026-12-28 ios-description-clipped-after-safe-area-narrows-row [起動] 担当を起動 (レーン 1) — 根拠: — / 覆すコスト: — / 記録: —
 - 2026-12-28 android-content-update-lost-on-successive-submit [点検] 統合確認 OK cc0e92c (3 分 8 秒) — 根拠: — / 覆すコスト: 低 / 記録: —
 - 2026-12-28 android-content-update-lost-on-successive-submit [起動] 蒸留担当を起動 — 根拠: — / 覆すコスト: — / 記録: —
+- 2026-12-28 android-content-update-lost-on-successive-submit [見送り] ADR は起票しない (`android/ADR-0012` の範囲の中の、1 ファイルに閉じた可逆な修正)。`ContentUpdatePayloadTest` のクラスの説明への 1 文の追記は、蒸留ではコードを変えないため入れていない — 根拠: 蒸留報告 / 覆すコスト: 低 / 記録: 蒸留コミット 20e230f
+- 2026-12-28 android-content-update-lost-on-successive-submit [観測] 以前から昇格待ちの教訓: `out-of-repo-config-opened-during-investigation` (critical) が inbox に残っている — 根拠: 蒸留報告 / 覆すコスト: — / 記録: `kasane/lessons/inbox/`
