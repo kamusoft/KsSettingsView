@@ -112,6 +112,8 @@ These are all the fields of `Theme`, in declaration order. `Theme` is a data cla
 | Selection surface | `pickerConfirmButtonColor` | `Color` | `Color.Unspecified` - the accent color of the cell |
 | Selection surface | `pickerConfirmButtonTextColor` | `Color` | `Color.Unspecified` - follows `backgroundColor` |
 | Cell defaults | `cellTitleWrapRatio` | `Double?` | `null` (title and value stay on one line, truncated at the end) |
+| Selection surface | `pickerCancelText` | `String?` | `null` - the OS text |
+| Selection surface | `pickerConfirmText` | `String?` | `null` - the OS text |
 
 `cellTitleFontSize` is an independent size that overrides the point size of whichever title font was resolved, and `headerFontSize` / `footerFontSize` do the same for headers and footers. Any of the three is only applied when it is positive.
 
@@ -278,6 +280,25 @@ val pickerTheme = Theme(
 | `pickerConfirmButtonTextColor` | The text on that filled confirm button | `Theme.backgroundColor` |
 
 The accent color of the cell is the resolution `accentColor` of the cell, then `CellStyle.accentColor`, then `Theme.cellAccentColor`. The three fields are independent: setting only `pickerAccentTextColor` leaves the confirm fill as it was. The `Material` calendar of `DatePickerCell` confirms with a text button, so `pickerConfirmButtonColor` has no effect there. `DatePickerCell.androidButtonColor` still wins for the cancel text and confirm fill of the `Spinner` sheet. Marks that show what is selected stay on the accent color: the check mark, the band of a wheel, the Today outline, the selected day and year in a calendar, today's outline, and the frame and caret of the date input. When this year is also the selected year in the calendar's year list, it is drawn as the selected year, not in `pickerAccentTextColor`.
+
+## Match the cancel and confirm text of selection surfaces to the app language
+
+With nothing set, the cancel and confirm actions on the selection surfaces of `PickerCell`, `NumberPickerCell`, `TimePickerCell`, and `DatePickerCell` carry the OS text (in the device language, or in the per-app language if one is set through the OS). If your app lets the user pick its own display language, pass text in that language to `Theme.pickerCancelText` and `Theme.pickerConfirmText`, and hand the `Theme` to the `theme` argument of `KsSettingsView` (or to `applyTheme` on a store-driven screen).
+
+```kotlin
+var useJapanese by remember { mutableStateOf(false) }
+
+val localizedTheme = KsSettingsViewDefaults.theme().copy(
+    pickerCancelText = if (useJapanese) "キャンセル" else "Cancel",
+    pickerConfirmText = if (useJapanese) "決定" else "Done",
+)
+```
+
+- `null` and an empty string both count as unset.
+- The text is shown as given on one line, without translation or other processing, and is also what screen readers get, so pass short words.
+- A surface that is already open keeps its text; the new text applies from the next one opened.
+- A single-selection `PickerCell` has no confirm action, so `pickerConfirmText` has no effect there.
+- The language of months, weekdays, and AM/PM does not change. Set the text of the Today action with `todayText` of `DatePickerCell`.
 
 ## Choose how sections are separated (Classic separators / Modern rounded boxes)
 

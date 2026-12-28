@@ -67,6 +67,8 @@ These are all the fields of `Theme`, in declaration order. Arguments must be pas
 | Section box | `sectionBorderColor` | `UIColor?` | `nil` |
 | Selection surfaces | `pickerAccentTextColor` | `UIColor?` | `nil` |
 | Selection surfaces | `pickerConfirmButtonColor` | `UIColor?` | `nil` |
+| Selection surfaces | `pickerCancelText` | `String?` | `nil` (see below) |
+| Selection surfaces | `pickerConfirmText` | `String?` | `nil` (see below) |
 
 `cellTitleFontSize` is an independent size that overrides the point size of whichever title font was resolved, and `headerFontSize` / `footerFontSize` do the same for headers and footers. Any of the three is only applied when it is positive.
 
@@ -249,6 +251,48 @@ A color you specify here takes precedence over the cell's own `accentColor` and 
 Done on the calendar is drawn as text only, so `pickerAccentTextColor` applies to it. For the multiple-selection `PickerCell` and the wheel surfaces the OS decides how Done is drawn, so the field that takes effect depends on the OS. Before iOS 26 it is text only and `pickerAccentTextColor` applies. On iOS 26 it is a filled circle, and `pickerConfirmButtonColor` applies, unless the app sets `UIDesignRequiresCompatibility` to `true` in its Info.plist, which brings back the text-only Done and `pickerAccentTextColor`. On iOS 27 and later it is a filled circle whatever that setting says. An app built with an older SDK is treated as the filled-circle case on iOS 26, so `pickerConfirmButtonColor` is the field that applies there even if the button is drawn as text. The color of the checkmark inside the filled circle is chosen by the OS. To cover every OS, specify both fields.
 
 Some parts are not changed by these fields: the checkmark of a selected candidate, the selected day and the today outline of the calendar, and the text of the selected row of a wheel. When you change the `Theme`, expect the new colors from the next surface that opens.
+
+## Match the Cancel and Done text of the selection surfaces to the app language
+
+If your app lets the user pick its display language, pass your own words in `Theme.pickerCancelText` and `Theme.pickerConfirmText` so that the surfaces of `PickerCell`, `NumberPickerCell`, `TimePickerCell` and `DatePickerCell` follow it. Like the two colors above, only `Theme` has them. Here `appLanguageBundle` is the bundle holding the strings of the language chosen in your app.
+
+```swift
+struct PreferencesScreen: View {
+    let appLanguageBundle: Bundle
+    @State private var fontSize = 14
+
+    var body: some View {
+        KsSettingsView {
+            ksSection("Preferences") {
+                NumberPickerCell(
+                    title: "Font size",
+                    min: 10,
+                    max: 30,
+                    step: 1,
+                    value: $fontSize,
+                    unit: "pt"
+                )
+            }
+        }
+        .theme(Theme(
+            pickerCancelText: appLanguageBundle.localizedString(forKey: "Cancel", value: nil, table: nil),
+            pickerConfirmText: appLanguageBundle.localizedString(forKey: "Done", value: nil, table: nil)
+        ))
+    }
+}
+```
+
+`nil` and an empty string both count as unspecified. The library shows the string as it is on one line, so pass short words.
+
+| Surface | Left unspecified | Specified |
+|---|---|---|
+| `PickerCell` page and the toolbar above the wheels, where Done is text only | The system Cancel and Done | Your text |
+| `PickerCell` page and the toolbar above the wheels, where Done is a filled circle | The system symbols (✕ and ✓) | The symbols stay; your text becomes the VoiceOver label |
+| Calendar sheet of `DatePickerCell` | Your app's translation of the `Cancel` / `Done` keys (`NSLocalizedString`), or English if there is none | Your text |
+
+Which of the two ways Done is drawn follows the OS rules described in the color recipe above, and Cancel follows the same rule. An app built with an older SDK may show text on iOS 26 while being treated as the symbol case; the screen then keeps the system text and only the VoiceOver label is yours.
+
+A single-selection `PickerCell` has no Done, so `pickerConfirmText` has no effect there. A new text takes effect from the next surface that opens. These fields do not change the Today button (use `DatePickerCell.todayText`), the keyboard Done of `EntryCell`, or the language of month, weekday and AM/PM names, which follows the OS language and region.
 
 ## Choose how sections are separated (Classic separators / Modern rounded boxes)
 

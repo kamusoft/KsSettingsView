@@ -53,24 +53,34 @@ CustomCell(content: planName, showArrow: true, onTap: { openPlans() }) { name in
 
 `isEnabled: false` blocks both the cell tap and the controls inside the content, and dims the whole content. On iOS, VoiceOver may still read the content; this is an intentional platform difference from Android's suppression of disabled CustomCell content.
 
-## Watch for Views that appear later inside content
+## Show Views that appear later inside content
 
-On iOS, a View inside `content` that appears only after an update - for example behind an `if` - may not be drawn: its place in the layout is taken, but nothing is painted. Updating a row through a state change in the SwiftUI declarative tree (`KsSettingsView`) is the path where it happens. This is a known limitation with no confirmed workaround yet. Check how such a row displays on the OS versions you support.
+On iOS, when a state change updates a row of the SwiftUI declarative tree (`KsSettingsView`), a View inside `content` that newly appears behind an `if` or in a `ForEach` may not be drawn: its place in the layout is taken, but nothing is painted. Changing the state inside `withAnimation` does not help. Add `.transition(.identity)` to the View that appears.
 
 ```swift
-@State private var showsNote = false
+@State private var isSaved = false
 
-CustomCell(content: showsNote) { visible in
+CustomCell(content: isSaved) { saved in
     VStack {
         Text("Account")
-        if visible {
+        if saved {
             Text("Saved")
+                .transition(.identity)
+        } else {
+            Text("Not saved")
+                .transition(.identity)
         }
     }
 }
 ```
 
-Here the `Text("Saved")` that appears when `showsNote` turns `true` may be left undrawn. The arrow of `showArrow` is not affected by this, and neither are the built-in cells.
+| How the content changes | Where to put `.transition(.identity)` |
+|---|---|
+| An `if` adds and removes a View | The View directly under the `if` |
+| `if` / `else` swaps Views | Both Views; the one without it may stay undrawn |
+| `ForEach` gains an element | The element View of the `ForEach` |
+
+Putting it on an enclosing `HStack` or `VStack`, or on a View inside the one that appears, has no effect. The View then appears at once, without a fade; a View given `.opacity` or `.scale` as its transition may stay undrawn just like one with the default transition. The arrow of `showArrow` and the built-in cells need nothing.
 
 ## Set the height of a custom cell
 

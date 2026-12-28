@@ -146,7 +146,7 @@ To change the id itself, remove the cell and insert a new one instead.
 
 ## Update several cells in one batch
 
-When one user action changes several cells - a radio group, for instance - send them together so they land in a single state update and a single notification. Calling `replaceCell` in a loop instead is not equivalent: each call schedules its own redraw, and the later calls discard the redraws the earlier ones were still waiting for, so some cells keep showing their old contents.
+When one user action changes several cells - a radio group, for instance - send them together so they land in a single state update and a single notification. Calling `replaceCell` in a loop instead produces a state update and a notification for each call.
 
 ```kotlin
 store.replaceCells(

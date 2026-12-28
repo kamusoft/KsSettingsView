@@ -53,24 +53,34 @@ CustomCell(content: planName, showArrow: true, onTap: { openPlans() }) { name in
 
 `isEnabled: false` は Cell のタップと content 内部の操作の両方を抑止し、content 全体を淡色化する。iOS では VoiceOver が content を読み上げることがある。Android で無効な CustomCell content を読み上げ対象から外すのとは意図的な platform 差である。
 
-## content の中で後から現れる View に注意する
+## content の中で後から現れる View を表示する
 
-iOS では、`content` の中で更新の後に初めて現れる View — たとえば `if` の中の View — が描かれないことがある。レイアウト上の場所は取られるが、何も描かれない。SwiftUI の宣言的ツリー (`KsSettingsView`) で状態を変えて行を更新する経路で起きる。既知の制限で、確認済みの回避策はまだ無い。更新で View を出し入れする行は、対応する OS で表示を確かめる。
+iOS では、SwiftUI の宣言的ツリー (`KsSettingsView`) の行を状態の変化で更新したとき、`content` の中の `if` や `ForEach` で新しく現れた View が描かれないことがある。レイアウト上の場所は取られるが、何も描かれない。状態を `withAnimation` の中で変えても同じである。現れる View に `.transition(.identity)` を付けると描かれる。
 
 ```swift
-@State private var showsNote = false
+@State private var isSaved = false
 
-CustomCell(content: showsNote) { visible in
+CustomCell(content: isSaved) { saved in
     VStack {
         Text("Account")
-        if visible {
+        if saved {
             Text("Saved")
+                .transition(.identity)
+        } else {
+            Text("Not saved")
+                .transition(.identity)
         }
     }
 }
 ```
 
-この例では、`showsNote` が `true` になって現れる `Text("Saved")` が描かれないままになることがある。`showArrow` の矢印と組み込みの Cell はこの影響を受けない。
+| content の変わり方 | `.transition(.identity)` を付ける先 |
+|---|---|
+| `if` で View を出し入れする | `if` の直下の View |
+| `if` / `else` で View を入れ替える | 両方の View。付けていない側は描かれないまま残ることがある |
+| `ForEach` に要素が増える | `ForEach` の要素の View |
+
+囲んでいる `HStack` や `VStack`、現れる View の内側の View に付けても効かない。付けた View はフェードせずにすぐ現れる。遷移に `.opacity` や `.scale` を指定した View は、既定の遷移と同じく描かれないまま残ることがある。`showArrow` の矢印と組み込みの Cell には、この対応は要らない。
 
 ## カスタム Cell の高さを指定する
 

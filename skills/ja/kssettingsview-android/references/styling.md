@@ -112,6 +112,8 @@ KsSettingsView(theme = warmTheme) {
 | 選択面 | `pickerConfirmButtonColor` | `Color` | `Color.Unspecified` - Cell のアクセントの色 |
 | 選択面 | `pickerConfirmButtonTextColor` | `Color` | `Color.Unspecified` - `backgroundColor` に従う |
 | Cell 既定値 | `cellTitleWrapRatio` | `Double?` | `null` (title と値は 1 行のまま、収まらない分は末尾を省略) |
+| 選択面 | `pickerCancelText` | `String?` | `null` - OS の文字 |
+| 選択面 | `pickerConfirmText` | `String?` | `null` - OS の文字 |
 
 `cellTitleFontSize` は独立したサイズで、解決された title font のサイズを上書きする。`headerFontSize` / `footerFontSize` も Header / Footer に対して同じ働きをする。3 つとも正の値のときだけ適用される。
 
@@ -278,6 +280,25 @@ val pickerTheme = Theme(
 | `pickerConfirmButtonTextColor` | その塗りの確定ボタンに載る字 | `Theme.backgroundColor` |
 
 Cell のアクセントの色は、Cell 固有の `accentColor` → `CellStyle.accentColor` → `Theme.cellAccentColor` の順の解決を指す。3 項目は互いに独立で、`pickerAccentTextColor` だけを指定しても確定の塗りは変わらない。`DatePickerCell` の `Material` のカレンダーは字だけの確定ボタンなので、`pickerConfirmButtonColor` は効かない。`Spinner` のシートの取消の字と確定の塗りでは、`DatePickerCell.androidButtonColor` が先に効く。選ばれていることを示す部位はアクセントの色のまま残る: 選択の印、ホイールの選択中の帯、「今日」の枠、カレンダーの選択日と選択中の年の塗り、今日の日付の枠、日付の入力欄の枠とキャレット。カレンダーの年の一覧で今年が選択中の年でもあるときは、`pickerAccentTextColor` ではなく選択中の年の字で描かれる。
+
+## 選択面の取消と確定の文字をアプリの言語に合わせる
+
+`PickerCell` / `NumberPickerCell` / `TimePickerCell` / `DatePickerCell` の選択面の取消と確定の文字は、何も指定しなければ OS の文字 (端末の言語、OS 管理のアプリ単位の言語設定があればその言語) になる。アプリの中で表示言語を選べる場合は、`Theme.pickerCancelText` / `Theme.pickerConfirmText` にアプリの言語の文字を渡し、その `Theme` を `KsSettingsView` の `theme` 引数 (Store で駆動する画面では `applyTheme`) へ渡す。
+
+```kotlin
+var useJapanese by remember { mutableStateOf(false) }
+
+val localizedTheme = KsSettingsViewDefaults.theme().copy(
+    pickerCancelText = if (useJapanese) "キャンセル" else "Cancel",
+    pickerConfirmText = if (useJapanese) "決定" else "Done",
+)
+```
+
+- `null` と空文字は未指定として扱う。
+- 渡した文字は翻訳も加工もされず 1 行で表示され、読み上げにも使われるので、短い語を渡す。
+- 表示中の選択面の文字は変わらず、次に開いた選択面から効く。
+- 単一選択の `PickerCell` は確定の操作を持たないので、`pickerConfirmText` は効かない。
+- 月・曜日・午前と午後の言語は変わらない。「今日」の操作の文字は `DatePickerCell` の `todayText` で指定する。
 
 ## Section の区切り方を切り替える (Classic の罫線 / Modern の角丸 Container)
 

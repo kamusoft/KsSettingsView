@@ -22,6 +22,7 @@ KsSettingsView は、iOS の設定アプリのようなリスト形式の設定�
 | 変更を `SettingsRootDiff` として表す、Diff や Theme を Controller へ直接適用する | [references/updates.md](references/updates.md) |
 | コードから Cell・Section・先頭・末尾へスクロールさせる、UIKit ホストを作り直すときにスクロール位置を引き継ぐ | [references/updates.md](references/updates.md) |
 | 色・フォント・Cell の高さ、Classic / Modern の list 外観、Section の Container | [references/styling.md](references/styling.md) |
+| 選択面の取消と完了の文字をアプリの表示言語に揃える | [references/styling.md](references/styling.md) |
 | ライブラリ既定色・自分の Theme・Cell 1 つに指定した色をライト / ダーク外観に追随させる | [references/styling.md](references/styling.md) |
 | SwiftUI ラッパを親の全面に広げるか、親の container セーフエリア内へ収める | [references/styling.md](references/styling.md) |
 | Section と画面全体の Header / Footer (任意の SwiftUI View も置ける) | [references/styling.md](references/styling.md) |

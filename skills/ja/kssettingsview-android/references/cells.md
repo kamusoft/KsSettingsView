@@ -156,6 +156,8 @@ Section(header = "Appearance") {
 
 選択済みの Cell を再タップしても `onSelected` は再通知されない。
 
+`RadioCell`・`CheckboxCell`・`SimpleCheckCell` は、選択の状態を行から TalkBack などのアクセシビリティサービスへ伝えるので、`title` などに状態を表す文字を足さなくてよい。チェックボックスの役割を持つのは `CheckboxCell` の行だけ。
+
 ## テキストを入力させる
 
 `EntryCell` には書き戻しを行う `MutableState<String>` の overload がある。`keyboardType` は `android.text.InputType` の定数を取る。
@@ -291,6 +293,8 @@ NumberPickerCell(
 シートのタイトルは `pickerTitle` で指定でき、未指定なら Cell の `title` が使われる。`TimePickerCell` と `DatePickerCell` も同名の引数を持つ。
 
 選択面の操作の文字とホイールで選択中の行の文字の色は `Theme.pickerAccentTextColor`、塗りの確定ボタンの塗りと文字の色は `Theme.pickerConfirmButtonColor` / `Theme.pickerConfirmButtonTextColor` で指定できる。それぞれがどこに効くかは [styling.md](styling.md) を参照。
+
+取消と確定の文字をアプリの表示言語に合わせるには `Theme.pickerCancelText` / `Theme.pickerConfirmText` を使う (「選択面の取消と確定の文字をアプリの言語に合わせる」を [styling.md](styling.md) で参照)。
 
 ## 時刻を選ぶ
 
