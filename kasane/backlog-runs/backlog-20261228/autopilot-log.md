@@ -29,3 +29,16 @@
 - 2026-12-28 ios-description-clipped-after-safe-area-narrows-row [起動] 蒸留担当を起動 — 根拠: — / 覆すコスト: — / 記録: —
 - 2026-12-28 ios-description-clipped-after-safe-area-narrows-row [見送り] ADR は起票しない (1 ファイルの内部の判定に閉じた可逆な修正)。`TitleWrappingTests.swift` の冒頭の説明への 1 文の追記は、蒸留ではコードを変えないため入れていない。`cell-row-layout.md` のこの change と関わらない節の用語と補足は直していない (ksn-concept の手入れの候補) — 根拠: 蒸留報告 / 覆すコスト: 低 / 記録: 蒸留コミット c0dacd0
 - 2026-12-28 ios-description-clipped-after-safe-area-narrows-row [申し送り] 宛先 —: 起票済みの `ios-footer-height-stays-after-width-grows` が、この change と「まとめて直せるか」を未決の論点に挙げている。この change が効くのは `KsListCellBase` を使う Cell の行だけで、Footer には効かない — 根拠: 蒸留報告 / 覆すコスト: 低 / 記録: 蒸留コミット c0dacd0
+- 2026-12-28 picker-action-text-override [決定] 級を M とした — 根拠: 委任状の推定級と、同じ形の前例 `picker-sheet-text-color` / 覆すコスト: 低 (1 change の中で閉じる) / 記録: proposal.md
+- 2026-12-28 picker-action-text-override [決定] iOS は、記号で描く OS では標準のボタンに読み上げの名前だけを付け、文字で描く OS では指定した文字のボタンに替える。作り分けは新しい `PickerActionBarButton.swift` 1 か所にまとめた — 根拠: 優先順の 1 (前倒しの判断) と、標準のボタンは文字の指定を無視するという iOS 18.6・26.0・27.3 での実測 / 覆すコスト: 低 (内部の作り) / 記録: exploration.md・deviation.md
+- 2026-12-28 picker-action-text-override [決定] 空文字は native の表示の直前で未指定とみなし、空白だけの文字は指定として扱う — 根拠: 優先順の 1 (前倒しの判断) / 覆すコスト: 低 / 記録: specs/cell-types-input/spec.md
+- 2026-12-28 picker-action-text-override [決定] 開いている選択面の文字は変えず、次に開いた選択面から効く。1 行に並ばない長い文字の表示は保証しない — 根拠: 優先順の 2 (今の Theme の扱いに揃えた) / 覆すコスト: 中 (公開の説明に書いた) / 記録: specs/cell-types-input/spec.md
+- 2026-12-28 picker-action-text-override [決定] Android の月の暦は、指定した文字だけを折り返さない 1 行にし、OS の文字の折り返しは今のままにした — 根拠: 優先順の 1 (未指定なら今の表示のまま) / 覆すコスト: 低 / 記録: second-opinion-code-001.md・002.md
+- 2026-12-28 picker-action-text-override [決定] 相方の提案レビューの指摘 6 件のうち、Side Effects の 1 件は採らなかった — 根拠: 突き合わせの採否規則 / 覆すコスト: 低 / 記録: second-opinion-spec-001.md
+- 2026-12-28 picker-action-text-override [決定] 画面を指定なしの表示と照合し、違いが取消と確定の文字とボタンの幅だけと確かめ、自動照合として記録した (オーナー未確認。暦の 1 行化は撮影の後に入れたので、その画像は撮り直していない) — 根拠: 委任状の自動承認 / 覆すコスト: 低 (確認のみ) / 記録: ui/brief.md の照合記録・ui/verification/ の画像 7 枚
+- 2026-12-28 picker-action-text-override [発見] 幅 320dp・文字の拡大率 2.0・「今日」つきの Android の月の暦では、「OK」の幅が日本語で 9dp、ドイツ語で 0dp になり、確定がほぼ見えない (以前からある問題。レビュアーが一時のテストで測った。端末では見ていない) `android/kssettingsview/src/main/kotlin/jp/kamusoft/kssettingsview/ui/DateCalendarDialog.kt:372` — 根拠: 完了報告 / 覆すコスト: 低 / 記録: 完了報告
+- 2026-12-28 picker-action-text-override [観測] Robolectric の既定の描画モードでは文字の折り返しが起きず、折り返しのテストが直す前から通った。`@GraphicsMode(NATIVE)` を付けると落ちた — 根拠: 完了報告 / 覆すコスト: — / 記録: 完了報告
+- 2026-12-28 picker-action-text-override [観測] 「指定したときだけ変わる」変更で、修正が未指定の側の表示も変えていた。ホスト側のレビューは見逃し、相方が見つけた — 根拠: 完了報告 / 覆すコスト: — / 記録: second-opinion-code-002.md
+- 2026-12-28 picker-action-text-override [観測] レビューのワーカーが、並列の担当と共用のスクラッチパッドの直下で `trash` にワイルドカードを使った。担当が記録を調べた範囲では自分のファイルだけで、メインの作業ファイルも残っている — 根拠: 完了報告・メインが直下を確かめた / 覆すコスト: — / 記録: 完了報告
+- 2026-12-28 picker-action-text-override [点検] 所要 72 分 (最長のワーカー: ksn-reviewer 7 分) — 根拠: 完了報告 / 覆すコスト: — / 記録: —
+- 2026-12-28 android-radiocell-selected-description-always [起動] 担当を起動 (レーン 2) — 根拠: — / 覆すコスト: — / 記録: —
