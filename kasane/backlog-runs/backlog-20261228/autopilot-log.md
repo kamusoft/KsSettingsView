@@ -66,3 +66,5 @@
 - 2026-12-28 android-radiocell-selected-description-always [観測] 変化を知らせる処理を 3 種の Cell に入れたのに、テストが 1 種の 1 経路だけだったことをレビューで指摘された (同じ処理を複数の種別に入れたら、種別と経路ごとに外して落ちるかを確かめる) — 根拠: 完了報告 / 覆すコスト: — / 記録: review-001.md
 - 2026-12-28 android-radiocell-selected-description-always [観測] 担当が、割当のエミュレータの中の自分の一時ファイル 1 つを `adb shell rm` で消した (端末の中では `trash` が使えないため。リポジトリと Mac のファイルには及ばない) — 根拠: 完了報告 / 覆すコスト: — / 記録: 完了報告
 - 2026-12-28 android-radiocell-selected-description-always [点検] 所要 32 分 (最長のワーカー: ksn-reviewer 6 分) — 根拠: 完了報告 / 覆すコスト: — / 記録: —
+- 2026-12-28 android-radiocell-selected-description-always [点検] 統合確認 OK f6e3a0c (3 分 2 秒) — 根拠: — / 覆すコスト: 低 / 記録: —
+- 2026-12-28 android-radiocell-selected-description-always [起動] 蒸留担当を起動 — 根拠: — / 覆すコスト: — / 記録: —
