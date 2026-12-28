@@ -49,6 +49,31 @@ import KsSettingsViewCore
 ///   見た目や動作を変える値はクロージャのキャプチャではなく `content` に含めること
 ///   （関数値だけを差し替えても再バインドは発生しない）。
 ///
+/// # 行の更新で現れる View
+///
+/// `KsSettingsView` に宣言した行を SwiftUI の状態の変化で更新すると、`builder` の中の `if` や
+/// `ForEach` で新しく現れた View が、場所だけを取って描かれないまま残ることがある。
+/// `withAnimation` の中で状態を変えても同じように残る。現れる View に
+/// `.transition(.identity)` を付けると描かれる。
+///
+/// ```swift
+/// CustomCell(content: plan) { plan in
+///     HStack {
+///         Text(plan.name)
+///         if plan.isSelected {
+///             Image(systemName: "checkmark")
+///                 .transition(.identity)
+///         }
+///     }
+/// }
+/// ```
+///
+/// - 付ける先は、`if` の直下の View や `ForEach` の要素など、出し入れされる View そのもの。
+///   それを囲む `HStack` や、出し入れされる View の内側の View に付けても効かない。
+/// - `if` / `else` で View を入れ替えるときは、両方の View に付ける。
+/// - 付けた View はすぐに現れ、フェードなどの演出は付かない。`.opacity` や `.scale` の遷移を
+///   付けた View は、既定の遷移と同じく描かれないまま残ることがある。
+///
 /// # `@unchecked Sendable` の根拠
 ///
 /// `KsCell` は `Sendable` を要求するが、`AnyHashable` および `AnyView` を返す builder は
