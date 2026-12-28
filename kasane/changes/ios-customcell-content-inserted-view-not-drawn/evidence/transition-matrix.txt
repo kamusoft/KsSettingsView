@@ -169,15 +169,20 @@ Section の View 見出しにも同じ if を置いたが、見出しは状態�
 - .opacity・.scale を明示しても既定と同じく残る。17.5 は 1 回目の on で描かれることがあり、2 回目で残る。
 - withAnimation の有無で、残る形と描かれる形は同じ (違うのは 17.5 の既定の 1 回目だけ)。UIKit から更新すると、どの形も描かれる。
 - content の値は変えず、content の中の View が ObservableObject を監視して出し入れする形 (内側で監視) は、既定の遷移でも描かれた。
-- "if else/既定"・"ForEach入替/既定"・"idの変更/既定" はこのアプリでは描かれたが、3 の改変したテスト (else 側に余白がある形) では
-  描かれなかった。既定のままで描かれる条件は特定していない。
+- "if else/既定"・"ForEach入替/既定"・"idの変更/既定" (出ていく View と現れる View の両方が既定のまま) は、測った範囲では描かれた。
+  if else は、3 の改変したテスト (else 側に余白がある形) でも描かれた。片方だけに identity を付けると、付けていない側が残る。
 
-3. 回帰テスト (CustomCellDSLTests の 13 件) を 17.5・18.6・26.0・27.3 で実行
-   テストの .transition(.identity) を 3 件とも外した改変: 4 つの OS とも、足した 3 件だけが失敗
+3. 回帰テスト (CustomCellDSLTests の 13 件) を 17.5・18.6・26.0・27.3 で実行。落ちた組はどの改変でも 4 つの OS で同じ
+
+   改変なし                                                   → 13 件成功
+   足した 3 件の .transition(.identity) をすべて外す           → if と ForEach の 2 件が失敗、if else は成功
      状態 true の if の View (期待値: true) 実測: false
-     状態 false の [if の View, else の View] (期待値: [false, true]) 実測: [false, false]
      状態 true の [元からある要素, 足した要素] (期待値: [true, true]) 実測: [true, false]
-   改変なし: 4 つの OS とも 13 件成功
+   if と ForEach は外し、if else は else 側だけ外す            → 足した 3 件が失敗
+     状態 false の [if の View, else の View] (期待値: [false, true]) 実測: [false, false]
+
+   検出の分担: .identity が既定の遷移と同じ扱いになる回帰は if と ForEach の 2 件が、片方だけに付けた書き方で残ることは
+   if else の 1 件が検出する。if else のテストは、両方とも外した形では落ちない。
 
 4. 全件と Swift 6 言語モード (27.3)
    xcodebuild test: 891 + 7 + 137 + 88 + 194 = 1317 件、失敗 0 (38 秒)
