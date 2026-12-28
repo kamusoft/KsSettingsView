@@ -25,3 +25,5 @@
 - 2026-12-28 ios-description-clipped-after-safe-area-narrows-row [観測] 起票の「横向きなどで起きる」は推測で、iPhone の横向きだけでは再現しなかった。実アプリで条件を探したことで、本当の発生画面 (iPad のサイドバーの開閉) と、別の原因の iOS 17.5 の不具合が見つかった — 根拠: 完了報告 / 覆すコスト: — / 記録: evidence/measurements.txt
 - 2026-12-28 ios-description-clipped-after-safe-area-narrows-row [点検] 所要 33 分 (最長のワーカー: ksn-reviewer 5 分) — 根拠: 完了報告 / 覆すコスト: — / 記録: —
 - 2026-12-28 ios-customcell-content-inserted-view-not-drawn [起動] 担当を起動 (レーン 1) — 根拠: — / 覆すコスト: — / 記録: —
+- 2026-12-28 ios-description-clipped-after-safe-area-narrows-row [点検] 統合確認 OK 3ae8857 (3 分 4 秒) — 根拠: — / 覆すコスト: 低 / 記録: —
+- 2026-12-28 ios-description-clipped-after-safe-area-narrows-row [起動] 蒸留担当を起動 — 根拠: — / 覆すコスト: — / 記録: —
