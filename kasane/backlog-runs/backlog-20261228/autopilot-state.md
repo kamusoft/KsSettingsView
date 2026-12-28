@@ -4,7 +4,7 @@
 
 | 項目 | 状態 | ブランチ | マージの SHA | 備考 |
 |---|---|---|---|---|
-| android-content-update-lost-on-successive-submit | マージ待ち | `autopilot/backlog-20261228--android-content-update-lost-on-successive-submit` | — | まだ通知していない Cell をためておき、最後の反映のあとにまとめて通知するように直した |
+| android-content-update-lost-on-successive-submit | 統合確認中 | `autopilot/backlog-20261228--android-content-update-lost-on-successive-submit` | — | まだ通知していない Cell をためておき、最後の反映のあとにまとめて通知するように直した |
 | picker-action-text-override | 担当中 | `autopilot/backlog-20261228--picker-action-text-override` | — | |
 | ios-description-clipped-after-safe-area-narrows-row | 担当中 | `autopilot/backlog-20261228--ios-description-clipped-after-safe-area-narrows-row` | — | |
 | ios-customcell-content-inserted-view-not-drawn | 未着手 | — | — | |
