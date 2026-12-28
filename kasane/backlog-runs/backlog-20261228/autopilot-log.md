@@ -15,3 +15,5 @@
 - 2026-12-28 android-content-update-lost-on-successive-submit [発見] メインスレッド以外から `SettingsRootStore.replaceCells` と `insertCell` を続けて呼ぶと、足した行が画面に二重に出る (以前からある問題。レビュアーが一時のテストで 1 回再現。メインスレッドからは起きない。別スレッドから呼んでよいかは公開の説明に書かれていない) `android/kssettingsview/src/main/kotlin/jp/kamusoft/kssettingsview/ui/KsSettingsView.kt:846` — 根拠: 完了報告 / 覆すコスト: 低 / 記録: review-001.md
 - 2026-12-28 android-content-update-lost-on-successive-submit [点検] 所要 18 分 (最長のワーカー: ksn-reviewer 6 分) — 根拠: 完了報告 / 覆すコスト: — / 記録: —
 - 2026-12-28 ios-description-clipped-after-safe-area-narrows-row [起動] 担当を起動 (レーン 1) — 根拠: — / 覆すコスト: — / 記録: —
+- 2026-12-28 android-content-update-lost-on-successive-submit [点検] 統合確認 OK cc0e92c (3 分 8 秒) — 根拠: — / 覆すコスト: 低 / 記録: —
+- 2026-12-28 android-content-update-lost-on-successive-submit [起動] 蒸留担当を起動 — 根拠: — / 覆すコスト: — / 記録: —
