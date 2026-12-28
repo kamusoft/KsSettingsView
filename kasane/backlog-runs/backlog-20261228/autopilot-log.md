@@ -68,3 +68,4 @@
 - 2026-12-28 android-radiocell-selected-description-always [点検] 所要 32 分 (最長のワーカー: ksn-reviewer 6 分) — 根拠: 完了報告 / 覆すコスト: — / 記録: —
 - 2026-12-28 android-radiocell-selected-description-always [点検] 統合確認 OK f6e3a0c (3 分 2 秒) — 根拠: — / 覆すコスト: 低 / 記録: —
 - 2026-12-28 android-radiocell-selected-description-always [起動] 蒸留担当を起動 — 根拠: — / 覆すコスト: — / 記録: —
+- 2026-12-28 android-radiocell-selected-description-always [見送り] ADR は起票しない (内部の 1 ファイルに閉じた可逆な修正)。端末の中の削除 (`adb shell rm`) は教訓にしていない (trash の決まりの対象外と明記するかはハーネス側の判断)。初見可読性レビューは免除の条件に当たると判断して行っていない — 根拠: 蒸留報告 / 覆すコスト: 低 / 記録: 蒸留コミット c72c3fe
