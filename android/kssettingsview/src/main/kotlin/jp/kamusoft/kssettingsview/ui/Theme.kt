@@ -122,6 +122,14 @@ import androidx.compose.ui.unit.Dp
  *
  *   [hasUnevenRows] が `true` なら、行は折り返した文字が全部見える高さに伸びる。`false` の
  *   固定の高さでは、折り返しても行は伸びないので、収まる高さを指定する。[CustomCell] には効かない
+ * @property pickerCancelText PickerCell / NumberPickerCell / TimePickerCell / DatePickerCell の選択面を、確定せずに
+ *   閉じる操作の文字。アプリの表示言語が端末の言語と違うときなどに、アプリの文字へ替えるために使う。
+ *   渡した文字をそのまま 1 行で表示し、読み上げにも使うので、短い語を渡す。`null` と空文字は未指定 → 端末の言語の OS の文字。
+ *   月・曜日・午前と午後の言語はこの項目では変わらず、端末の言語と地域に従う。「今日」の操作の文字は
+ *   `DatePickerCell.todayText` で指定する。表示中の選択面の文字は変わらず、次に開いたときから効く
+ * @property pickerConfirmText [pickerCancelText] と同じ選択面で、選んだ値を確定する操作の文字。
+ *   確定の操作を持たない単一選択の PickerCell には効かない。`null` と空文字は未指定 → 端末の言語の OS の文字。
+ *   ほかの扱いは [pickerCancelText] と同じ
  */
 public data class Theme(
     val separatorColor: Color = Color.Unspecified,
@@ -164,6 +172,9 @@ public data class Theme(
     val pickerConfirmButtonTextColor: Color = Color.Unspecified,
     // 折り返しの指定は画面全体で揃える項目として Theme だけに置く (core/ADR-0039)
     val cellTitleWrapRatio: Double? = null,
+    // 選択面の操作の文字は、選択面の色 (core/ADR-0038) と同じく Theme だけに置く
+    val pickerCancelText: String? = null,
+    val pickerConfirmText: String? = null,
 ) {
     public companion object {
 

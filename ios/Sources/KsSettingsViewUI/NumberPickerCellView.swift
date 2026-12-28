@@ -116,6 +116,8 @@ internal final class NumberPickerCellView: KsListCellBase, @MainActor KsCellRend
             accentColor: cell.accentColor,
             pickerAccentTextColor: theme.pickerAccentTextColor,
             pickerConfirmButtonColor: theme.pickerConfirmButtonColor,
+            cancelText: theme.pickerCancelText,
+            confirmText: theme.pickerConfirmText,
             cancelTarget: self,
             cancelAction: #selector(handleCancel),
             doneTarget: self,

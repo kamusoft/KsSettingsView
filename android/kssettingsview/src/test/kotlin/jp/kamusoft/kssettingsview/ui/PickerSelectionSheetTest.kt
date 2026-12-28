@@ -137,6 +137,66 @@ class PickerSelectionSheetTest {
         assertEquals(ctx.getString(android.R.string.ok), sheet.confirmView.text?.toString())
     }
 
+    @Test
+    fun `Theme で指定した文字が取消と確定に出て操作の動作は変わらない`() {
+        val confirmed = mutableListOf<Set<Int>>()
+        val cell = PickerCell(
+            title = "言語",
+            items = listOf("A", "B"),
+            selectedIndices = setOf(1),
+            onMultiSelectionChanged = { confirmed.add(it) },
+        )
+        val theme = Theme(pickerCancelText = "やめる", pickerConfirmText = "決める")
+
+        val canceled = openSheet(cell, theme)
+        assertEquals("やめる", canceled.cancelView.text?.toString())
+        assertEquals("決める", canceled.confirmView.text?.toString())
+        canceled.cancelView.performClick()
+        assertFalse(canceled.isShowing)
+        assertEquals("取消で確定 callback が届いた", emptyList<Set<Int>>(), confirmed)
+
+        val sheet = openSheet(cell, theme)
+        sheet.confirmView.performClick()
+        assertFalse(sheet.isShowing)
+        assertEquals(listOf(setOf(1)), confirmed)
+    }
+
+    @Test
+    fun `文字の片方だけを指定すると もう片方は OS の文字のまま`() {
+        val cell = PickerCell(title = "言語", items = listOf("A", "B"), selectedIndices = emptySet())
+
+        val cancelOnly = openSheet(cell, Theme(pickerCancelText = "やめる"))
+        assertEquals("やめる", cancelOnly.cancelView.text?.toString())
+        assertEquals(ctx.getString(android.R.string.ok), cancelOnly.confirmView.text?.toString())
+
+        val confirmOnly = openSheet(cell, Theme(pickerConfirmText = "決める"))
+        assertEquals(ctx.getString(android.R.string.cancel), confirmOnly.cancelView.text?.toString())
+        assertEquals("決める", confirmOnly.confirmView.text?.toString())
+    }
+
+    @Test
+    fun `空文字の指定は未指定と同じ OS の文字になり 空白だけの文字はそのまま出る`() {
+        val cell = PickerCell(title = "言語", items = listOf("A", "B"), selectedIndices = emptySet())
+
+        val empty = openSheet(cell, Theme(pickerCancelText = "", pickerConfirmText = ""))
+        assertEquals(ctx.getString(android.R.string.cancel), empty.cancelView.text?.toString())
+        assertEquals(ctx.getString(android.R.string.ok), empty.confirmView.text?.toString())
+
+        val blank = openSheet(cell, Theme(pickerCancelText = " ", pickerConfirmText = " "))
+        assertEquals(" ", blank.cancelView.text?.toString())
+        assertEquals(" ", blank.confirmView.text?.toString())
+    }
+
+    @Test
+    fun `単一選択では取消の文字だけが効き確定は現れない`() {
+        val sheet = openSheet(
+            PickerCell(title = "言語", items = listOf("A", "B"), selectedIndex = 0),
+            Theme(pickerCancelText = "やめる", pickerConfirmText = "決める"),
+        )
+        assertEquals("やめる", sheet.cancelView.text?.toString())
+        assertEquals(View.GONE, sheet.confirmView.visibility)
+    }
+
     // legacy graphics の `Typeface.create(family, weight, italic)` は斜体を反映しないため native で検証する。
     @Test
     @GraphicsMode(GraphicsMode.Mode.NATIVE)

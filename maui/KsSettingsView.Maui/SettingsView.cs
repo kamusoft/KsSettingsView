@@ -517,6 +517,22 @@ public class SettingsView : View
         default(Color),
         propertyChanged: static (bindable, _, _) => ((SettingsView)bindable).ApplyTheme());
 
+    /// <summary><see cref="PickerCancelText"/> のバッキングプロパティ。</summary>
+    public static readonly BindableProperty PickerCancelTextProperty = BindableProperty.Create(
+        nameof(PickerCancelText),
+        typeof(string),
+        typeof(SettingsView),
+        default(string),
+        propertyChanged: static (bindable, _, _) => ((SettingsView)bindable).ApplyTheme());
+
+    /// <summary><see cref="PickerConfirmText"/> のバッキングプロパティ。</summary>
+    public static readonly BindableProperty PickerConfirmTextProperty = BindableProperty.Create(
+        nameof(PickerConfirmText),
+        typeof(string),
+        typeof(SettingsView),
+        default(string),
+        propertyChanged: static (bindable, _, _) => ((SettingsView)bindable).ApplyTheme());
+
     /// <summary><see cref="ScrollController"/> のバッキングプロパティ。</summary>
     /// <remarks>
     /// 値は SettingsView ごとに 1 つ、自身が作った実体に固定する。既定の向きを OneWayToSource に
@@ -1051,6 +1067,43 @@ public class SettingsView : View
     }
 
     /// <summary>
+    /// PickerCell・NumberPickerCell・TimePickerCell・DatePickerCell の選択面を、確定せずに閉じる操作 (取消) の
+    /// 文字。null と空文字で指定なし。
+    /// </summary>
+    /// <remarks>
+    /// アプリの表示言語が端末の言語と違うときなどに、アプリの文字へ替えるために使う。渡した文字をそのまま
+    /// 1 行で表示し、読み上げにも使うので、短い語を渡す。iOS 26 以降で、PickerCell の選択面とホイールの上の
+    /// ツールバーの取消が記号 (✕) で描かれるときは、記号のまま変えず、渡した文字を読み上げにだけ使う
+    /// (Info.plist の <c>UIDesignRequiresCompatibility</c> を true にしたアプリの iOS 26 では文字で
+    /// 描かれるので、渡した文字を表示する)。
+    /// 指定しないときは OS の文字で表示する。iOS のカレンダー形式の DatePickerCell だけは、アプリの翻訳にある
+    /// <c>Cancel</c> の文字を使い、無ければ英語で表示する。
+    /// 月・曜日・午前と午後の言語はこのプロパティでは変わらず、端末の言語と地域に従う。「今日」の操作の文字は
+    /// <see cref="DatePickerCell.TodayText"/> で指定する。値を変えると、そのあとに開いた選択面から新しい
+    /// 文字になる。
+    /// </remarks>
+    public string? PickerCancelText
+    {
+        get => (string?)GetValue(PickerCancelTextProperty);
+        set => SetValue(PickerCancelTextProperty, value);
+    }
+
+    /// <summary>
+    /// <see cref="PickerCancelText"/> と同じ選択面で、選んだ値を確定する操作の文字。null と空文字で指定なし。
+    /// </summary>
+    /// <remarks>
+    /// iOS 26 以降で完了が記号 (✓) で描かれるときは、記号のまま変えず、渡した文字を読み上げにだけ使う。
+    /// 指定しないときの iOS のカレンダー形式の DatePickerCell は、アプリの翻訳にある <c>Done</c> の文字を使い、
+    /// 無ければ英語で表示する。確定の操作を持たない単一選択の PickerCell には効かない。ほかの扱いは
+    /// <see cref="PickerCancelText"/> と同じ。
+    /// </remarks>
+    public string? PickerConfirmText
+    {
+        get => (string?)GetValue(PickerConfirmTextProperty);
+        set => SetValue(PickerConfirmTextProperty, value);
+    }
+
+    /// <summary>
     /// この SettingsView へスクロール命令を送るハンドル。
     /// </summary>
     /// <remarks>
@@ -1286,5 +1339,7 @@ public class SettingsView : View
         PickerAccentTextColor = KsWireValues.Color(PickerAccentTextColor),
         PickerConfirmButtonColor = KsWireValues.Color(PickerConfirmButtonColor),
         AndroidPickerConfirmButtonTextColor = KsWireValues.Color(AndroidPickerConfirmButtonTextColor),
+        PickerCancelText = PickerCancelText,
+        PickerConfirmText = PickerConfirmText,
     };
 }

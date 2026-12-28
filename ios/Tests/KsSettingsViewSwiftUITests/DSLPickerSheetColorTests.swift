@@ -1,9 +1,10 @@
 // DSLPickerSheetColorTests.swift
 // KsSettingsViewSwiftUITests
 //
-// 宣言 DSL の再評価で `Theme.pickerAccentTextColor` / `Theme.pickerConfirmButtonColor` だけを変えたとき、
-// 次に開く PickerCell の選択面と、ホイール型のツールバーへ届くことを検証する。Store 方式と DSL 方式は
-// 同じ観測結果になることを両方で確かめる決まりになっている (core/ADR-0018)。
+// 宣言 DSL の再評価で `Theme.pickerAccentTextColor` / `Theme.pickerConfirmButtonColor` だけを変えたときと、
+// 操作の文字 (`Theme.pickerCancelText` / `Theme.pickerConfirmText`) だけを変えたときに、次に開く
+// PickerCell の選択面と、ホイール型のツールバーへ届くことを検証する。Store 方式と DSL 方式は同じ
+// 観測結果になることを両方で確かめる決まりになっている (core/ADR-0018)。
 //
 // Store 方式の同じ検証は `KsSettingsViewUITests.InputCellsTests` にある。DSL 方式は representable の
 // update から `Store.applyTheme(_:)` へ渡す別経路で、Theme は構造の差分を通らないため、片方だけでは
@@ -50,8 +51,10 @@ final class DSLPickerSheetColorTests: XCTestCase {
         super.tearDown()
     }
 
-    func test_DSL再評価で選択面の2項目だけを変えたThemeが次に開く選択面とホイールに届く() throws {
-        let model = ThemeModel()
+    /// DSL の画面を window に載せ、2 行の実描画を確定させる。
+    private func hostDSL(
+        _ model: ThemeModel
+    ) throws -> (host: UIHostingController<HostView>, collectionView: UICollectionView) {
         let host = UIHostingController(rootView: HostView(model: model))
         let size = CGSize(width: 375, height: 600)
         let window = UIWindow(frame: CGRect(origin: .zero, size: size))
@@ -69,6 +72,33 @@ final class DSLPickerSheetColorTests: XCTestCase {
         awaitNonNil("PickerCell と NumberPickerCell の行の実描画", in: host.view) {
             nextPickerList(cv).flatMap { _ in nextWheelToolbar(cv) }
         }
+        return (host, cv)
+    }
+
+    func test_DSL再評価で操作の文字だけを変えたThemeが次に開く選択面とホイールに届く() throws {
+        let model = ThemeModel()
+        model.theme = Theme(pickerCancelText: "やめる", pickerConfirmText: "決める")
+        let (host, cv) = try hostDSL(model)
+        XCTAssertEqual(actionText(nextPickerList(cv)?.navigationItem.leftBarButtonItem), "やめる")
+
+        model.theme = Theme(pickerCancelText: "Dismiss", pickerConfirmText: "Apply")
+        awaitEqual("DSL の再評価が次に開く選択面の取消に届く", expected: "Dismiss" as String?, in: host.view) {
+            self.actionText(self.nextPickerList(cv)?.navigationItem.leftBarButtonItem)
+        }
+        XCTAssertEqual(actionText(nextPickerList(cv)?.navigationItem.rightBarButtonItem), "Apply")
+        let items = try XCTUnwrap(nextWheelToolbar(cv)?.items)
+        XCTAssertEqual(actionText(items.first), "Dismiss")
+        XCTAssertEqual(actionText(items.last), "Apply")
+    }
+
+    /// 実行中の OS の描かれ方で、指定した文字が入る所 (文字の項目の表示か、記号の項目の読み上げの名前) を読む。
+    private func actionText(_ item: UIBarButtonItem?) -> String? {
+        return Theme.drawsFilledConfirmButton ? item?.accessibilityLabel : item?.title
+    }
+
+    func test_DSL再評価で選択面の2項目だけを変えたThemeが次に開く選択面とホイールに届く() throws {
+        let model = ThemeModel()
+        let (host, cv) = try hostDSL(model)
         XCTAssertEqual(
             nextPickerList(cv)?.navigationItem.leftBarButtonItem?.tintColor, UIColor.brown,
             "前提: 選択面の取消は強調色"

@@ -119,6 +119,22 @@ final class KsBridgeThemeTests: XCTestCase {
         )
     }
 
+    /// 選択面の操作の文字は空文字も含めてそのまま写され、`nil` は未指定になる。
+    func test_setTheme_の選択面の操作の文字がそのままThemeへ写り_nilは未指定になる() {
+        let fixture = KsBridgeFixture.standard()
+
+        let theme = KsBridgeTheme()
+        theme.pickerCancelText = "やめる"
+        theme.pickerConfirmText = ""
+        fixture.bridge.setTheme(theme)
+        XCTAssertEqual(fixture.bridge.store.theme.pickerCancelText, "やめる")
+        XCTAssertEqual(fixture.bridge.store.theme.pickerConfirmText, "")
+
+        fixture.bridge.setTheme(KsBridgeTheme())
+        XCTAssertNil(fixture.bridge.store.theme.pickerCancelText)
+        XCTAssertNil(fixture.bridge.store.theme.pickerConfirmText)
+    }
+
     /// 選択面の 2 項目を `nil` にした DTO は Native 側でも未指定になる。
     func test_setTheme_の選択面の2項目のnilはTheme側の未指定になる() {
         let fixture = KsBridgeFixture.standard()

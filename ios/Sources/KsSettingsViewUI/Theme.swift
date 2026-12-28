@@ -13,7 +13,8 @@
 // - Header / Footer Font（`headerFont` / `footerFont`）および `headerHeight`
 // - `cellTitleFontSize`（`cellTitleFont` の pointSize を上書きする独立 `Double` フィールド）
 // - Section 装飾（`sectionMargin` / `sectionCornerRadius` / `sectionBorderWidth` / `sectionBorderColor`）
-// - 選択面のボタンの色（`pickerAccentTextColor` / `pickerConfirmButtonColor`）
+// - 選択面のボタンの色（`pickerAccentTextColor` / `pickerConfirmButtonColor`）と文字
+//   （`pickerCancelText` / `pickerConfirmText`）
 
 #if canImport(UIKit)
 import UIKit
@@ -186,6 +187,30 @@ public struct Theme: Equatable, @unchecked Sendable {
     /// と `CellStyle.accentColor` より優先する。未指定のときは、各選択面の既定の色の決め方のまま描く。
     public let pickerConfirmButtonColor: UIColor?
 
+    /// PickerCell・NumberPickerCell・TimePickerCell・DatePickerCell の選択面を、確定せずに閉じる
+    /// ボタン (取消) の文字。`nil` と空文字は未指定。
+    ///
+    /// アプリの表示言語が端末の言語と違うときなどに、アプリの文字へ替えるために使う。渡した文字を
+    /// そのまま 1 行で表示し、読み上げにも使うので、短い語を渡す。変えた文字は、次に開いた選択面から効く。
+    ///
+    /// iOS 26 以降で、PickerCell の選択面とホイールの上のツールバーの取消が記号 (✕) で描かれるときは、
+    /// 記号のまま変えず、渡した文字を読み上げにだけ使う (Info.plist の `UIDesignRequiresCompatibility`
+    /// を `true` にしたアプリの iOS 26 では文字で描かれるので、渡した文字を表示する)。カレンダーの
+    /// シートの取消は、どの OS でも渡した文字を表示する。
+    ///
+    /// 未指定のときは、システムの標準の取消のまま表示する。カレンダーのシートだけは、アプリの翻訳にある
+    /// `Cancel` の文字を使い、無ければ英語で表示する。
+    ///
+    /// 月・曜日・午前と午後の言語はこの項目では変わらず、端末の言語と地域に従う。「今日」のボタンの文字は
+    /// `DatePickerCell.todayText` で指定する。
+    public let pickerCancelText: String?
+    /// `pickerCancelText` と同じ選択面で、選んだ値を確定するボタン (完了) の文字。`nil` と空文字は未指定。
+    ///
+    /// iOS 26 以降で完了が記号 (✓) で描かれるときは、記号のまま変えず、渡した文字を読み上げにだけ使う。
+    /// 未指定のときのカレンダーのシートは、アプリの翻訳にある `Done` の文字を使い、無ければ英語で表示する。
+    /// 完了のボタンを持たない単一選択の PickerCell には効かない。ほかの扱いは `pickerCancelText` と同じ。
+    public let pickerConfirmText: String?
+
     /// 任意フィールドを指定して `Theme` を生成する。
     public init(
         separatorColor: UIColor = Theme.defaultSeparatorColor,
@@ -224,7 +249,9 @@ public struct Theme: Equatable, @unchecked Sendable {
         sectionBorderWidth: CGFloat? = nil,
         sectionBorderColor: UIColor? = nil,
         pickerAccentTextColor: UIColor? = nil,
-        pickerConfirmButtonColor: UIColor? = nil
+        pickerConfirmButtonColor: UIColor? = nil,
+        pickerCancelText: String? = nil,
+        pickerConfirmText: String? = nil
     ) {
         self.separatorColor = separatorColor
         self.backgroundColor = backgroundColor
@@ -263,6 +290,8 @@ public struct Theme: Equatable, @unchecked Sendable {
         self.sectionBorderColor = sectionBorderColor
         self.pickerAccentTextColor = pickerAccentTextColor
         self.pickerConfirmButtonColor = pickerConfirmButtonColor
+        self.pickerCancelText = pickerCancelText
+        self.pickerConfirmText = pickerConfirmText
     }
 
     // MARK: - Equatable 手動実装
@@ -305,6 +334,8 @@ public struct Theme: Equatable, @unchecked Sendable {
             && uiColorEqualOptional(lhs.sectionBorderColor, rhs.sectionBorderColor)
             && uiColorEqualOptional(lhs.pickerAccentTextColor, rhs.pickerAccentTextColor)
             && uiColorEqualOptional(lhs.pickerConfirmButtonColor, rhs.pickerConfirmButtonColor)
+            && lhs.pickerCancelText == rhs.pickerCancelText
+            && lhs.pickerConfirmText == rhs.pickerConfirmText
     }
 
     /// 折り返しの比率の等価判定。NaN どうしは等しいとみなす。
@@ -447,10 +478,12 @@ extension Theme {
     internal static let darkFooterTextColorValue = Theme.opaqueColor(0x8E8E93)
 }
 
-// MARK: - 選択面の完了ボタンの色の選び分け
+// MARK: - 選択面の取消・完了ボタンの描かれ方と色の選び分け
 
 extension Theme {
     /// 実行中のアプリで `.done` のバーボタンが塗りの丸と ✓ で描かれるか。
+    ///
+    /// `.cancel` のバーボタンも同じ条件で記号 (✕) になる。偽のときは、どちらも文字だけで描かれる。
     ///
     /// 実行中の OS のメジャーバージョンと、`Bundle.main` の Info.plist の
     /// `UIDesignRequiresCompatibility` から `drawsFilledConfirmButton(osMajorVersion:requiresCompatibility:)`

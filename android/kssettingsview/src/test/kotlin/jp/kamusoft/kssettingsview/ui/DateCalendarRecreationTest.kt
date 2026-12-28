@@ -11,7 +11,14 @@ import androidx.core.os.BundleCompat
 import androidx.compose.material3.DisplayMode
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.semantics.SemanticsActions
+import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.junit4.createEmptyComposeRule
+import androidx.compose.ui.test.onAllNodesWithText
+import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performSemanticsAction
+import androidx.compose.ui.text.TextLayoutResult
 import androidx.recyclerview.widget.RecyclerView
 import androidx.test.core.app.ApplicationProvider
 import jp.kamusoft.kssettingsview.R
@@ -33,6 +40,7 @@ import org.robolectric.RobolectricTestRunner
 import org.robolectric.Shadows.shadowOf
 import org.robolectric.android.controller.ActivityController
 import org.robolectric.annotation.Config
+import org.robolectric.annotation.GraphicsMode
 import org.robolectric.shadows.ShadowDialog
 import java.time.LocalDate
 
@@ -310,6 +318,111 @@ class DateCalendarRecreationTest {
         val restored = requireNotNull(shownDialog()) { "再生成後に選択面が提示されていない" }
         assertEquals("提示し直したカレンダーが新しい Theme の字の色でない", PICKER_TEXT_AFTER, restored.colors.actionText)
         assertEquals("強調色は字の色に引きずられない", THEME_ACCENT, restored.colors.accent)
+    }
+
+    /**
+     * 行のタップで開いたカレンダーも、再生成のあとに提示し直したカレンダーも、操作行に Theme の文字を描く。
+     *
+     * 提示し直した選択面は、組み直した View が受け取った Theme から文字を決め直す。
+     */
+    @Test
+    fun `操作行の文字は Theme の指定で描かれ 再生成後は提示し直した時点の Theme の文字になる`() {
+        val events = mutableListOf<String>()
+        HostActivity.hostTheme = Theme(pickerCancelText = "やめる", pickerConfirmText = "決める")
+        val ctrl = launch(rootOf(dateCell()))
+        openDialog(HostActivity.settingsViews.single())
+        composeRule.onNodeWithText("やめる").assertExists()
+        composeRule.onNodeWithText("決める").assertExists()
+
+        HostActivity.hostTheme = Theme(pickerCancelText = "Dismiss", pickerConfirmText = "Apply")
+        recreate(ctrl, rootOf(recordingCell(events)))
+
+        val restored = requireNotNull(shownDialog()) { "再生成後に選択面が提示されていない" }
+        composeRule.onAllNodesWithText("やめる").assertCountEquals(0)
+        composeRule.onNodeWithText("Dismiss").assertExists()
+        composeRule.onNodeWithText("Apply").performClick()
+        composeRule.waitForIdle()
+        awaitMainLooperCondition(diagnostics = { "受け取った通知: $events" }) { events.size == 2 }
+        drainMainLooperForUnchangedCheck()
+
+        assertFalse(restored.isShowing)
+        assertEquals(
+            "指定した文字の確定で、値と閉じ切りの通知がこの順に 1 回ずつ届く",
+            listOf("changed:$INITIAL_DATE", "completed:$INITIAL_DATE"),
+            events,
+        )
+    }
+
+    /** 指定した文字の取消は、値を届けずに選択面を閉じる。 */
+    @Test
+    fun `指定した文字の取消をタップすると通知せずに閉じる`() {
+        val events = mutableListOf<String>()
+        HostActivity.hostTheme = Theme(pickerCancelText = "やめる")
+        launch(rootOf(recordingCell(events)))
+        val dialog = openDialog(HostActivity.settingsViews.single())
+
+        composeRule.onNodeWithText("やめる").performClick()
+        composeRule.waitForIdle()
+        drainMainLooperForUnchangedCheck()
+
+        assertFalse(dialog.isShowing)
+        assertTrue("取消で通知された: $events", events.isEmpty())
+    }
+
+    /**
+     * 幅に収まらない文字を渡しても、操作行の文字は折り返さず 1 行で描く。
+     *
+     * 既定の描画モードは文字の幅を実際より小さく測り、折り返しが起きないので、実測のモードで描く。
+     */
+    @Test
+    @Config(qualifiers = "ja-w320dp-h640dp")
+    @GraphicsMode(GraphicsMode.Mode.NATIVE)
+    fun `幅に収まらない取消と確定の文字も 1 行で描く`() {
+        val cancelText = "Discard the changes and close"
+        val confirmText = "Use the selected date"
+        HostActivity.hostTheme = Theme(pickerCancelText = cancelText, pickerConfirmText = confirmText)
+        launch(rootOf(dateCell(todayText = "今日")))
+        openDialog(HostActivity.settingsViews.single())
+
+        listOf(cancelText, confirmText).forEach { text ->
+            assertEquals("「$text」が折り返された", 1, textLayoutOf(text).lineCount)
+        }
+    }
+
+    /** 空文字を渡した確定は OS の文字を出し、1 行に保つ指定を持たない。取消の指定にも影響されない。 */
+    @Test
+    fun `空文字を渡した確定の文字は折り返しの決まりを変えない`() {
+        HostActivity.hostTheme = Theme(pickerCancelText = "やめる", pickerConfirmText = "")
+
+        assertOnlySpecifiedIsSingleLine(specified = "やめる", standardId = android.R.string.ok)
+    }
+
+    /** 未指定の取消は OS の文字を出し、1 行に保つ指定を持たない。確定の指定にも影響されない。 */
+    @Test
+    fun `未指定の取消の文字は折り返しの決まりを変えない`() {
+        HostActivity.hostTheme = Theme(pickerConfirmText = "決める")
+
+        assertOnlySpecifiedIsSingleLine(specified = "決める", standardId = android.R.string.cancel)
+    }
+
+    /** カレンダーを開き、[specified] だけが 1 行に保たれ、[standardId] の OS の文字は折り返せることを確かめる。 */
+    private fun assertOnlySpecifiedIsSingleLine(specified: String, standardId: Int) {
+        launch(rootOf(dateCell()))
+        openDialog(HostActivity.settingsViews.single())
+
+        assertFalse("指定した文字が折り返しうる", textLayoutOf(specified).layoutInput.softWrap)
+        val standardText = ApplicationProvider.getApplicationContext<android.content.Context>().getString(standardId)
+        val standard = textLayoutOf(standardText).layoutInput
+        assertTrue("OS の文字が折り返さなくなった", standard.softWrap)
+        assertEquals("OS の文字の行数が制限された", Int.MAX_VALUE, standard.maxLines)
+    }
+
+    /** 表示中の選択面で [text] を描いているノードのレイアウト結果。 */
+    private fun textLayoutOf(text: String): TextLayoutResult {
+        val layouts = mutableListOf<TextLayoutResult>()
+        composeRule.onNodeWithText(text, useUnmergedTree = true)
+            .performSemanticsAction(SemanticsActions.GetTextLayoutResult) { it(layouts) }
+        return layouts.single()
     }
 
     @Test

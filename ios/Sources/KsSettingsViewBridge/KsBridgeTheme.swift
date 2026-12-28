@@ -119,6 +119,10 @@ public final class KsBridgeTheme: NSObject {
     @objc public var pickerAccentTextColor: NSNumber?
     /// 選択面の塗りで描かれる確定ボタンの塗りの色 (ARGB)
     @objc public var pickerConfirmButtonColor: NSNumber?
+    /// 選択面の取消の文字
+    @objc public var pickerCancelText: String?
+    /// 選択面の確定の文字
+    @objc public var pickerConfirmText: String?
 
     /// 全項目が未指定の DTO を生成する。
     @objc public override init() {
@@ -165,7 +169,9 @@ public final class KsBridgeTheme: NSObject {
             sectionBorderWidth: sectionBorderWidth.map { CGFloat($0.doubleValue) },
             sectionBorderColor: KsBridgeColor.uiColor(sectionBorderColor),
             pickerAccentTextColor: KsBridgeColor.uiColor(pickerAccentTextColor),
-            pickerConfirmButtonColor: KsBridgeColor.uiColor(pickerConfirmButtonColor)
+            pickerConfirmButtonColor: KsBridgeColor.uiColor(pickerConfirmButtonColor),
+            pickerCancelText: pickerCancelText,
+            pickerConfirmText: pickerConfirmText
         )
     }
 

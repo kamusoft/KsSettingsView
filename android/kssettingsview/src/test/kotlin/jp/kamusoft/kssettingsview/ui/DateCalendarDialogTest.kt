@@ -193,6 +193,22 @@ class DateCalendarDialogTest {
     }
 
     @Test
+    fun `操作の文字は Theme の指定を使い 未指定と空文字では OS の文字になる`() {
+        val osCancel = ctx.getString(android.R.string.cancel)
+        val osConfirm = ctx.getString(android.R.string.ok)
+        val expectations = listOf(
+            Theme() to (osCancel to osConfirm),
+            Theme(pickerCancelText = "", pickerConfirmText = "") to (osCancel to osConfirm),
+            Theme(pickerCancelText = "やめる") to ("やめる" to osConfirm),
+            Theme(pickerConfirmText = "決める") to (osCancel to "決める"),
+        )
+        for ((theme, labels) in expectations) {
+            val dialog = openDialog(dateCell(), theme = theme)
+            assertEquals(labels, dialog.cancelLabel to dialog.confirmLabel)
+        }
+    }
+
+    @Test
     fun `開いた時点の選択日と表示月は cell の日付になる`() {
         val dialog = openDialog(dateCell(date = LocalDate.of(2026, 8, 2)))
 

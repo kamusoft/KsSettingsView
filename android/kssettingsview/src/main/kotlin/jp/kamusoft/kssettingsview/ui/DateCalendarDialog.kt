@@ -186,6 +186,8 @@ internal data class DateCalendarDisplayState(
  * @param todayText 「今日」操作のラベル（`null` で操作自体を提示しない）
  * @param today 「今日」の取得元（端末タイムゾーンの今日）
  * @param colors 解決済みの色ロール
+ * @param cancelText 取消の文字の指定（`null` と空文字は OS の文字）
+ * @param confirmText 確定の文字の指定（`null` と空文字は OS の文字）
  * @param restoredState 構成変更をまたいで引き継ぐ表示状態（`null` なら [initialDate] から開く）
  * @param onConfirmed 確定 callback（確定操作でのみ発火する）
  */
@@ -198,9 +200,17 @@ internal class DateCalendarDialog(
     internal val todayText: String?,
     private val today: () -> LocalDate,
     internal val colors: PickerDialogColors,
+    private val cancelText: String?,
+    private val confirmText: String?,
     restoredState: DateCalendarDisplayState? = null,
     private val onConfirmed: (LocalDate) -> Unit,
 ) : ComponentDialog(hostContext.ksThemedContext()) {
+
+    /** 操作行の取消に表示する文字。 */
+    internal val cancelLabel: String = context.pickerActionText(cancelText, android.R.string.cancel)
+
+    /** 操作行の確定に表示する文字。 */
+    internal val confirmLabel: String = context.pickerActionText(confirmText, android.R.string.ok)
 
     /**
      * 確定した日付の控え。確定操作を通ったときだけ立てる。
@@ -376,7 +386,7 @@ internal class DateCalendarDialog(
             }
             Spacer(modifier = Modifier.weight(1f))
             TextButton(onClick = { cancel() }, colors = actionColors) {
-                Text(context.getString(android.R.string.cancel))
+                ActionLabel(cancelLabel, isSpecified = !cancelText.isNullOrEmpty())
             }
             TextButton(
                 onClick = { confirmSelection() },
@@ -384,9 +394,24 @@ internal class DateCalendarDialog(
                 enabled = state.selectedDateMillis != null,
                 colors = actionColors,
             ) {
-                Text(context.getString(android.R.string.ok))
+                ActionLabel(confirmLabel, isSpecified = !confirmText.isNullOrEmpty())
             }
         }
+    }
+
+    /**
+     * 取消と確定の文字。
+     *
+     * アプリが指定した文字（[isSpecified]）は、長くても操作行が高くならないように折り返さず 1 行で描く。
+     * OS の文字は折り返しを許す。幅が足りない端末で文字の途中が切れるのを避けるため。
+     */
+    @Composable
+    private fun ActionLabel(text: String, isSpecified: Boolean) {
+        Text(
+            text = text,
+            softWrap = !isSpecified,
+            maxLines = if (isSpecified) 1 else Int.MAX_VALUE,
+        )
     }
 
     /**
