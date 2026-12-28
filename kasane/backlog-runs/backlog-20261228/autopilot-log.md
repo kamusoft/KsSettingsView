@@ -47,5 +47,5 @@
 - 2026-12-28 ios-customcell-content-inserted-view-not-drawn [決定] 級を S にする (doc コメントとテストだけ) — 根拠: ksn-core の級の基準 / 覆すコスト: 低 / 記録: exploration.md の「変更級の推奨」
 - 2026-12-28 ios-customcell-content-inserted-view-not-drawn [観測] 担当が検出力を確かめる改変を一括置換で作り、`if` / `else` のテストの片側に置換が当たっていないのに気づかず、「3 件とも外すと 3 件が失敗」と証跡に書いた。review-001 が Major で見つけた。改変の diff を目で見て、意図した箇所がすべて変わったと確かめてから結果を書けば防げた — 根拠: 完了報告 / 覆すコスト: — / 記録: review-001.md
 - 2026-12-28 ios-customcell-content-inserted-view-not-drawn [点検] 所要 21 分 (最長のワーカー: ksn-reviewer 4 分) — 根拠: 完了報告 / 覆すコスト: — / 記録: —
-- 2026-12-28 picker-action-text-override [点検] 統合確認 OK cf84148 (3 分 10 秒) — 根拠: — / 覆すコスト: 低 / 記録: —
+- 2026-12-28 picker-action-text-override [点検] 統合確認 OK cf84148 (2 分 34 秒) — 根拠: — / 覆すコスト: 低 / 記録: —
 - 2026-12-28 picker-action-text-override [起動] 蒸留担当を起動 — 根拠: — / 覆すコスト: — / 記録: —
