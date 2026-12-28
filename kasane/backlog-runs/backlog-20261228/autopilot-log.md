@@ -49,3 +49,7 @@
 - 2026-12-28 ios-customcell-content-inserted-view-not-drawn [点検] 所要 21 分 (最長のワーカー: ksn-reviewer 4 分) — 根拠: 完了報告 / 覆すコスト: — / 記録: —
 - 2026-12-28 picker-action-text-override [点検] 統合確認 OK cf84148 (2 分 34 秒) — 根拠: — / 覆すコスト: 低 / 記録: —
 - 2026-12-28 picker-action-text-override [起動] 蒸留担当を起動 — 根拠: — / 覆すコスト: — / 記録: —
+- 2026-12-28 picker-action-text-override [決定] core/ADR-0040 (選択面の取消と確定の文字は Theme だけでアプリに指定させ、OS が記号で描く操作は記号のまま読み上げに使う) を自動承認した — 根拠: 委任状の自動承認 / 覆すコスト: 高 (公開 API・ADR) / 記録: core/ADR-0040・蒸留コミット 3a2a602
+- 2026-12-28 picker-action-text-override [見送り] iOS のボタンの作り分け・空文字を未指定とみなす時点・開いている選択面の扱い・Android のカレンダー型の折り返しは ADR にせず concepts に残した。`handbook/cross/test-execution.md` の描画モードの表への文字の折り返しの 1 行、`style-resolution.md` (散文 14,779 字) の分割、取消の呼び名の揺れは提案だけ — 根拠: 蒸留報告 / 覆すコスト: 低 / 記録: 蒸留コミット 3a2a602
+- 2026-12-28 picker-action-text-override [観測] 昇格待ちの教訓: `worker-scratch-dir-shared-across-workers` (process、count 3 で閾値に達した) — 根拠: 蒸留報告 / 覆すコスト: — / 記録: `kasane/lessons/inbox/`
+- 2026-12-28 picker-action-text-override [申し送り] 宛先 —: `skills/` と README に 2 つの項目がまだ無い (docs-refresh、オーナーの依頼待ち) — 根拠: 蒸留報告 / 覆すコスト: 低 / 記録: 蒸留コミット 3a2a602
