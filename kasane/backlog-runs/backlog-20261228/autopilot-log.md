@@ -55,3 +55,5 @@
 - 2026-12-28 picker-action-text-override [申し送り] 宛先 —: `skills/` と README に 2 つの項目がまだ無い (docs-refresh、オーナーの依頼待ち) — 根拠: 蒸留報告 / 覆すコスト: 低 / 記録: 蒸留コミット 3a2a602
 - 2026-12-28 ios-customcell-content-inserted-view-not-drawn [点検] 統合確認 OK 8956d7f (2 分 53 秒) — 根拠: — / 覆すコスト: 低 / 記録: —
 - 2026-12-28 ios-customcell-content-inserted-view-not-drawn [起動] 蒸留担当を起動 — 根拠: — / 覆すコスト: — / 記録: —
+- 2026-12-28 ios-customcell-content-inserted-view-not-drawn [見送り] ADR は起票しない (OS の挙動の避け方の案内で、設計の選択を拘束しない)。初見可読性レビューは免除の条件に当たると判断して行っていない — 根拠: 蒸留報告 / 覆すコスト: 低 / 記録: 蒸留コミット 1e54220
+- 2026-12-28 ios-customcell-content-inserted-view-not-drawn [申し送り] 宛先 —: 避け方の案内は `skills/` と README にまだ無い (docs-refresh、オーナーの依頼待ち) — 根拠: 蒸留報告 / 覆すコスト: 低 / 記録: 蒸留コミット 1e54220
