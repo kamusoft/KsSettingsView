@@ -19,7 +19,7 @@ timestamp: 2026-08-02
 | | Android | iOS |
 |---|---|---|
 | 器 | ボトムシート (`NumberSelectionSheet`、Material `BottomSheetDialog`。[android/ADR-0007](../../../decisions/android/0007-numberpickercell-bottom-sheet-custom-wheel.md)) + スナップ式ホイール (`KsWheelView`) | 埋め込み `UIPickerView` を `inputView` 経由でキーボード位置にスライドアップ表示 (`NumberPickerCellView`。移植元 AiForms の SettingsView と同じ埋め込み方式) |
-| ヘッダー | ドラッグハンドル + 「キャンセル (テキストボタン) / タイトル / OK (強調色で塗ったボタン)」(ラベル文言は OS リソース — 後述)。意匠は `PickerSelectionSheet` ([android/ADR-0005](../../../decisions/android/0005-pickercell-selection-ui-bottom-sheet.md)) と共有 | 入力ツールバー (Cancel / タイトル / Done) |
+| ヘッダー | ドラッグハンドル + 「キャンセル (テキストボタン) / タイトル / OK (強調色で塗ったボタン)」(ラベルの文言は後述)。意匠は `PickerSelectionSheet` ([android/ADR-0005](../../../decisions/android/0005-pickercell-selection-ui-bottom-sheet.md)) と共有 | 入力ツールバー (Cancel / タイトル / Done) |
 | 非確定の閉じ方 | キャンセル・外側タップ・Back・ハンドル / ヘッダー起点の下スワイプ (候補領域 = ホイール面からの下スワイプでは閉じず候補が遷移する) | Cancel とキーボード標準の dismiss 操作 |
 
 Android のホイール (`KsWheelView`) は RecyclerView + LinearSnapHelper による自作部品で、**internal に留める** (公開 API ではない)。NumberPicker のほか、DatePicker の `Spinner` 3連ホイール ([android/ADR-0009](../../../decisions/android/0009-datepicker-spinner-bottom-sheet-triple-wheel.md)) と TimePicker の時・分ホイール ([android/ADR-0018](../../../decisions/android/0018-timepickercell-bottom-sheet-wheel-unification.md)) でも共用する内部部品であり、部品の詳細は android/ADR-0007 とコード・テストを正とする。
@@ -39,9 +39,11 @@ Android のホイール (`KsWheelView`) は RecyclerView + LinearSnapHelper に�
 
 | 観点 | Android | iOS |
 |---|---|---|
-| 操作ラベル | OS の公開文字列リソース (`android.R.string.ok` / `android.R.string.cancel`) を使い OS ローカライズに追従する (自前文字列を同梱しない) | Cancel / Done。Android とは文言が揃わない |
+| 操作ラベル (Theme で指定しないとき) | OS の公開文字列リソース (`android.R.string.ok` / `android.R.string.cancel`) を使い OS ローカライズに追従する (自前文字列を同梱しない) | OS の標準の取消と完了 (iOS 26 以降は記号の場合がある)。Android とは文言が揃わない |
 | 選択中候補の更新 (スナップ静止の意味論) | 論理上の選択中候補の更新は、ホイールが候補位置に静止 (スナップ) した時点でのみ行う。ドラッグ・慣性移動・SnapHelper の補正スクロール中は直前の選択中候補を維持し、移動中に確定した場合は直前にスナップ静止した候補を採用する (視覚上の中央行が移動中に流れても、確定が採用するのは論理上の選択中) | `UIPickerView` 標準の選択遷移に従う |
 | アクセシビリティ | ホイールはスピナー相当のコントロールとして、選択中候補の表示文字列 (unit 適用後) を公開し、前候補・次候補へのアクセシビリティアクションで選択中を変更できる (端の候補ではその方向のアクションを提供しない) | `UIPickerView` 標準の公開に従う |
+
+操作ラベルは両プラットフォームとも `Theme.pickerCancelText` (取消) / `Theme.pickerConfirmText` (確定) でアプリの文字に替えられる。iOS が記号で描くときは記号のままで、指定した文字は読み上げの名前になる ([スタイルの所有と実効値解決](../styling/style-resolution.md#選択面の取消と確定の文字))。
 
 ## 契約外の防御挙動
 
@@ -61,7 +63,7 @@ Android のホイール (`KsWheelView`) は RecyclerView + LinearSnapHelper に�
 
 | 部位 | Android | iOS (ツールバー) |
 |---|---|---|
-| 取消の字 (iOS 26 以降は記号の ✕) | `Theme.pickerAccentTextColor` → 3段解決 | `Theme.pickerAccentTextColor` をボタンに付ける。未指定ならツールバー全体の tint のまま |
+| 取消の字 (iOS で記号の ✕ に描かれるときはその色) | `Theme.pickerAccentTextColor` → 3段解決 | `Theme.pickerAccentTextColor` をボタンに付ける。未指定ならツールバー全体の tint のまま |
 | 確定 | 塗り: `Theme.pickerConfirmButtonColor` → 3段解決。塗りに載る字: `Theme.pickerConfirmButtonTextColor` → `Theme.backgroundColor` | 塗り丸 + ✓ で描かれるときは `Theme.pickerConfirmButtonColor`、字だけで描かれるときは `Theme.pickerAccentTextColor` (描かれ方は [スタイルの所有と実効値解決](../styling/style-resolution.md#選択面の字と確定ボタンの色) の表)。未指定ならツールバー全体の tint のまま |
 | ホイールで選択中の行の字 | `Theme.pickerAccentTextColor` → 3段解決 (中央の帯は3段解決のまま) | OS 既定のまま (項目は効かない) |
 

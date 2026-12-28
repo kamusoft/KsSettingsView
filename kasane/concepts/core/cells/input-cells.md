@@ -53,6 +53,8 @@ TimePicker / DatePicker の自動 `valueText` と選択面は、OS が管理す�
 
 Picker / NumberPicker / TimePicker / DatePicker の選択面 (iOS / Android とも) の取消・確定などの字と確定ボタンの色は、Cell の `accentColor` ではなく `Theme` の項目 (`pickerAccentTextColor` / `pickerConfirmButtonColor`、Android だけ `pickerConfirmButtonTextColor`) で指定する。Cell 単位の `accentColor` や `CellStyle` に対応する項目は無く、Theme の項目を指定すれば Cell の `accentColor` と `CellStyle.accentColor` より先に効く。例外は Android の `DatePickerCell.androidButtonColor` で、`Spinner` 形式のヘッダーの取消の文字と確定の塗りでは Theme の項目より先に効く。選択の印・ホイールの帯などはアクセントの色のまま残る ([スタイルの所有と実効値解決](../styling/style-resolution.md#選択面の字と確定ボタンの色)、[core/ADR-0038](../../../decisions/core/0038-picker-surface-colors-theme-only.md))。
 
+同じ選択面の取消と確定の文字も、Cell ではなく `Theme` の項目 (`pickerCancelText` / `pickerConfirmText`) で指定する ([スタイルの所有と実効値解決](../styling/style-resolution.md#選択面の取消と確定の文字)、[core/ADR-0040](../../../decisions/core/0040-picker-action-text-theme-only.md))。
+
 ## PickerCell の object 候補と書き戻し
 
 候補のモデルは `PickerItem` 値型 (text + subText) の列で、object の世界は API の縁で受ける ([core/ADR-0029](../../../decisions/core/0029-pickercell-item-model-with-generic-edge-projection.md)):
