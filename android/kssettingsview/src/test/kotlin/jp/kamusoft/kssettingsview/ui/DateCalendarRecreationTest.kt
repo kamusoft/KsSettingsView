@@ -389,16 +389,30 @@ class DateCalendarRecreationTest {
         }
     }
 
-    /** 指定の無い操作 (未指定と空文字) は OS の文字を出し、1 行に保つ指定を持たない。もう片方の指定にも影響されない。 */
+    /** 空文字を渡した確定は OS の文字を出し、1 行に保つ指定を持たない。取消の指定にも影響されない。 */
     @Test
-    fun `指定の無い操作の文字は折り返しの決まりを変えない`() {
-        val context = ApplicationProvider.getApplicationContext<android.content.Context>()
+    fun `空文字を渡した確定の文字は折り返しの決まりを変えない`() {
         HostActivity.hostTheme = Theme(pickerCancelText = "やめる", pickerConfirmText = "")
+
+        assertOnlySpecifiedIsSingleLine(specified = "やめる", standardId = android.R.string.ok)
+    }
+
+    /** 未指定の取消は OS の文字を出し、1 行に保つ指定を持たない。確定の指定にも影響されない。 */
+    @Test
+    fun `未指定の取消の文字は折り返しの決まりを変えない`() {
+        HostActivity.hostTheme = Theme(pickerConfirmText = "決める")
+
+        assertOnlySpecifiedIsSingleLine(specified = "決める", standardId = android.R.string.cancel)
+    }
+
+    /** カレンダーを開き、[specified] だけが 1 行に保たれ、[standardId] の OS の文字は折り返せることを確かめる。 */
+    private fun assertOnlySpecifiedIsSingleLine(specified: String, standardId: Int) {
         launch(rootOf(dateCell()))
         openDialog(HostActivity.settingsViews.single())
 
-        assertFalse("指定した文字が折り返しうる", textLayoutOf("やめる").layoutInput.softWrap)
-        val standard = textLayoutOf(context.getString(android.R.string.ok)).layoutInput
+        assertFalse("指定した文字が折り返しうる", textLayoutOf(specified).layoutInput.softWrap)
+        val standardText = ApplicationProvider.getApplicationContext<android.content.Context>().getString(standardId)
+        val standard = textLayoutOf(standardText).layoutInput
         assertTrue("OS の文字が折り返さなくなった", standard.softWrap)
         assertEquals("OS の文字の行数が制限された", Int.MAX_VALUE, standard.maxLines)
     }
