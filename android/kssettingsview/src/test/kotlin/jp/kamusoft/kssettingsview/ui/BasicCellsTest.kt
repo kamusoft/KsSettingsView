@@ -1511,6 +1511,27 @@ class BasicCellsTest {
     }
 
     @Test
+    fun `選択の印を持つ行は タップと値の更新で状態が変わるたびに 1 回だけ知らせる`() {
+        shadowOf(ctx.getSystemService(AccessibilityManager::class.java)).setEnabled(true)
+        for (row in checkableRows()) {
+            row.bind(false, true)
+            val recorder = StateChangeRecordingParent(ctx)
+            recorder.addView(row.root)
+
+            row.root.performClick()
+            assertEquals("${row.name}: タップ", listOf<View>(row.root), recorder.stateChangedSources)
+
+            recorder.stateChangedSources.clear()
+            row.bind(false, true)
+            assertEquals("${row.name}: 値の更新", listOf<View>(row.root), recorder.stateChangedSources)
+
+            recorder.stateChangedSources.clear()
+            row.bind(false, true)
+            assertEquals("${row.name}: 値が同じ更新", emptyList<View>(), recorder.stateChangedSources)
+        }
+    }
+
+    @Test
     fun `表示中の RadioCell の選択が移ると 両方の行が状態の変化を知らせる`() {
         shadowOf(ctx.getSystemService(AccessibilityManager::class.java)).setEnabled(true)
         fun cells(selected: String) = listOf("a", "b", "c").map {
