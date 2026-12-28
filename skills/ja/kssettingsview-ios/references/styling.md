@@ -67,6 +67,8 @@ KsSettingsView {
 | Section の Container | `sectionBorderColor` | `UIColor?` | `nil` |
 | 選択面 | `pickerAccentTextColor` | `UIColor?` | `nil` |
 | 選択面 | `pickerConfirmButtonColor` | `UIColor?` | `nil` |
+| 選択面 | `pickerCancelText` | `String?` | `nil` (下記参照) |
+| 選択面 | `pickerConfirmText` | `String?` | `nil` (下記参照) |
 
 `cellTitleFontSize` は独立したサイズで、解決された title font の pointSize を上書きする。`headerFontSize` / `footerFontSize` も Header / Footer に対して同じ働きをする。3 つとも正の値のときだけ適用される。
 
@@ -249,6 +251,48 @@ KsSettingsView {
 カレンダー型の完了は字だけで描かれ、`pickerAccentTextColor` が効く。複数選択の `PickerCell` とホイール型の完了は描き方を OS が決めるため、効くフィールドも OS で変わる。iOS 26 より前は字だけで描かれ、`pickerAccentTextColor` が効く。iOS 26 は塗り丸で描かれ、`pickerConfirmButtonColor` が効く。ただしアプリが Info.plist の `UIDesignRequiresCompatibility` を `true` にしていれば、完了は字だけに戻り `pickerAccentTextColor` が効く。iOS 27 以降はこの設定に関係なく塗り丸で描かれる。古い SDK でビルドしたアプリの iOS 26 は塗り丸の場合として扱うため、実際には字だけで描かれていても効くのは `pickerConfirmButtonColor` になる。塗り丸の中の ✓ の色は OS が決める。どの OS でも色を付けたいときは、2 つとも指定する。
 
 この 2 つでは変わらない部位もある: 選択した候補のチェックマーク、カレンダーの選択日と今日の枠、ホイールで選択中の行の字。`Theme` を変えたときの新しい色は、そのあとに開いた選択面から反映されるものとして扱う。
+
+## 選択面の取消と完了の文字をアプリの表示言語に揃える
+
+アプリの中で表示言語を選べる場合は、`Theme.pickerCancelText` と `Theme.pickerConfirmText` にアプリの文字を渡すと、`PickerCell`・`NumberPickerCell`・`TimePickerCell`・`DatePickerCell` の選択面の文字を揃えられる。上の 2 つの色と同じく、持っているのは `Theme` だけである。例の `appLanguageBundle` は、アプリで選ばれた言語の文字列を持つ bundle とする。
+
+```swift
+struct PreferencesScreen: View {
+    let appLanguageBundle: Bundle
+    @State private var fontSize = 14
+
+    var body: some View {
+        KsSettingsView {
+            ksSection("Preferences") {
+                NumberPickerCell(
+                    title: "Font size",
+                    min: 10,
+                    max: 30,
+                    step: 1,
+                    value: $fontSize,
+                    unit: "pt"
+                )
+            }
+        }
+        .theme(Theme(
+            pickerCancelText: appLanguageBundle.localizedString(forKey: "Cancel", value: nil, table: nil),
+            pickerConfirmText: appLanguageBundle.localizedString(forKey: "Done", value: nil, table: nil)
+        ))
+    }
+}
+```
+
+`nil` と空文字はどちらも未指定になる。渡した文字は加工せず 1 行で表示するので、短い語を渡す。
+
+| 選択面 | 未指定のとき | 指定したとき |
+|---|---|---|
+| `PickerCell` の一覧とホイールの上のツールバーで、完了が字だけで描かれるとき | OS の標準の取消と完了 | 指定した文字 |
+| `PickerCell` の一覧とホイールの上のツールバーで、完了が塗り丸で描かれるとき | OS の標準の記号 (✕ と ✓) | 記号のまま。指定した文字は VoiceOver の読み上げ名になる |
+| `DatePickerCell` のカレンダーのシート | アプリの翻訳にある `Cancel` / `Done` キー (`NSLocalizedString`) の文字。無ければ英語 | 指定した文字 |
+
+完了がどちらに描かれるかは上の色のレシピに書いた OS ごとの規則で決まり、取消も同じ規則に従う。古い SDK でビルドしたアプリは、iOS 26 で字が表示されていても記号の場合として扱うことがある。その場合、画面の字は OS の文字のままで、VoiceOver の読み上げ名だけが指定した文字になる。
+
+単一選択の `PickerCell` には完了が無いので、`pickerConfirmText` は効かない。変えた文字は、次に開いた選択面から効く。「今日」のボタン (`DatePickerCell.todayText` で指定する)、`EntryCell` のキーボードの完了、月・曜日・午前と午後の言語 (OS の言語と地域に従う) は、この 2 つでは変わらない。
 
 ## Section の区切り方を切り替える (Classic の罫線 / Modern の角丸 Container)
 

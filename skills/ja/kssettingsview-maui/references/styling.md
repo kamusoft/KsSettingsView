@@ -69,7 +69,7 @@
 
 | プロパティ | 効く所 | 持つ platform |
 |---|---|---|
-| `PickerAccentTextColor` | 選択面の地に直接載る字 — 取消 (iOS 26 以降の記号の ✕ を含む)・「今日」・字だけで描かれる完了 / OK。Android はさらに、ホイールで選択中の行の字と、カレンダーの年の一覧の「今年」の字 | iOS / Android |
+| `PickerAccentTextColor` | 選択面の地に直接載る字 — 取消 (記号の ✕ で描かれる場合を含む)・「今日」・字だけで描かれる完了 / OK。Android はさらに、ホイールで選択中の行の字と、カレンダーの年の一覧の「今年」の字 | iOS / Android |
 | `PickerConfirmButtonColor` | 塗りで描かれる確定ボタンの塗り — Android のシート型の OK と、iOS で塗り丸 + ✓ で描かれる完了 | iOS / Android |
 | `AndroidPickerConfirmButtonTextColor` | Android の塗りの確定ボタンに載る字。未指定なら画面の `BackgroundColor` の色 | Android だけ (iOS は無視する) |
 
@@ -80,6 +80,62 @@ iOS の完了は描き方を OS が決めるので、効くプロパティもそ
 Android では、`DatePickerCell.AndroidButtonColor` が `Wheels` 形式のヘッダーの取消の字と OK の塗りに限って 2 つのプロパティより先に効く。OK の上の字・「今日」・ホイールの字・`Calendar` のダイアログには届かない。`Calendar` の年の一覧で今年が選択中の年でもあるときは、`PickerAccentTextColor` ではなく選択中の年の字の色で描かれる。
 
 `null` は未指定で、`AppThemeBinding` はほかの色プロパティと同じく使え、値を変えると、そのあとにユーザーが開く選択面から新しい色になる。
+
+## 選択面の取消と確定の文字をアプリの表示言語に合わせる
+
+`PickerCell`・`NumberPickerCell`・`TimePickerCell`・`DatePickerCell` の選択面の取消と確定 (iOS の完了) の文字は、`SettingsView` の `PickerCancelText` / `PickerConfirmText` で指定する。Cell 単位の指定は無い。アプリの中で表示言語を選べる場合は、アプリの文字をバインドして、言語を切り替えたときに値を差し替える。
+
+```xml
+<ks:SettingsView PickerCancelText="{Binding CancelText}"
+                 PickerConfirmText="{Binding ConfirmText}">
+  <ks:Section HeaderText="General">
+    <ks:PickerCell Title="Theme"
+                   SelectionMode="Multiple"
+                   ItemsSource="{Binding Themes}"
+                   SelectedIndices="{Binding ThemeSelection}"
+                   PageTitle="Select themes" />
+  </ks:Section>
+</ks:SettingsView>
+```
+
+```csharp
+using System.ComponentModel;
+
+public class SettingsViewModel : INotifyPropertyChanged
+{
+    public event PropertyChangedEventHandler? PropertyChanged;
+
+    public string CancelText { get; private set; } = "Cancel";
+
+    public string ConfirmText { get; private set; } = "Done";
+
+    public void UseJapanese()
+    {
+        CancelText = "取消";
+        ConfirmText = "完了";
+        PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(CancelText)));
+        PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(ConfirmText)));
+    }
+
+    public IList<string> Themes { get; } = ["Light", "Dark"];
+
+    public IList<int> ThemeSelection { get; set; } = [];
+}
+```
+
+- `null` (既定) と空文字は指定なしで、下の表の文字になる。
+- 渡した文字は翻訳も加工もされず 1 行で表示され、読み上げにも使われる。長い文字の表示は保証されないので、短い語を渡す。
+- 値を変えると、そのあとに開く選択面から新しい文字になる。
+- 確定の操作を持たない単一選択の `PickerCell` には `PickerConfirmText` が効かない。
+- 月・曜日・午前と午後の言語は変わらず、OS の言語と地域に従う。「今日」の文字は `DatePickerCell.TodayText` で指定する。
+
+| 選択面 | 指定しないときの文字 |
+|---|---|
+| Android | OS の取消と OK の文字 |
+| iOS の `PickerCell` の一覧、ホイール型 (`NumberPickerCell`・`TimePickerCell`・`Wheels` 形式の `DatePickerCell`) | OS の標準の取消と完了 (記号の場合がある) |
+| iOS の `Calendar` 形式の `DatePickerCell` | アプリの翻訳にある `Cancel` / `Done` の文字。無ければ英語 |
+
+iOS 26 以降で取消と完了が記号 (✕ と ✓) で描かれるときは、記号のまま変わらず、指定した文字は読み上げ (VoiceOver) にだけ使われる。`Calendar` 形式の `DatePickerCell` は文字で描かれる。
 
 ## ライト / ダーク外観に追随させる
 
@@ -138,6 +194,7 @@ Cell に載る他の色も書き方は同じ — `CellBase` のテキスト系�
 |---|---|
 | 色・挙動 | `SeparatorColor`、`SelectedColor`、`CellBackgroundColor`、`CellAccentColor`、`DisabledTextColor`、`CellPlaceholderColor`、`ScrollIndicatorVisible`、`RowHeight`、`HasUnevenRows` |
 | 選択面の色 | `PickerAccentTextColor`、`PickerConfirmButtonColor`、`AndroidPickerConfirmButtonTextColor` |
+| 選択面の文字 | `PickerCancelText`、`PickerConfirmText` |
 | Header 書式 | `HeaderTextColor`、`HeaderBackgroundColor`、`HeaderFontFamily`、`HeaderFontSize`、`HeaderFontAttributes`、`HeaderHeight` |
 | Footer 書式 | `FooterTextColor`、`FooterBackgroundColor`、`FooterFontFamily`、`FooterFontSize`、`FooterFontAttributes` |
 | Cell タイトル既定 | `CellTitleColor`、`CellTitleFontFamily`、`CellTitleFontSize`、`CellTitleFontAttributes` |

@@ -50,6 +50,15 @@ internal class KsSettingsListAdapter :
     val hasCommittedLatestSubmission: Boolean
         get() = submittedGeneration > 0 && committedGeneration == submittedGeneration
 
+    /**
+     * 内容更新の通知をまだ発行していない、表示中の Cell の id。
+     *
+     * commit される前に次の提出が来た提出は捨てられ、commit callback も呼ばれない。提出ごとに対象を
+     * 持つと捨てられた分の通知が失われるため、対象をここへためておき、commit に至った提出が
+     * まとめて通知する。
+     */
+    private val pendingContentCellIds: MutableSet<String> = HashSet()
+
     /** 提出した一覧の commit が済むたびに呼ばれる (commit を待つ処理の再開に使う)。 */
     var onListCommitted: (() -> Unit)? = null
 
@@ -118,43 +127,75 @@ internal class KsSettingsListAdapter :
      * 平坦リストを提出し、コミット完了後に [targetIds] の Cell 行へ内容更新通知を発行する。
      *
      * 複数の内容更新（例: RadioCell グループ連動で旧選択セルと新選択セルが同時に変化）は
-     * 1 回の `submitList` にまとめて反映する。`submitList` を内容更新ごとに連続して複数回呼ぶと、
-     * `AsyncListDiffer` が先行 `submitList` の完了コールバックを「最新世代ではない」として破棄し、
-     * 一部の `notifyItemChanged` が失われる（旧選択セルの ✓ が消えない＝複数 ✓ になる）。そこで
-     * 対象 id をまとめて受け取り、単一の `submitList` コミット後に対象 position 全てへ通知を発行する。
-     * iOS 側の `reconfigureItems([複数 cellID])` と同じ「複数セルの内容を一括 reconfigure」発想。
+     * 1 回の `submitList` にまとめて反映する。iOS 側の `reconfigureItems([複数 cellID])` と同じ
+     * 「複数セルの内容を一括 reconfigure」発想。別々の提出に分かれて続けて届いたときも、
+     * 通知は [pendingContentCellIds] を介して最後の提出の commit でまとめて発行される。
      */
     private fun submitListAndNotifyContent(newList: List<CellListItem>, targetIds: Set<String>) {
-        submitList(newList) {
-            if (targetIds.isEmpty()) return@submitList
-            // submitList のコミット完了後に position を解決して部分更新する。
-            for ((position, item) in currentList.withIndex()) {
-                if (item is CellListItem.CellRow && item.cell.id in targetIds) {
-                    notifyItemChanged(position, KsSettingsView.PAYLOAD_CONTENT)
-                }
-            }
-        }
+        submit(newList, targetIds, commitCallback = null)
     }
 
     override fun submitList(list: List<CellListItem>?) {
         submitList(list, null)
     }
 
+    override fun submitList(list: List<CellListItem>?, commitCallback: Runnable?) {
+        submit(list, contentTargetIds = emptySet(), commitCallback)
+    }
+
     /**
      * 一覧を提出する共通の入口。`submitList` の全経路はここを通る。
      *
-     * 提出のたびに世代を進め、commit callback で commit 済みの世代を記録する。呼び出し元の callback を
-     * 先に走らせてから記録するので、commit を待つ処理は呼び出し元の後処理 (内容更新の通知) の後に
+     * 提出のたびに世代を進め、commit callback で commit 済みの世代を記録する。ためてある内容更新の
+     * 通知と呼び出し元の callback を先に済ませてから記録するので、commit を待つ処理はそれらの後に
      * 再開する。提出そのものと反映の順序は変えない。
      */
-    override fun submitList(list: List<CellListItem>?, commitCallback: Runnable?) {
+    private fun submit(
+        list: List<CellListItem>?,
+        contentTargetIds: Set<String>,
+        commitCallback: Runnable?,
+    ) {
         val generation = ++submittedGeneration
+        collectPendingContent(list.orEmpty(), contentTargetIds)
         super.submitList(list) {
+            notifyPendingContent()
             commitCallback?.run()
             committedGeneration = max(committedGeneration, generation)
             onListCommitted?.invoke()
         }
     }
+
+    /**
+     * [newList] の commit で内容更新を通知する Cell を [pendingContentCellIds] へ足す。
+     *
+     * 対象は表示中の Cell に限る。新しく現れる行は挿入の構造通知で bind されるため、内容通知を
+     * 重ねない（android/ADR-0012）。
+     *
+     * 表示中なのに [newList] に無い Cell も足す。この提出が捨てられ、次の提出で同じ id の Cell が
+     * 戻ると、差分には削除も挿入も現れず、表示中の行が古い内容のまま残るためである。戻らなければ
+     * 通知先の行が無く、何も起きない。
+     */
+    private fun collectPendingContent(newList: List<CellListItem>, contentTargetIds: Set<String>) {
+        val displayedIds = cellIdsOf(currentList)
+        contentTargetIds.filterTo(pendingContentCellIds) { it in displayedIds }
+        val newIds = cellIdsOf(newList)
+        displayedIds.filterTo(pendingContentCellIds) { it !in newIds }
+    }
+
+    /** ためてある内容更新の通知を、commit 済みの並びで position を解決して発行する。 */
+    private fun notifyPendingContent() {
+        if (pendingContentCellIds.isEmpty()) return
+        val targetIds = pendingContentCellIds.toSet()
+        pendingContentCellIds.clear()
+        for ((position, item) in currentList.withIndex()) {
+            if (item is CellListItem.CellRow && item.cell.id in targetIds) {
+                notifyItemChanged(position, KsSettingsView.PAYLOAD_CONTENT)
+            }
+        }
+    }
+
+    private fun cellIdsOf(list: List<CellListItem>): Set<String> =
+        list.mapNotNullTo(HashSet()) { (it as? CellListItem.CellRow)?.cell?.id }
 
     override fun getItemViewType(position: Int): Int {
         return when (val item = getItem(position)) {

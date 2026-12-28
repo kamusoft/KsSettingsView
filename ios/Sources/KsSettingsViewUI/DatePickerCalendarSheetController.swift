@@ -30,6 +30,10 @@ internal final class DatePickerCalendarSheetController: UIViewController, UIAdap
     /// `Theme.pickerAccentTextColor`。指定時は取消・今日・完了の tint に使う。
     /// 未指定のときの今日には tint を付けない（システム既定のまま）。
     private let pickerAccentTextColor: UIColor?
+    /// `Theme.pickerCancelText`。`nil` と空文字は指定なし。
+    private let cancelText: String?
+    /// `Theme.pickerConfirmText`。`nil` と空文字は指定なし。
+    private let confirmText: String?
     private var locale: Locale
     private let onDone: (Date) -> Void
     private let onDismissed: (() -> Void)?
@@ -60,6 +64,8 @@ internal final class DatePickerCalendarSheetController: UIViewController, UIAdap
         todayText: String?,
         accentColor: UIColor?,
         pickerAccentTextColor: UIColor? = nil,
+        cancelText: String? = nil,
+        confirmText: String? = nil,
         locale: Locale = UserInterfaceLocale.current,
         onDone: @escaping (Date) -> Void,
         onDismissed: (() -> Void)? = nil,
@@ -72,6 +78,8 @@ internal final class DatePickerCalendarSheetController: UIViewController, UIAdap
         self.todayText = todayText
         self.accentColor = accentColor
         self.pickerAccentTextColor = pickerAccentTextColor
+        self.cancelText = cancelText
+        self.confirmText = confirmText
         self.locale = locale
         self.onDone = onDone
         self.onDismissed = onDismissed
@@ -131,13 +139,13 @@ internal final class DatePickerCalendarSheetController: UIViewController, UIAdap
             datePicker.tintColor = c
         }
 
-        // ボタンバー（下部）
+        // ボタンバー（下部）。取消・完了の文字は Theme の指定 → アプリの翻訳 → 英語。
         let cancelBtn = UIButton(type: .system)
-        cancelBtn.setTitle(NSLocalizedString("Cancel", comment: ""), for: .normal)
+        cancelBtn.setTitle(Self.actionTitle(cancelText, fallback: NSLocalizedString("Cancel", comment: "")), for: .normal)
         cancelBtn.addTarget(self, action: #selector(handleCancel), for: .touchUpInside)
 
         let doneBtn = UIButton(type: .system)
-        doneBtn.setTitle(NSLocalizedString("Done", comment: ""), for: .normal)
+        doneBtn.setTitle(Self.actionTitle(confirmText, fallback: NSLocalizedString("Done", comment: "")), for: .normal)
         doneBtn.titleLabel?.font = .preferredFont(forTextStyle: .headline)
         doneBtn.addTarget(self, action: #selector(handleDone), for: .touchUpInside)
 
@@ -191,6 +199,12 @@ internal final class DatePickerCalendarSheetController: UIViewController, UIAdap
             stack.trailingAnchor.constraint(equalTo: view.trailingAnchor),
             stack.bottomAnchor.constraint(lessThanOrEqualTo: view.safeAreaLayoutGuide.bottomAnchor),
         ])
+    }
+
+    /// 指定された文字を返す。指定が無い (`nil` か空文字) ときは `fallback` を返す。
+    private static func actionTitle(_ specified: String?, fallback: String) -> String {
+        guard let specified, !specified.isEmpty else { return fallback }
+        return specified
     }
 
     @objc private func handleCancel() {

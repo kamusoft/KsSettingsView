@@ -2,10 +2,15 @@ package jp.kamusoft.kssettingsview.ui
 
 import android.view.ContextThemeWrapper
 import android.view.View
+import android.view.accessibility.AccessibilityEvent
+import android.view.accessibility.AccessibilityManager
+import android.view.accessibility.AccessibilityNodeInfo
+import android.widget.CheckBox
 import android.widget.FrameLayout
 import com.google.android.material.R as MaterialR
 import android.widget.LinearLayout
 import android.widget.TextView
+import androidx.activity.ComponentActivity
 import androidx.appcompat.widget.AppCompatCheckBox
 import com.google.android.material.checkbox.MaterialCheckBox
 import androidx.appcompat.widget.AppCompatImageView
@@ -14,6 +19,9 @@ import com.google.android.material.materialswitch.MaterialSwitch
 import androidx.test.core.app.ApplicationProvider
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.toArgb
+import jp.kamusoft.kssettingsview.core.Section
+import jp.kamusoft.kssettingsview.core.SettingsRoot
+import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotEquals
@@ -22,7 +30,10 @@ import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.junit.runner.RunWith
+import org.robolectric.Robolectric
 import org.robolectric.RobolectricTestRunner
+import org.robolectric.Shadows.shadowOf
+import org.robolectric.android.controller.ActivityController
 import org.robolectric.annotation.Config
 
 /**
@@ -1368,5 +1379,205 @@ class BasicCellsTest {
             holder.views.contentRow.translationY,
             0.001f,
         )
+    }
+
+    // ============================================================================
+    // 選択の印を持つ Cell (CheckboxCell / RadioCell / SimpleCheckCell) の読み上げ
+    // ============================================================================
+
+    /** 選択の印を持つ Cell 1 種を、種別によらず同じ形で確かめるための入れ物。 */
+    private class CheckableRow(
+        val name: String,
+        val holder: CellViewHolder<*>,
+        val bind: (checked: Boolean, enabled: Boolean) -> Unit,
+    ) {
+        val root: android.view.ViewGroup get() = holder.itemView as android.view.ViewGroup
+    }
+
+    private fun checkableRows(): List<CheckableRow> {
+        val checkbox = CheckboxCellViewHolder.create(parent)
+        val radio = RadioCellViewHolder.create(parent)
+        val simple = SimpleCheckCellViewHolder.create(parent)
+        return listOf(
+            CheckableRow("CheckboxCell", checkbox) { checked, enabled ->
+                checkbox.bind(CheckboxCell(title = "X", isChecked = checked, isEnabled = enabled), Theme())
+            },
+            CheckableRow("RadioCell", radio) { checked, enabled ->
+                val selected = if (checked) "x" else "y"
+                radio.bind(
+                    RadioCell(
+                        title = "X",
+                        groupId = "g",
+                        value = "x",
+                        selectedValue = selected,
+                        isEnabled = enabled,
+                    ),
+                    Theme(),
+                )
+            },
+            CheckableRow("SimpleCheckCell", simple) { checked, enabled ->
+                simple.bind(SimpleCheckCell(title = "X", isChecked = checked, isEnabled = enabled), Theme())
+            },
+        )
+    }
+
+    private fun nodeInfoOf(view: View): AccessibilityNodeInfo {
+        val info = AccessibilityNodeInfo.obtain()
+        view.onInitializeAccessibilityNodeInfo(info)
+        return info
+    }
+
+    private fun checkMarkOf(row: CheckableRow): View =
+        checkNotNull(findSimpleCheck(row.root) ?: findCheckBox(row.root)) { "${row.name} に印が無い" }
+
+    @Test
+    fun `選択の印を持つ行は選択の状態を公開し 再利用しても前の状態を残さない`() {
+        for (row in checkableRows()) {
+            for (checked in listOf(true, false, true)) {
+                row.bind(checked, true)
+                val info = nodeInfoOf(row.root)
+                assertTrue("${row.name}: 行が checkable でない", info.isCheckable)
+                assertEquals("${row.name}: 行の状態が表示と違う", checked, info.isChecked)
+            }
+            row.holder.reset()
+            row.bind(false, true)
+            assertFalse("${row.name}: 再利用の前の状態が残っている", nodeInfoOf(row.root).isChecked)
+        }
+    }
+
+    @Test
+    fun `選択の印は固定の名前を持たず読み上げの対象から外れる`() {
+        for (row in checkableRows()) {
+            row.bind(false, true)
+            val mark = checkMarkOf(row)
+            assertNull("${row.name}: 印に名前が付いている", mark.contentDescription)
+            assertEquals(row.name, View.IMPORTANT_FOR_ACCESSIBILITY_NO, mark.importantForAccessibility)
+            // 行の文字は文字の View がそのまま読まれるので、行には名前を付けない。
+            assertNull("${row.name}: 行に名前が付いている", row.root.contentDescription)
+        }
+    }
+
+    @Test
+    fun `無効の行も選択の状態を公開する`() {
+        for (row in checkableRows()) {
+            row.bind(true, false)
+            val info = nodeInfoOf(row.root)
+            assertFalse("${row.name}: 行が無効として公開されていない", info.isEnabled)
+            assertTrue("${row.name}: 無効の行の状態が伝わらない", info.isCheckable && info.isChecked)
+            // 操作できない行は、対象に含めると明示しないと読み上げの対象から外れることがある。
+            assertEquals(row.name, View.IMPORTANT_FOR_ACCESSIBILITY_YES, row.root.importantForAccessibility)
+        }
+    }
+
+    @Test
+    fun `行をタップすると公開する状態とタップの出来事の状態が変わる`() {
+        for (row in checkableRows()) {
+            row.bind(false, true)
+            row.root.performClick()
+
+            assertTrue("${row.name}: 行の状態が変わっていない", nodeInfoOf(row.root).isChecked)
+            val event = AccessibilityEvent.obtain(AccessibilityEvent.TYPE_VIEW_CLICKED)
+            row.root.onInitializeAccessibilityEvent(event)
+            assertTrue("${row.name}: 出来事に状態が載っていない", event.isChecked)
+        }
+    }
+
+    @Test
+    fun `CheckboxCell の行はチェックボックスとして公開する`() {
+        val holder = CheckboxCellViewHolder.create(parent)
+        holder.bind(CheckboxCell(title = "X"), Theme())
+        assertEquals(CheckBox::class.java.name, nodeInfoOf(holder.itemView).className)
+    }
+
+    /** 実際の一覧に載せて確かめるテストが使う Activity。 */
+    private var host: ActivityController<ComponentActivity>? = null
+
+    @After
+    fun closeHost() {
+        host?.close()
+        host = null
+    }
+
+    /** 読み上げへ状態の変化を知らせた View を、届いた順に記録する親。 */
+    private class StateChangeRecordingParent(context: android.content.Context) : FrameLayout(context) {
+        val stateChangedSources = mutableListOf<View>()
+
+        override fun notifySubtreeAccessibilityStateChanged(child: View, source: View, changeType: Int) {
+            if (changeType and AccessibilityEvent.CONTENT_CHANGE_TYPE_STATE_DESCRIPTION != 0) {
+                stateChangedSources += source
+            }
+            super.notifySubtreeAccessibilityStateChanged(child, source, changeType)
+        }
+    }
+
+    @Test
+    fun `選択の印を持つ行は タップと値の更新で状態が変わるたびに 1 回だけ知らせる`() {
+        shadowOf(ctx.getSystemService(AccessibilityManager::class.java)).setEnabled(true)
+        for (row in checkableRows()) {
+            row.bind(false, true)
+            val recorder = StateChangeRecordingParent(ctx)
+            recorder.addView(row.root)
+
+            row.root.performClick()
+            assertEquals("${row.name}: タップ", listOf<View>(row.root), recorder.stateChangedSources)
+
+            recorder.stateChangedSources.clear()
+            row.bind(false, true)
+            assertEquals("${row.name}: 値の更新", listOf<View>(row.root), recorder.stateChangedSources)
+
+            recorder.stateChangedSources.clear()
+            row.bind(false, true)
+            assertEquals("${row.name}: 値が同じ更新", emptyList<View>(), recorder.stateChangedSources)
+        }
+    }
+
+    @Test
+    fun `表示中の RadioCell の選択が移ると 両方の行が状態の変化を知らせる`() {
+        shadowOf(ctx.getSystemService(AccessibilityManager::class.java)).setEnabled(true)
+        fun cells(selected: String) = listOf("a", "b", "c").map {
+            RadioCell(id = it, title = it, groupId = "g", value = it, selectedValue = selected)
+        }
+        val store = SettingsRootStore(
+            initialRoot = SettingsRoot(sections = listOf(Section(id = "s", cells = cells("a")))),
+        )
+        // Store の購読は window に載っている間だけ張られるため、Activity に載せて確かめる。
+        val activity = Robolectric.buildActivity(ComponentActivity::class.java).setup().also { host = it }.get()
+        val parent = StateChangeRecordingParent(activity)
+        val view = KsSettingsView(activity)
+        parent.addView(view)
+        activity.setContentView(parent)
+        view.bind(store)
+        fun layout() {
+            parent.measure(
+                View.MeasureSpec.makeMeasureSpec(1080, View.MeasureSpec.EXACTLY),
+                View.MeasureSpec.makeMeasureSpec(2000, View.MeasureSpec.EXACTLY),
+            )
+            parent.layout(0, 0, 1080, 2000)
+            idle()
+        }
+        fun rows(): List<View> {
+            val rv = view.internalRecyclerView()
+            return (0 until rv.childCount).map(rv::getChildAt)
+                .filter { rv.getChildViewHolder(it) is RadioCellViewHolder }
+        }
+        fun checkedStates() = rows().map { nodeInfoOf(it).isChecked }
+        awaitConvergence(view) { view.internalMainListAdapter().currentList.isNotEmpty() }
+        layout()
+        assertEquals(listOf(true, false, false), checkedStates())
+        val (rowA, rowB, _) = rows()
+        parent.stateChangedSources.clear()
+
+        store.replaceCells(cells("b").map { it.id to it })
+        awaitConvergence(view, extraDiagnostics = { "行の状態: ${checkedStates()}" }) {
+            layout()
+            checkedStates() == listOf(false, true, false)
+        }
+
+        assertEquals(
+            "選択の状態が変わった 2 行だけが知らせる",
+            setOf(rowA, rowB),
+            parent.stateChangedSources.toSet(),
+        )
+        assertEquals("同じ変化を重ねて知らせない", 2, parent.stateChangedSources.size)
     }
 }

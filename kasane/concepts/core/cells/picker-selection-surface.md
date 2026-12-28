@@ -63,7 +63,7 @@ timestamp: 2026-09-19
 | タップ時のハイライト | `Theme.selectedColor` |
 | 候補リストの縦スクロールバー | 選択面を開いた時点の `Theme.scrollIndicatorVisible` (既定 `true`)。表示中の選択面はその後の Theme 差し替えに追従せず、次に開いたときから新しい値に従う |
 | 選択印 (チェックマーク) | `PickerCell.accentColor` → `CellStyle.accentColor` → `Theme.cellAccentColor` の3段解決 |
-| 取消の字 (iOS 26 以降は記号の ✕) | `Theme.pickerAccentTextColor` → 選択印と同じ3段解決 |
+| 取消の字 (iOS で記号の ✕ に描かれるときはその色) | `Theme.pickerAccentTextColor` → 選択印と同じ3段解決 |
 | 確定 (複数選択だけ) | Android の塗りと、iOS で塗り丸 + ✓ で描かれる完了の塗りは `Theme.pickerConfirmButtonColor` → 3段解決。iOS で字だけで描かれる完了は `Theme.pickerAccentTextColor` → 3段解決 (iOS のどのバージョン・設定でどちらに描かれるかは [スタイルの所有と実効値解決](../styling/style-resolution.md#選択面の字と確定ボタンの色) の表) |
 | 確定の塗りに載る字 (Android だけ) | `Theme.pickerConfirmButtonTextColor` → `Theme.backgroundColor` |
 
@@ -75,12 +75,16 @@ timestamp: 2026-09-19
 
 体験の同質性より OS 慣習を優先した、合意済みの設計判断による差で、解消対象ではない:
 
-- **操作ラベル**: Android は OS の公開文字列リソース (`android.R.string.ok` / `android.R.string.cancel`) を使い OS ローカライズに追従する (自前文字列を同梱しない)。iOS の「完了」と文言は揃わない
+- **操作ラベル**: 指定が無いときの文字は、Android が OS の公開文字列リソース (`android.R.string.ok` / `android.R.string.cancel`)、iOS が OS の標準の取消と完了で、文言は揃わない (自前の文字列は同梱しない)。Theme の項目でアプリの文字に替えられる (下の「取消と確定の文字の指定」)
 - **ヘッダーの色 (Android)**: キャンセルの文字と確定 (OK) ボタンの塗りは解決済み強調色、塗りの上に載せる文字色は `Theme.backgroundColor` で描画する (輝度から白/黒を導出しない)。どれも Theme の選択面の項目で上書きできる (上表「スタイル継承」)
 - **ヘッダーの文字サイズ (Android)**: 候補行の実効タイトルサイズからタイトル = +1sp、キャンセル / OK = −1sp で導出し、Theme のフォントサイズ指定に追従する
 - **ナビゲーションバーの色 (iOS)**: Cancel / 完了ボタンは選択印と同一の解決済み強調色 (Theme の選択面の項目で上書きできる)、タイトルの文字色は実効タイトル色。バー背景は現在有効な appearance を引き継ぎ、タイトル文字色のみ差し替える — ページシート既定では背景が透過し、候補リストの実効セル背景色が透ける
 - **ナビゲーションバーの文字サイズ (iOS)**: システム既定を維持する (Android のようなサイズ導出は持ち込まない)
 - **記号ボタン描画 (iOS、観測結果)**: iOS 26 以降の描画では `.cancel` / `.done` システムアイテムが記号ボタン (✕ / 塗り丸 + ✓) としてレンダリングされ、iOS 26 より前と、互換の設定を有効にしたアプリの iOS 26 では字だけで描かれる。OS の描画観測で、契約ではない。tint は ✕ と完了の塗りに効き、✓ の色は OS が決める
+
+### 取消と確定の文字の指定
+
+取消と確定の文字は、両プラットフォームとも `Theme.pickerCancelText` / `Theme.pickerConfirmText` でアプリの文字に替えられる。iOS で記号ボタンに描かれるときは記号のままで、指定した文字は読み上げ (VoiceOver) の名前になる。単一選択は確定の操作を持たないので、`pickerConfirmText` は効かない。未指定のときの文字と、文字が効く時点は [スタイルの所有と実効値解決](../styling/style-resolution.md#選択面の取消と確定の文字) が持つ。
 
 ## 保証すること
 
@@ -111,3 +115,4 @@ timestamp: 2026-09-19
 - [core/ADR-0029](../../../decisions/core/0029-pickercell-item-model-with-generic-edge-projection.md) — 候補を PickerItem 列にし副表示を選択面へ追加した決定
 - [core/ADR-0034](../../../decisions/core/0034-picker-selection-completed-after-dismiss.md) — 確定して閉じ切った後を値付きの callback で知らせる決定
 - [core/ADR-0038](../../../decisions/core/0038-picker-surface-colors-theme-only.md) — 選択面だけで使う色を Theme だけに置き、Cell 固有のアクセントの色より優先させる決定
+- [core/ADR-0040](../../../decisions/core/0040-picker-action-text-theme-only.md) — 選択面の取消と確定の文字を Theme だけでアプリに指定させる決定

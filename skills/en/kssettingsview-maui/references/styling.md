@@ -69,7 +69,7 @@ The selection surfaces of `PickerCell`, `NumberPickerCell`, `TimePickerCell`, an
 
 | Property | Colors | Platforms |
 |---|---|---|
-| `PickerAccentTextColor` | Text drawn directly on the surface: Cancel (including the ✕ symbol on iOS 26 and later), Today, and a Done / OK drawn as text only. On Android also the text of the selected wheel row and "this year" in the calendar year list | iOS, Android |
+| `PickerAccentTextColor` | Text drawn directly on the surface: Cancel (including when it is drawn as the ✕ symbol), Today, and a Done / OK drawn as text only. On Android also the text of the selected wheel row and "this year" in the calendar year list | iOS, Android |
 | `PickerConfirmButtonColor` | The fill of a confirm button drawn as a filled shape: the Android sheet OK and the iOS Done drawn as a filled circle with a check | iOS, Android |
 | `AndroidPickerConfirmButtonTextColor` | The text on that filled Android confirm button; unset, it uses the screen's `BackgroundColor` | Android only (iOS ignores it) |
 
@@ -80,6 +80,62 @@ On iOS, the OS decides how Done is drawn, so which property applies depends on i
 On Android, `DatePickerCell.AndroidButtonColor` wins over both properties for the Cancel text and the OK fill in the header of the `Wheels` form only; it does not reach the text on OK, Today, the wheel text, or the `Calendar` dialog. In the `Calendar` year list, when this year is also the selected year, it is drawn in the selected-year text color instead of `PickerAccentTextColor`.
 
 `null` means unset, `AppThemeBinding` works as on the other color properties, and a change applies from the next surface the user opens.
+
+## Match the cancel and confirm text of selection surfaces to the app language
+
+Set the cancel and confirm (Done on iOS) text on the selection surfaces of `PickerCell`, `NumberPickerCell`, `TimePickerCell`, and `DatePickerCell` with `PickerCancelText` / `PickerConfirmText` on `SettingsView`. There is no per-Cell setting. If users can choose the display language inside your app, bind your own strings and replace the values when the language changes.
+
+```xml
+<ks:SettingsView PickerCancelText="{Binding CancelText}"
+                 PickerConfirmText="{Binding ConfirmText}">
+  <ks:Section HeaderText="General">
+    <ks:PickerCell Title="Theme"
+                   SelectionMode="Multiple"
+                   ItemsSource="{Binding Themes}"
+                   SelectedIndices="{Binding ThemeSelection}"
+                   PageTitle="Select themes" />
+  </ks:Section>
+</ks:SettingsView>
+```
+
+```csharp
+using System.ComponentModel;
+
+public class SettingsViewModel : INotifyPropertyChanged
+{
+    public event PropertyChangedEventHandler? PropertyChanged;
+
+    public string CancelText { get; private set; } = "Cancel";
+
+    public string ConfirmText { get; private set; } = "Done";
+
+    public void UseJapanese()
+    {
+        CancelText = "取消";
+        ConfirmText = "完了";
+        PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(CancelText)));
+        PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(ConfirmText)));
+    }
+
+    public IList<string> Themes { get; } = ["Light", "Dark"];
+
+    public IList<int> ThemeSelection { get; set; } = [];
+}
+```
+
+- `null` (the default) and the empty string mean unset, which gives the text in the table below.
+- The text you pass is shown as is on one line, without translation, and is also used by screen readers. Long text is not guaranteed to fit, so pass short words.
+- A changed value applies to selection surfaces opened afterwards.
+- `PickerConfirmText` has no effect on a single-selection `PickerCell`, which has no confirm action.
+- The language of months, weekdays, and AM/PM does not change; it follows the OS language and region. Set the "today" text with `DatePickerCell.TodayText`.
+
+| Selection surface | Text when unset |
+|---|---|
+| Android | The OS cancel and OK strings |
+| iOS `PickerCell` list and wheel surfaces (`NumberPickerCell`, `TimePickerCell`, `Wheels` `DatePickerCell`) | The OS standard Cancel and Done (possibly symbols) |
+| iOS `Calendar` `DatePickerCell` | The `Cancel` / `Done` strings in your app's localization, or English if there are none |
+
+On iOS 26 and later, when cancel and Done are drawn as symbols (✕ and ✓), they stay symbols and the text you set is used only for VoiceOver. The `Calendar` `DatePickerCell` draws text.
 
 ## Follow the light and dark appearance
 
@@ -138,6 +194,7 @@ The screen-wide defaults live on `SettingsView` and the per-cell overrides on `C
 |---|---|
 | Colors and behavior | `SeparatorColor`, `SelectedColor`, `CellBackgroundColor`, `CellAccentColor`, `DisabledTextColor`, `CellPlaceholderColor`, `ScrollIndicatorVisible`, `RowHeight`, `HasUnevenRows` |
 | Picker surface colors | `PickerAccentTextColor`, `PickerConfirmButtonColor`, `AndroidPickerConfirmButtonTextColor` |
+| Picker surface text | `PickerCancelText`, `PickerConfirmText` |
 | Header format | `HeaderTextColor`, `HeaderBackgroundColor`, `HeaderFontFamily`, `HeaderFontSize`, `HeaderFontAttributes`, `HeaderHeight` |
 | Footer format | `FooterTextColor`, `FooterBackgroundColor`, `FooterFontFamily`, `FooterFontSize`, `FooterFontAttributes` |
 | Cell title defaults | `CellTitleColor`, `CellTitleFontFamily`, `CellTitleFontSize`, `CellTitleFontAttributes` |

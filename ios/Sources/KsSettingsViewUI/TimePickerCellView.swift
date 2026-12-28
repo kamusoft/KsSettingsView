@@ -111,6 +111,8 @@ internal final class TimePickerCellView: KsListCellBase, @MainActor KsCellRender
             accentColor: cell.accentColor,
             pickerAccentTextColor: theme.pickerAccentTextColor,
             pickerConfirmButtonColor: theme.pickerConfirmButtonColor,
+            cancelText: theme.pickerCancelText,
+            confirmText: theme.pickerConfirmText,
             cancelTarget: self,
             cancelAction: #selector(handleCancel),
             doneTarget: self,

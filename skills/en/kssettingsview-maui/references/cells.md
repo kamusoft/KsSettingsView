@@ -90,6 +90,8 @@ Cells that share a `GroupId` form one selection. Each cell carries its own `Valu
 </ks:Section>
 ```
 
+On Android, the selection state of `CheckboxCell`, `SimpleCheckCell`, and `RadioCell` is announced to TalkBack and other accessibility services by the row, not by the mark at its end. Only a `CheckboxCell` row has the checkbox role.
+
 ## Edit text in a cell
 
 `EntryCell` turns the cell itself into the editor, so `ValueText` is not a separate display slot here: it is the edited string, and it is two-way by default. From C#, write the type as `KsSettingsView.EntryCell` or through a using alias - the bare name collides with the MAUI type of the same name ([SKILL.md](../SKILL.md)).
@@ -242,6 +244,8 @@ The picker and an automatically generated `ValueText` use the same display local
 `PickerCell`, `NumberPickerCell`, `TimePickerCell`, and `DatePickerCell` write back only when the user confirms: the Done button on iOS, the OK button on Android, or the tap on a candidate row in a single-selection `PickerCell`. Cancelling, tapping outside, going Back, and swiping a sheet away throw the work in progress away and leave the bound property as it was - a multiple-selection `PickerCell` holds its working set the same way and does not touch `SelectedIndices` until the confirmation. Only `PickerCell` exposes a completion command, and it runs after the selection surface has finished closing - `SelectedCommand`, above. `NumberPickerCell`, `TimePickerCell`, and `DatePickerCell` have no corresponding MAUI completion command.
 
 The cancel / confirm text and the confirm button of the selection surfaces can be colored separately from the cell's `AccentColor`, with the `SettingsView` properties `PickerAccentTextColor`, `PickerConfirmButtonColor`, and `AndroidPickerConfirmButtonTextColor` (the last one only on Android); see [styling.md](styling.md) for which part each one colors, the colors used while they are unset, and how the two platforms differ.
+
+The cancel and confirm text can also be set to match your app's display language, with `PickerCancelText` and `PickerConfirmText` on `SettingsView`. On iOS 26 and later, when they are drawn as symbols (✕ and ✓), they stay symbols and your text is used for VoiceOver ([styling.md](styling.md#match-the-cancel-and-confirm-text-of-selection-surfaces-to-the-app-language)).
 
 All four also carry `ValueText`. Leave it unset and the cell shows the current selection on its own; set it and your string is shown instead.
 

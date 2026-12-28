@@ -804,6 +804,71 @@ final class UnifyCellCommonFieldsTests: XCTestCase {
         )
     }
 
+    // MARK: - アニメーションの中での描画
+
+    /// 回転などのアニメーションの中で描かれた行も、外で描かれた行と同じ高さと配置になる。
+    ///
+    /// description・icon・Cell 級アクセサリを 1 つずつ、出す向きと隠す向きの両方で確かめる。
+    func test_アニメーションの中で表示を切り替えても行の形は変わらない() {
+        struct Content {
+            var description: String?
+            var icon: KsImage?
+            var accessorySize: CGFloat?
+        }
+        let filled: [(name: String, content: Content)] = [
+            ("description", Content(description: String(repeating: "説明文です。", count: 20))),
+            ("icon", Content(icon: .systemName("bell"))),
+            ("アクセサリ", Content(accessorySize: 80)),
+        ]
+        let theme = Theme(cellIconSize: 80)
+
+        func render(_ cell: KsListCellBase, _ content: Content) {
+            let accessory = content.accessorySize.map { size -> UIView in
+                let view = UIView()
+                view.widthAnchor.constraint(equalToConstant: size).isActive = true
+                view.heightAnchor.constraint(equalToConstant: size).isActive = true
+                return view
+            }
+            applyCellBaseLayout(
+                cell, title: "通知", description: content.description, icon: content.icon, hintText: nil,
+                effective: EffectiveStyle(theme: theme, cellStyle: CellStyle()), theme: theme, isEnabled: true,
+                accessoryView: accessory
+            )
+        }
+        /// 自分で高さを決めさせ、行の高さと本文の列の位置を返す。
+        func measuredFrames(_ cell: KsListCellBase) -> [CGRect] {
+            cell.frame.size = cell.systemLayoutSizeFitting(
+                CGSize(width: 320, height: UIView.layoutFittingCompressedSize.height),
+                withHorizontalFittingPriority: .required,
+                verticalFittingPriority: .fittingSizeLevel
+            )
+            cell.layoutIfNeeded()
+            return [cell.bounds, cell.stackV.frame]
+        }
+
+        let window = UIWindow(frame: CGRect(x: 0, y: 0, width: 320, height: 640))
+        window.isHidden = false
+        defer { window.isHidden = true }
+        for (name, content) in filled {
+            for (direction, from, to) in [("出す", Content(), content), ("隠す", content, Content())] {
+                let expected = makeKsListCell()
+                render(expected, to)
+                let cell = makeKsListCell()
+                // 画面の上下のセーフエリアが行の余白に入らない位置に置く。
+                cell.frame.origin.y = 200
+                window.addSubview(cell)
+                render(cell, from)
+                _ = measuredFrames(cell)
+                var frames: [CGRect] = []
+                UIView.animate(withDuration: 0.3) {
+                    render(cell, to)
+                    frames = measuredFrames(cell)
+                }
+                XCTAssertEqual(frames, measuredFrames(expected), "\(name) を\(direction)")
+            }
+        }
+    }
+
     // MARK: - Helper
 
     /// hintLabel をテスト対象とする場合に使う `KsListCellBase` 派生の cell を生成する。

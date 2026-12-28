@@ -22,6 +22,7 @@ KsSettingsView is a UI library for building settings screens - the list-style sc
 | Express a change as a `SettingsRootDiff`, apply a diff or theme to the controller directly | [references/updates.md](references/updates.md) |
 | Scroll to a cell, a section, or either end from code; keep the scroll position when you recreate the UIKit host | [references/updates.md](references/updates.md) |
 | Colors, fonts, cell height, Classic / Modern list appearance, section boxes | [references/styling.md](references/styling.md) |
+| Match the Cancel and Done text of the selection surfaces to the app language | [references/styling.md](references/styling.md) |
 | Follow the light and dark appearance, with the built-in defaults, your own theme, or a color set on one cell | [references/styling.md](references/styling.md) |
 | Place the SwiftUI wrapper full-bleed or inside the parent container's safe area | [references/styling.md](references/styling.md) |
 | Section and screen headers / footers, including arbitrary SwiftUI in them | [references/styling.md](references/styling.md) |

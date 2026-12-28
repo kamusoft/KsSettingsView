@@ -519,6 +519,141 @@ final class PickerSelectionScreenTests: XCTestCase {
         XCTAssertEqual(before.navigationItem.leftBarButtonItem?.tintColor, UIColor.systemTeal, "開いていた選択面は変わらない")
     }
 
+    // MARK: - 取消と完了の文字 (Theme の 2 項目)
+
+    /// 描かれ方を指定して、複数選択の選択面を直接組み立てる。
+    private func makeMultiScreen(
+        theme: Theme,
+        drawsSymbolButtons: Bool,
+        onMultiDone: ((Set<Int>) -> Void)? = nil
+    ) -> PickerListViewController {
+        let vc = PickerListViewController(
+            items: [PickerItem(text: "A"), PickerItem(text: "B")],
+            selectionMode: .multiple,
+            selectedIndex: nil,
+            selectedIndices: [1],
+            maxSelectedNumber: 0,
+            navigationTitle: "通知",
+            theme: theme,
+            cellStyle: CellStyle(),
+            cellAccentColor: nil,
+            drawsSymbolButtons: drawsSymbolButtons,
+            onSingleDone: nil,
+            onMultiDone: onMultiDone
+        )
+        vc.loadViewIfNeeded()
+        return vc
+    }
+
+    func test_選択面_文字で描かれるときは指定した文字の項目になり_太さの種類は標準の項目に合わせる() throws {
+        let theme = Theme(pickerCancelText: "やめる", pickerConfirmText: "決める")
+        let vc = makeMultiScreen(theme: theme, drawsSymbolButtons: false)
+
+        let cancel = try XCTUnwrap(vc.navigationItem.leftBarButtonItem)
+        let done = try XCTUnwrap(vc.navigationItem.rightBarButtonItem)
+        XCTAssertEqual(cancel.title, "やめる")
+        XCTAssertEqual(done.title, "決める")
+        XCTAssertEqual(cancel.style, .plain)
+        XCTAssertEqual(done.style, .done)
+    }
+
+    func test_選択面_記号で描かれるときは標準の項目のまま読み上げの名前だけが指定した文字になる() throws {
+        let theme = Theme(pickerCancelText: "やめる", pickerConfirmText: "決める")
+        let vc = makeMultiScreen(theme: theme, drawsSymbolButtons: true)
+
+        let cancel = try XCTUnwrap(vc.navigationItem.leftBarButtonItem)
+        let done = try XCTUnwrap(vc.navigationItem.rightBarButtonItem)
+        XCTAssertEqual(cancel.accessibilityLabel, "やめる")
+        XCTAssertEqual(done.accessibilityLabel, "決める")
+        XCTAssertNotEqual(cancel.title, "やめる", "記号を文字のボタンに替えない")
+        XCTAssertNotEqual(done.title, "決める", "記号を文字のボタンに替えない")
+    }
+
+    func test_選択面_文字の指定が無いか空文字なら標準の項目のまま() throws {
+        let standard = UIBarButtonItem(barButtonSystemItem: .cancel, target: nil, action: nil)
+        for theme in [Theme(), Theme(pickerCancelText: "", pickerConfirmText: "")] {
+            for drawsSymbol in [true, false] {
+                let vc = makeMultiScreen(theme: theme, drawsSymbolButtons: drawsSymbol)
+                for item in [vc.navigationItem.leftBarButtonItem, vc.navigationItem.rightBarButtonItem] {
+                    let item = try XCTUnwrap(item)
+                    XCTAssertEqual(item.title, standard.title, "記号=\(drawsSymbol)")
+                    XCTAssertEqual(item.accessibilityLabel, standard.accessibilityLabel, "記号=\(drawsSymbol)")
+                }
+            }
+        }
+    }
+
+    func test_選択面_文字の片方だけを指定するともう片方は標準の項目のまま() throws {
+        let cancelOnly = makeMultiScreen(theme: Theme(pickerCancelText: "やめる"), drawsSymbolButtons: false)
+        XCTAssertEqual(cancelOnly.navigationItem.leftBarButtonItem?.title, "やめる")
+        XCTAssertNil(cancelOnly.navigationItem.rightBarButtonItem?.title)
+
+        let confirmOnly = makeMultiScreen(theme: Theme(pickerConfirmText: "決める"), drawsSymbolButtons: false)
+        XCTAssertNil(confirmOnly.navigationItem.leftBarButtonItem?.title)
+        XCTAssertEqual(confirmOnly.navigationItem.rightBarButtonItem?.title, "決める")
+    }
+
+    func test_選択面_文字を指定しても取消と完了の色は変わらない() throws {
+        for drawsSymbol in [true, false] {
+            let plain = makeMultiScreen(
+                theme: Theme(pickerAccentTextColor: .systemTeal, pickerConfirmButtonColor: .systemIndigo),
+                drawsSymbolButtons: drawsSymbol
+            )
+            let texted = makeMultiScreen(
+                theme: Theme(
+                    pickerAccentTextColor: .systemTeal,
+                    pickerConfirmButtonColor: .systemIndigo,
+                    pickerCancelText: "やめる",
+                    pickerConfirmText: "決める"
+                ),
+                drawsSymbolButtons: drawsSymbol
+            )
+            XCTAssertEqual(
+                texted.navigationItem.leftBarButtonItem?.tintColor, plain.navigationItem.leftBarButtonItem?.tintColor
+            )
+            XCTAssertEqual(
+                texted.navigationItem.rightBarButtonItem?.tintColor, plain.navigationItem.rightBarButtonItem?.tintColor
+            )
+            XCTAssertEqual(texted.navigationItem.leftBarButtonItem?.tintColor, UIColor.systemTeal)
+        }
+    }
+
+    func test_選択面_指定した文字の完了は確定を通知し取消は通知しない() throws {
+        for drawsSymbol in [true, false] {
+            var confirmed: [Set<Int>] = []
+            let vc = makeMultiScreen(
+                theme: Theme(pickerCancelText: "やめる", pickerConfirmText: "決める"),
+                drawsSymbolButtons: drawsSymbol,
+                onMultiDone: { confirmed.append($0) }
+            )
+            let cancel = try XCTUnwrap(vc.navigationItem.leftBarButtonItem)
+            _ = (cancel.target as? NSObject)?.perform(try XCTUnwrap(cancel.action), with: cancel)
+            XCTAssertEqual(confirmed, [], "記号=\(drawsSymbol): 取消では通知しない")
+
+            let done = try XCTUnwrap(vc.navigationItem.rightBarButtonItem)
+            _ = (done.target as? NSObject)?.perform(try XCTUnwrap(done.action), with: done)
+            XCTAssertEqual(confirmed, [[1]], "記号=\(drawsSymbol): 完了で 1 回だけ通知する")
+        }
+    }
+
+    func test_選択面_Cellから開いた選択面にThemeの文字が届き単一選択に完了は無い() throws {
+        let theme = Theme(pickerCancelText: "やめる", pickerConfirmText: "決める")
+        let multi = try makeScreenViaWiring(cell: multiCell(), theme: theme)
+        multi.loadViewIfNeeded()
+        XCTAssertEqual(actionText(multi.navigationItem.leftBarButtonItem), "やめる")
+        XCTAssertEqual(actionText(multi.navigationItem.rightBarButtonItem), "決める")
+
+        let single = try makeScreenViaWiring(cell: singleCell(), theme: theme)
+        single.loadViewIfNeeded()
+        XCTAssertEqual(actionText(single.navigationItem.leftBarButtonItem), "やめる")
+        XCTAssertNil(single.navigationItem.rightBarButtonItem)
+    }
+
+    /// 実行中の OS の描かれ方で、指定した文字が入る所 (文字の項目の表示か、記号の項目の読み上げの名前) を読む。
+    private func actionText(_ item: UIBarButtonItem?) -> String? {
+        return Theme.drawsFilledConfirmButton ? item?.accessibilityLabel : item?.title
+    }
+
     // MARK: - タイトル解決
 
     func test_選択面_pageTitleが指定されていればそれを表示する() throws {

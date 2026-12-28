@@ -39,16 +39,33 @@ timestamp: 2026-09-26
 
 ### 更新で現れる View の描画 (iOS)
 
-SwiftUI の `updateUIViewController` の中から `UIHostingConfiguration` を更新すると、その更新で新しく現れた View が、既定の遷移 (フェード) の出発点である不透明度 0 のまま進まず、場所だけを取って描かれないまま残ることがある。SwiftUI の DSL (`KsSettingsView`) で状態を変えて行を更新すると、この経路になる。
+SwiftUI の `updateUIViewController` の中から `UIHostingConfiguration` を更新すると、その更新で新しく現れた View が、既定の遷移 (フェード) の出発点である不透明度 0 のまま進まず、場所だけを取って描かれないまま残ることがある。SwiftUI の DSL (`KsSettingsView`) で状態を変えて行を更新すると、この経路になる。`withAnimation` の中で状態を変えても、変えなくても同じである。
 
 これは OS (SwiftUI) 側の挙動で、ライブラリを使わない `UICollectionView` の最小アプリでも、iOS 17.5・18.6・26.0・27.0 のシミュレータで同じになった。同じ最小アプリで、SwiftUI の更新の外 (UIKit) から更新したときは起きなかった。組み込みの Cell の矢印は UIKit の View なので、この影響を受けない。
 
 | 現れる View | いまの挙動 |
 |---|---|
 | `showArrow` を false から true に変えたときの矢印 | `CustomCellHostedContent` が矢印に `.transition(.identity)` を付けて遷移を無くしているため、描かれる (DSL を使う最小アプリで 4 つの OS で確認) |
-| content の中の `if` などで後から現れる、既定の遷移のままの View | 描かれずに残ることがある (DSL を使う最小アプリで 4 つの OS で再現)。ライブラリは手当てしていない |
+| content の中の `if` や `ForEach` で後から現れる、既定の遷移のままの View | 描かれずに残ることがある (DSL を使う最小アプリで、iOS 17.5・18.6・26.0・27.3 のシミュレータで再現)。ライブラリは手当てしていないので、利用者が下の書き方で避ける |
 
-content の側で、現れる View に `.transition(.identity)` を付けると避けられる見込みだが、CustomCell の content では確かめていない。
+#### content の側での避け方
+
+出し入れされる View そのものに `.transition(.identity)` を付けると、上の 4 つの OS のすべてで、現れるたびに描かれた。付けた View はすぐに現れ、フェードなどの演出は付かない。コード例は `CustomCell` の doc コメントにある。
+
+| content の書き方 | 付ける先 |
+|---|---|
+| `if` で出し入れする | `if` の直下の View。その内側の View だけに付けても効かない |
+| `if` / `else` で入れ替える | 両方の View。片方だけに付けると、付けていない側が残る |
+| `ForEach` に要素を足す | `ForEach` の要素の View |
+
+出し入れされる View を囲む `HStack` に付けても効かない。`.opacity` や `.scale` の遷移を明示した View も、既定の遷移と同じように残る。
+
+次の経路では、既定の遷移のままでも描かれた。
+
+- `SettingsRootStore` を UIKit から直接更新する
+- content の値は変えず、content の中の View が自分で状態 (`ObservableObject`) を監視して出し入れする
+
+確かめたのはシミュレータだけで、実機と iOS 16 では試していない。Section の Header / Footer に置いた SwiftUI の View で同じことが起きるかも分かっていない。
 
 ## 高さと style
 

@@ -49,6 +49,8 @@ import com.google.android.material.bottomsheet.BottomSheetDialog
  * @property itemSubTextColor 候補行の副表示の文字色
  * @property itemSubTextTypeface 候補行の副表示の Typeface
  * @property itemSubTextSizeSp 候補行の副表示の文字サイズ（sp）
+ * @property cancelText ヘッダーの取消ラベルの文字の指定（`null` と空文字は OS の文字）
+ * @property confirmText ヘッダーの確定ラベルの文字の指定（`null` と空文字は OS の文字）
  */
 internal data class PickerSheetStyle(
     @ColorInt val accentColor: Int,
@@ -65,6 +67,8 @@ internal data class PickerSheetStyle(
     @ColorInt val itemSubTextColor: Int,
     val itemSubTextTypeface: Typeface,
     val itemSubTextSizeSp: Float,
+    val cancelText: String?,
+    val confirmText: String?,
 ) {
     /** ヘッダータイトルの文字サイズ（sp）。候補行より 1sp 大きい。 */
     val headerTitleTextSizeSp: Float
@@ -173,6 +177,8 @@ internal data class PickerSheetStyle(
                 itemSubTextColor = effective.descriptionColor,
                 itemSubTextTypeface = effective.descriptionTypeface,
                 itemSubTextSizeSp = effective.descriptionSizeSp,
+                cancelText = theme.pickerCancelText,
+                confirmText = theme.pickerConfirmText,
             )
         }
     }
@@ -198,7 +204,8 @@ internal class PickerSheetRowViews(
  *
  * 器は Material の `BottomSheetDialog`、中身は「ドラッグハンドル + ヘッダー + 候補リスト」で構成する
  * （android/ADR-0005）。ヘッダーは左に取消、中央に `pageTitle ?: title`、複数選択時のみ右に確定を置き、
- * 操作ラベルは OS の公開文字列リソース（`android.R.string.ok` / `android.R.string.cancel`）から解決する。
+ * 操作ラベルは Theme の指定（`pickerCancelText` / `pickerConfirmText`）を使い、未指定なら OS の公開文字列
+ * リソース（`android.R.string.cancel` / `android.R.string.ok`）から解決する。
  *
  * 選択の確定経路は次の2つだけで、それ以外の閉じ方（取消ボタン・シート外側タップ・Back 操作・
  * 下方向スワイプ）では callback を発火しない。

@@ -90,6 +90,8 @@ private void OnOpenLogTapped(object? sender, EventArgs e)
 </ks:Section>
 ```
 
+Android では、`CheckboxCell`・`SimpleCheckCell`・`RadioCell` の選択の状態は、右端の印ではなく行が TalkBack などのアクセシビリティサービスへ伝える。チェックボックスの役割を持つのは `CheckboxCell` の行だけ。
+
 ## Cell の中でテキストを編集する
 
 `EntryCell` は Cell そのものが入力欄になるため、`ValueText` はここでは表示専用の枠ではない。`ValueText` が編集対象の文字列そのもので、既定が TwoWay。C# からは `KsSettingsView.EntryCell` と完全修飾するか using alias を使う — 型名だけでは MAUI の同名型と衝突する ([SKILL.md](../SKILL.md))。
@@ -242,6 +244,8 @@ Android の `Calendar` は Material 3 のカレンダーダイアログを開く
 `PickerCell` / `NumberPickerCell` / `TimePickerCell` / `DatePickerCell` が値を書き戻すのは、ユーザーが確定したときだけ — iOS の Done、Android の OK、単一選択の `PickerCell` なら候補行のタップ。キャンセル・外側タップ・Back・シートの下スワイプは作業中の状態を破棄し、バインド先は元のまま変わらない。複数選択の `PickerCell` も同じで、確定するまで `SelectedIndices` には触れない。選択面が閉じ切った後の完了通知を公開する経路は `PickerCell.SelectedCommand` だけで、`NumberPickerCell` / `TimePickerCell` / `DatePickerCell` には用意されていない。
 
 選択面の取消・確定の字と確定ボタンの色は、`SettingsView` の `PickerAccentTextColor`・`PickerConfirmButtonColor`・`AndroidPickerConfirmButtonTextColor` (最後は Android だけ) で、Cell の `AccentColor` とは別に指定できる。どの部位に効くか、未指定のときの色、platform ごとの違いは [styling.md](styling.md) にある。
+
+取消と確定の文字も、`SettingsView` の `PickerCancelText`・`PickerConfirmText` でアプリの表示言語に合わせて指定できる。iOS 26 以降で記号 (✕ と ✓) で描かれるときは記号のままで、指定した文字は読み上げに使われる ([styling.md](styling.md#選択面の取消と確定の文字をアプリの表示言語に合わせる))。
 
 4 つとも `ValueText` を持つ。未指定なら Cell は現在の選択を自動で表示し、指定するとその文字列が代わりに表示される。
 

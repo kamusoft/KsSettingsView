@@ -1672,6 +1672,17 @@ final class InputCellsTests: XCTestCase {
         )
     }
 
+    func test_Themeの選択面の操作の文字は既定で未指定で_どれか1つだけ異なると非同値() {
+        XCTAssertNil(Theme().pickerCancelText)
+        XCTAssertNil(Theme().pickerConfirmText)
+        let base = Theme(pickerCancelText: "やめる", pickerConfirmText: "決める")
+        XCTAssertEqual(base, Theme(pickerCancelText: "やめる", pickerConfirmText: "決める"))
+        XCTAssertNotEqual(base, Theme(pickerCancelText: "Cancel", pickerConfirmText: "決める"))
+        XCTAssertNotEqual(base, Theme(pickerCancelText: "やめる", pickerConfirmText: "Done"))
+        XCTAssertNotEqual(base, Theme(pickerConfirmText: "決める"))
+        XCTAssertNotEqual(base, Theme(pickerCancelText: "やめる"))
+    }
+
     // MARK: - 選択面の文字と確定ボタンの色 (ホイール型のツールバー)
 
     /// ツールバーのボタンを位置と表示文字列で取り出す（[取消] … [今日?] [固定幅?] [完了]）。
@@ -1812,6 +1823,8 @@ final class InputCellsTests: XCTestCase {
                 accentColor: .red,
                 pickerAccentTextColor: .systemTeal,
                 pickerConfirmButtonColor: .systemIndigo,
+                cancelText: nil,
+                confirmText: nil,
                 drawsFilledConfirmButton: isFilled,
                 cancelTarget: target,
                 cancelAction: #selector(NSObject.copy),
@@ -1845,6 +1858,69 @@ final class InputCellsTests: XCTestCase {
         let reset = try toolbarButtons(view._toolbar)
         XCTAssertNil(reset.cancel.tintColor, "未指定に戻すとボタンごとの tint は付かない")
         XCTAssertNil(reset.done.tintColor)
+    }
+
+    // MARK: - 取消と完了の文字 (ホイール型のツールバー)
+
+    /// 実行中の OS の描かれ方で、指定した文字が入る所 (文字の項目の表示か、記号の項目の読み上げの名前) を読む。
+    private func actionText(_ item: UIBarButtonItem?) -> String? {
+        return Theme.drawsFilledConfirmButton ? item?.accessibilityLabel : item?.title
+    }
+
+    func test_ホイール型_指定した文字が取消と完了に入り_今日の文字は変わらない() throws {
+        let theme = Theme(pickerCancelText: "やめる", pickerConfirmText: "決める")
+        for (name, b) in try renderWheelToolbars(theme: theme, accentColor: nil) {
+            XCTAssertEqual(actionText(b.cancel), "やめる", "\(name): 取消")
+            XCTAssertEqual(actionText(b.done), "決める", "\(name): 完了")
+        }
+        for theme in [Theme(), Theme(pickerCancelText: "", pickerConfirmText: "")] {
+            for (name, b) in try renderWheelToolbars(theme: theme, accentColor: nil) {
+                for item in [b.cancel, b.done] {
+                    XCTAssertNil(item.title, "\(name): 標準の項目のまま")
+                    XCTAssertNil(item.accessibilityLabel, "\(name): 読み上げの名前を付けない")
+                }
+            }
+        }
+    }
+
+    func test_ホイール型_記号なら読み上げだけに_文字なら表示に指定した文字を使う() {
+        let target = NSObject()
+        for drawsSymbol in [true, false] {
+            let built = EmbeddedPickerToolbar.build(
+                title: nil,
+                todayText: nil,
+                accentColor: nil,
+                pickerAccentTextColor: .systemTeal,
+                pickerConfirmButtonColor: .systemIndigo,
+                cancelText: "やめる",
+                confirmText: "決める",
+                drawsFilledConfirmButton: drawsSymbol,
+                cancelTarget: target,
+                cancelAction: #selector(NSObject.copy),
+                doneTarget: target,
+                doneAction: #selector(NSObject.mutableCopy),
+                todayTarget: nil,
+                todayAction: nil
+            )
+            if drawsSymbol {
+                XCTAssertNil(built.cancelButton.title)
+                XCTAssertNil(built.doneButton.title)
+                XCTAssertEqual(built.cancelButton.accessibilityLabel, "やめる")
+                XCTAssertEqual(built.doneButton.accessibilityLabel, "決める")
+            } else {
+                XCTAssertEqual(built.cancelButton.title, "やめる")
+                XCTAssertEqual(built.doneButton.title, "決める")
+                XCTAssertEqual(built.cancelButton.style, .plain)
+                XCTAssertEqual(built.doneButton.style, .done)
+            }
+            // 文字を指定しても、動作と色の付け方は変わらない。
+            XCTAssertTrue(built.cancelButton.target === target)
+            XCTAssertEqual(built.cancelButton.action, #selector(NSObject.copy))
+            XCTAssertTrue(built.doneButton.target === target)
+            XCTAssertEqual(built.doneButton.action, #selector(NSObject.mutableCopy))
+            XCTAssertEqual(built.cancelButton.tintColor, UIColor.systemTeal)
+            XCTAssertEqual(built.doneButton.tintColor, drawsSymbol ? .systemIndigo : .systemTeal)
+        }
     }
 
     // MARK: - 選択面の文字と確定ボタンの色 (Store 経由の Theme の適用)
@@ -1931,6 +2007,28 @@ final class InputCellsTests: XCTestCase {
         XCTAssertEqual(wheel.done.tintColor, expectedDone, "ホイールの完了")
     }
 
+    func test_Store経由で操作の文字だけを変えたThemeが次に開く選択面とホイールに届く() throws {
+        let (store, controller, cv, window) = hostPickerSheetController(
+            theme: Theme(pickerCancelText: "やめる", pickerConfirmText: "決める")
+        )
+        defer {
+            window.isHidden = true
+            withExtendedLifetime(controller) {}
+        }
+        let opened = try XCTUnwrap(nextPickerList(cv))
+        XCTAssertEqual(actionText(opened.navigationItem.leftBarButtonItem), "やめる")
+
+        store.applyTheme(Theme(pickerCancelText: "Dismiss", pickerConfirmText: "Apply"))
+        awaitEqual("Store 経由の文字の変更が次に開く選択面に届く", expected: "Dismiss" as String?, in: cv) {
+            self.actionText(self.nextPickerList(cv)?.navigationItem.leftBarButtonItem)
+        }
+        XCTAssertEqual(actionText(nextPickerList(cv)?.navigationItem.rightBarButtonItem), "Apply")
+        let wheel = try toolbarButtons(nextWheelToolbar(cv))
+        XCTAssertEqual(actionText(wheel.cancel), "Dismiss")
+        XCTAssertEqual(actionText(wheel.done), "Apply")
+        XCTAssertEqual(actionText(opened.navigationItem.leftBarButtonItem), "やめる", "開いていた選択面は変わらない")
+    }
+
     // MARK: - 選択面の文字と確定ボタンの色 (カレンダー型)
 
     private func makeCalendarSheet(
@@ -1995,6 +2093,34 @@ final class InputCellsTests: XCTestCase {
         XCTAssertEqual(after._cancelButton?.tintColor, UIColor.systemPink)
         XCTAssertEqual(after._todayButton?.tintColor, UIColor.systemPink)
         XCTAssertEqual(before._cancelButton?.tintColor, UIColor.systemTeal, "開いていたシートは変わらない")
+    }
+
+    // MARK: - 取消と完了の文字 (カレンダー型)
+
+    func test_カレンダー型_指定した文字が出て_未指定と空文字では変更前の文字のまま() throws {
+        let unspecified = try makeCalendarSheet(theme: Theme(), accentColor: nil)
+        // テストの実行環境には翻訳が無いので、アプリの翻訳を引いた結果はキーのままになる。
+        XCTAssertEqual(unspecified._cancelButton?.title(for: .normal), NSLocalizedString("Cancel", comment: ""))
+        XCTAssertEqual(unspecified._doneButton?.title(for: .normal), NSLocalizedString("Done", comment: ""))
+
+        let empty = try makeCalendarSheet(
+            theme: Theme(pickerCancelText: "", pickerConfirmText: ""), accentColor: nil
+        )
+        XCTAssertEqual(empty._cancelButton?.title(for: .normal), unspecified._cancelButton?.title(for: .normal))
+        XCTAssertEqual(empty._doneButton?.title(for: .normal), unspecified._doneButton?.title(for: .normal))
+
+        let specified = try makeCalendarSheet(
+            theme: Theme(pickerAccentTextColor: .systemTeal, pickerCancelText: "やめる", pickerConfirmText: "決める"),
+            accentColor: nil
+        )
+        XCTAssertEqual(specified._cancelButton?.title(for: .normal), "やめる")
+        XCTAssertEqual(specified._doneButton?.title(for: .normal), "決める")
+        XCTAssertEqual(specified._todayButton?.title(for: .normal), "今日", "今日の文字は変わらない")
+        XCTAssertEqual(specified._cancelButton?.tintColor, UIColor.systemTeal, "色の指定と両方効く")
+
+        let cancelOnly = try makeCalendarSheet(theme: Theme(pickerCancelText: "やめる"), accentColor: nil)
+        XCTAssertEqual(cancelOnly._cancelButton?.title(for: .normal), "やめる")
+        XCTAssertEqual(cancelOnly._doneButton?.title(for: .normal), unspecified._doneButton?.title(for: .normal))
     }
 }
 

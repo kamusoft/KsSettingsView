@@ -705,6 +705,28 @@ class ThemeAppearanceResolutionTest {
         assertEquals("開き直したシートの取消は新しい色", colorF.toArgb(), reopened.cancelView.currentTextColor)
     }
 
+    /** Store から操作の文字だけを変えた Theme は、開いたままの選択面ではなく次に開く選択面に届く。 */
+    @Test
+    fun `Store から操作の文字だけを変えた Theme は次に開く選択面へ届く`() {
+        val store = SettingsRootStore(
+            initialRoot = pickerRoot(),
+            initialTheme = Theme(pickerCancelText = "やめる"),
+        )
+        val view = showView(store)
+        val sheet = openPickerSheet(view)
+        assertEquals("やめる", sheet.cancelView.text.toString())
+
+        store.applyTheme(Theme(pickerCancelText = "Dismiss"))
+        awaitConvergence(view) { view.internalTheme().pickerCancelText == "Dismiss" }
+        layout(view)
+
+        assertEquals("開いたままのシートは開いた時点の文字のまま", "やめる", sheet.cancelView.text.toString())
+        sheet.dismiss()
+        idle()
+
+        assertEquals("Dismiss", openPickerSheet(view).cancelView.text.toString())
+    }
+
     /**
      * 開いたままのカレンダーの選択面は、Theme の選択面の字の色を変えても開いた時点の色ロールのまま描かれ、
      * 閉じて行をタップし直すと新しい色で開く。

@@ -435,11 +435,13 @@ public class CellShapeTests
         Assert.That(view.PickerAccentTextColor, Is.Null);
         Assert.That(view.PickerConfirmButtonColor, Is.Null);
         Assert.That(view.AndroidPickerConfirmButtonTextColor, Is.Null);
+        Assert.That(view.PickerCancelText, Is.Null);
+        Assert.That(view.PickerConfirmText, Is.Null);
     }
 
-    /// <summary>選択面の色は Theme の段だけに置き、Cell と Cell 個別スタイルの写しには項目を持たない。</summary>
+    /// <summary>選択面の色と操作の文字は Theme の段だけに置き、Cell と Cell 個別スタイルの写しには項目を持たない。</summary>
     [Test]
-    public void PickerColorsAreExposedByThemeOnly()
+    public void PickerSurfaceItemsAreExposedByThemeOnly()
     {
         string[] names =
         [
@@ -447,6 +449,8 @@ public class CellShapeTests
             nameof(SettingsView.PickerConfirmButtonColor),
             nameof(SettingsView.AndroidPickerConfirmButtonTextColor),
             "PickerConfirmButtonTextColor",
+            nameof(SettingsView.PickerCancelText),
+            nameof(SettingsView.PickerConfirmText),
         ];
 
         Type[] cellSideTypes =

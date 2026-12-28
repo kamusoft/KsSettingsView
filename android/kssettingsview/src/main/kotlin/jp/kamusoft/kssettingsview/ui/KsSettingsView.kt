@@ -1452,6 +1452,8 @@ public class KsSettingsView @JvmOverloads constructor(
             todayText = cell.todayText?.takeIf { it.isNotEmpty() },
             today = restoreTodayProvider,
             colors = resolveDatePickerDialogColors(cell, internalTheme, effective),
+            cancelText = internalTheme.pickerCancelText,
+            confirmText = internalTheme.pickerConfirmText,
             restoredState = display.clampedTo(range),
             onConfirmed = { newDate -> cell.onValueChanged?.invoke(newDate) },
         )

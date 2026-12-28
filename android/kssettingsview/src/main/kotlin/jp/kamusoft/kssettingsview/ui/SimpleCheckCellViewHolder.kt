@@ -14,6 +14,10 @@ internal class SimpleCheckCellViewHolder(
     private val checkView: KsSimpleCheckView,
 ) : CellViewHolder<SimpleCheckCell>(views.root) {
 
+    init {
+        exposeCheckedStateOnRow(row = views.root, mark = checkView) { checkView.isChecked }
+    }
+
     override fun bind(cell: SimpleCheckCell, theme: Theme) {
         val effective = EffectiveStyle.from(theme, cell.style, views.root.context.isKsDarkAppearance())
         applyCellBaseLayout(
@@ -31,7 +35,7 @@ internal class SimpleCheckCellViewHolder(
         // 解決順序: SimpleCheckCell.accentColor → CellStyle.accentColor → Theme.cellAccentColor
         val resolvedAccent: Int = cell.accentColor.toArgbOrElse(effective.accentColor)
         checkView.color = resolvedAccent
-        checkView.isChecked = cell.isChecked
+        setChecked(cell.isChecked)
         checkView.isEnabled = cell.isEnabled
 
         if (cell.isEnabled) {
@@ -39,7 +43,7 @@ internal class SimpleCheckCellViewHolder(
             views.root.isClickable = true
             views.root.setOnClickListener {
                 val newValue = !checkView.isChecked
-                checkView.isChecked = newValue
+                setChecked(newValue)
                 handler?.invoke(newValue)
             }
         } else {
@@ -48,6 +52,13 @@ internal class SimpleCheckCellViewHolder(
         }
 
         applyEffectiveHeight(views.root, effective)
+    }
+
+    /** 印の表示を変え、変わったときだけ読み上げへ知らせる。 */
+    private fun setChecked(checked: Boolean) {
+        if (checkView.isChecked == checked) return
+        checkView.isChecked = checked
+        notifyCheckedStateChangedOnRow(views.root)
     }
 
     override fun reset() {
@@ -73,7 +84,6 @@ internal class SimpleCheckCellViewHolder(
                 layoutParams = FrameLayout.LayoutParams(size, size)
                 isFocusable = false
                 isClickable = false
-                contentDescription = "Checked"
             }
             views.accessoryHolder.addView(check)
             return SimpleCheckCellViewHolder(views = views, checkView = check)

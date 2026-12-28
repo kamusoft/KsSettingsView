@@ -1,0 +1,37 @@
+# 要素の一覧 (uiautomator) の抜粋 — Sample「共通フィールド統合デモ」、Android 16 (API 36) のエミュレータ
+# 列: クラス | 文字 | 名前 | checkable / checked / enabled / selected | 位置
+
+## 変更前 (起点 e7d3023)
+CheckBox |  | desc= Checked | checkable true checked false enabled true sel false [975,909][1038,972]
+View |  | desc= Selected | checkable false checked false enabled true sel false [960,1178][1038,1256]
+View |  | desc= Selected | checkable false checked false enabled true sel false [960,1335][1038,1413]
+View |  | desc= Selected | checkable false checked false enabled true sel false [960,1492][1038,1570]
+View |  | desc= Checked | checkable false checked false enabled true sel false [960,1771][1038,1849]
+View |  | desc= Checked | checkable false checked false enabled true sel false [960,1928][1038,2006]
+
+## 変更後 (行が checkable / checked を持つ。印の行は名前が空)
+TextView | CheckboxCell — 共通フィールド | desc=  | checkable false checked false enabled true sel false [0,798][1080,862]
+CheckBox |  | desc=  | checkable true checked false enabled true sel false [0,862][1080,1019]
+TextView | 規約に同意 | desc=  | checkable false checked false enabled true sel false [147,879][975,944]
+TextView | 全文を読みました | desc=  | checkable false checked false enabled true sel false [147,947][975,1000]
+CheckBox |  | desc=  | checkable true checked false enabled true sel false [975,909][1038,972]
+TextView | RadioCell — accentColor / description /  | desc=  | checkable false checked false enabled true sel false [0,1077][1080,1138]
+ViewGroup |  | desc=  | checkable true checked false enabled true sel false [0,1138][1080,1295]
+TextView | ライト | desc=  | checkable false checked false enabled true sel false [147,1155][960,1220]
+TextView | 明るい背景 | desc=  | checkable false checked false enabled true sel false [147,1223][960,1276]
+ViewGroup |  | desc=  | checkable true checked true enabled true sel false [0,1295][1080,1452]
+TextView | ダーク | desc=  | checkable false checked false enabled true sel false [147,1312][960,1377]
+TextView | 暗い背景 | desc=  | checkable false checked false enabled true sel false [147,1380][960,1433]
+TextView | 推奨 | desc=  | checkable false checked false enabled true sel false [982,1300][1054,1353]
+ViewGroup |  | desc=  | checkable true checked false enabled true sel false [0,1452][1080,1609]
+TextView | 自動 | desc=  | checkable false checked false enabled true sel false [147,1469][960,1534]
+TextView | システム設定に従う | desc=  | checkable false checked false enabled true sel false [147,1537][960,1590]
+TextView | SimpleCheckCell — 共通フィールド + accentColor | desc=  | checkable false checked false enabled true sel false [0,1667][1080,1731]
+ViewGroup |  | desc=  | checkable true checked true enabled true sel false [0,1731][1080,1888]
+TextView | 通知 1 | desc=  | checkable false checked false enabled true sel false [147,1748][960,1813]
+TextView | 週次レポート | desc=  | checkable false checked false enabled true sel false [147,1816][960,1869]
+TextView | 新規 | desc=  | checkable false checked false enabled true sel false [982,1736][1054,1789]
+ViewGroup |  | desc=  | checkable true checked false enabled true sel false [0,1888][1080,2045]
+TextView | 通知 2 | desc=  | checkable false checked false enabled true sel false [147,1905][960,1970]
+TextView | 月次サマリ | desc=  | checkable false checked false enabled true sel false [147,1973][960,2026]
+TextView | ButtonCell — icon / valueText / hintText | desc=  | checkable false checked false enabled true sel false [0,2103][1080,2167]

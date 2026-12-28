@@ -37,6 +37,12 @@ internal final class PickerListViewController: UITableViewController {
     /// `Theme.pickerAccentTextColor` を優先し、未指定なら 3 段解決の強調色へ倒れる
     /// （判定は `Theme.drawsFilledConfirmButton`）。
     private let doneButtonColor: UIColor
+    /// 取消ボタンの文字の指定（`Theme.pickerCancelText`）。`nil` と空文字は指定なし。
+    private let cancelText: String?
+    /// 完了ボタン（複数選択のみ）の文字の指定（`Theme.pickerConfirmText`）。`nil` と空文字は指定なし。
+    private let confirmText: String?
+    /// ナビゲーションバーの取消・完了が記号で描かれるか。文字の指定を表示に使うか、読み上げにだけ使うかを分ける。
+    private let drawsSymbolButtons: Bool
 
     /// 単一選択モードの初期 index。
     private var currentSingle: Int?
@@ -70,6 +76,8 @@ internal final class PickerListViewController: UITableViewController {
     ///   - theme: 呼び出し元 Cell が描画に使っている Theme。
     ///   - cellStyle: 呼び出し元 Cell の CellStyle（Theme より優先される）。
     ///   - cellAccentColor: `PickerCell.accentColor`（Cell 固有指定。3 段解決の最優先段）。
+    ///   - drawsSymbolButtons: ナビゲーションバーの取消・完了が記号（完了は塗り）で描かれるか。
+    ///     既定は実行中のアプリでの描き分け。
     init(
         items: [PickerItem],
         selectionMode: PickerSelectionMode,
@@ -80,6 +88,7 @@ internal final class PickerListViewController: UITableViewController {
         theme: Theme,
         cellStyle: CellStyle,
         cellAccentColor: UIColor?,
+        drawsSymbolButtons: Bool = Theme.drawsFilledConfirmButton,
         onSingleDone: ((Int) -> Void)?,
         onMultiDone: ((Set<Int>) -> Void)?,
         onSingleCompleted: ((Int) -> Void)? = nil,
@@ -97,7 +106,10 @@ internal final class PickerListViewController: UITableViewController {
         self.resolvedAccentColor = resolvedAccentColor
         // Theme の選択面の色は Cell 固有の accentColor より先に効く (core/ADR-0038)
         self.cancelButtonColor = theme.pickerAccentTextColor ?? resolvedAccentColor
-        self.doneButtonColor = theme.pickerConfirmButtonTint() ?? resolvedAccentColor
+        self.doneButtonColor = theme.pickerConfirmButtonTint(isFilled: drawsSymbolButtons) ?? resolvedAccentColor
+        self.cancelText = theme.pickerCancelText
+        self.confirmText = theme.pickerConfirmText
+        self.drawsSymbolButtons = drawsSymbolButtons
         self.onSingleDone = onSingleDone
         self.onMultiDone = onMultiDone
         self.onSingleCompleted = onSingleCompleted
@@ -127,21 +139,24 @@ internal final class PickerListViewController: UITableViewController {
             tableView.allowsMultipleSelection = false
             // 単一選択は Cancel のみ navigation bar に置く（選択時即時 dismiss）
             navigationItem.leftBarButtonItem = makeBarButtonItem(
-                systemItem: .cancel,
+                role: .cancel,
+                text: cancelText,
                 color: cancelButtonColor,
                 action: #selector(handleCancel)
             )
         case .multiple:
             tableView.allowsMultipleSelection = true
             navigationItem.leftBarButtonItem = makeBarButtonItem(
-                systemItem: .cancel,
+                role: .cancel,
+                text: cancelText,
                 color: cancelButtonColor,
                 action: #selector(handleCancel)
             )
-            // `.done` システムアイテムを利用することで、OS の自動ローカライズ
+            // 文字の指定が無ければ `.done` システムアイテムのままにして、OS の自動ローカライズ
             //（Done / 完了 / 完了 / 완료 / 完成 など）に追従する。
             navigationItem.rightBarButtonItem = makeBarButtonItem(
-                systemItem: .done,
+                role: .done,
+                text: confirmText,
                 color: doneButtonColor,
                 action: #selector(handleDone)
             )
@@ -164,11 +179,18 @@ internal final class PickerListViewController: UITableViewController {
     /// 塗りで描かれる完了（iOS 26 以降。`UIDesignRequiresCompatibility` を `true` にしたアプリの
     /// iOS 26 を除く）では、この色は塗りに効き、上に載る ✓ の色はシステムが決める。
     private func makeBarButtonItem(
-        systemItem: UIBarButtonItem.SystemItem,
+        role: PickerActionBarButton.Role,
+        text: String?,
         color: UIColor,
         action: Selector
     ) -> UIBarButtonItem {
-        let item = UIBarButtonItem(barButtonSystemItem: systemItem, target: self, action: action)
+        let item = PickerActionBarButton.make(
+            role: role,
+            text: text,
+            drawsSymbol: drawsSymbolButtons,
+            target: self,
+            action: action
+        )
         item.tintColor = color
         return item
     }

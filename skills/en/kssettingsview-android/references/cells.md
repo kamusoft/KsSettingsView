@@ -156,6 +156,8 @@ Section(header = "Appearance") {
 
 Tapping the cell that is already selected does not fire `onSelected` again.
 
+`RadioCell`, `CheckboxCell`, and `SimpleCheckCell` report their selection state from the row to accessibility services such as TalkBack, so you do not need to add state wording to the `title` or other text. Only the `CheckboxCell` row has the checkbox role.
+
 ## Let the user type text
 
 `EntryCell` has a `MutableState<String>` overload that writes back for you. `keyboardType` takes an `android.text.InputType` constant.
@@ -291,6 +293,8 @@ NumberPickerCell(
 `pickerTitle` sets the title of the sheet; left unspecified, the `title` of the cell is used. `TimePickerCell` and `DatePickerCell` take the same parameter.
 
 The action text and selected wheel row of these selection surfaces take their color from `Theme.pickerAccentTextColor`, and a filled confirm button takes its fill and text from `Theme.pickerConfirmButtonColor` and `Theme.pickerConfirmButtonTextColor`; see [styling.md](styling.md) for where each one applies.
+
+To match the cancel and confirm text to the display language of your app, use `Theme.pickerCancelText` and `Theme.pickerConfirmText`; see "Match the cancel and confirm text of selection surfaces to the app language" in [styling.md](styling.md).
 
 ## Choose a time
 

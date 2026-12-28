@@ -114,6 +114,18 @@ class ThemeTest {
     }
 
     @Test
+    fun `選択面の操作の文字は既定で未指定で どちらか 1 つだけが違う Theme は等しくない`() {
+        assertNull(Theme().pickerCancelText)
+        assertNull(Theme().pickerConfirmText)
+        val base = Theme(pickerCancelText = "やめる", pickerConfirmText = "決める")
+        assertEquals(base, Theme(pickerCancelText = "やめる", pickerConfirmText = "決める"))
+        assertNotEquals(base, base.copy(pickerCancelText = "Cancel"))
+        assertNotEquals(base, base.copy(pickerConfirmText = "Done"))
+        assertNotEquals(base, base.copy(pickerCancelText = null))
+        assertNotEquals(base, base.copy(pickerConfirmText = null))
+    }
+
+    @Test
     fun `title の折り返しの比率は既定で未指定で 渡した値をそのまま保持する`() {
         assertNull(Theme().cellTitleWrapRatio)
         for (ratio in listOf(0.7, 0.0, 1.0, -3.0, Double.NaN, Double.POSITIVE_INFINITY)) {

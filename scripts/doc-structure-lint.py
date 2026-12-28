@@ -253,7 +253,7 @@ def check(src: str, th: dict, adr: bool = False) -> tuple[list[tuple[int, str]],
                               f"細部は Decision 節にも書かず出典に残す (ksn-core references/decisions.md「決定の粒度」)"))
         if a["decision_chars"] > th["adr-decision-chars"]:
             errors.append((0, f"ADR の Decision 節の散文が {a['decision_chars']} 字 — 書き換えてもタイトルが変わらない"
-                              f"記述 (名前の一覧・既定値・場合分け・読み口) は設計。concepts か出典へ移す"))
+                              f"記述 (名前の一覧・既定値・場合分け・読み口) は設計。出典へ移す (concepts が on なら concepts でもよい)"))
         if a["alternatives"] > th["adr-alternatives"]:
             errors.append((0, f"ADR の却下案が {a['alternatives']} 件 — 採ってもタイトルが変わらない案は設計の却下案。"
                               f"出典の design.md に残し ADR から外す"))

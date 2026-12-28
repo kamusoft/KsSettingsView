@@ -2,7 +2,7 @@
 // KsSettingsViewSwiftUITests
 //
 // `CustomCell` の iOS DSL 経路（SectionBuilder への直書き・modifier チェーン・
-// 安定 ID 採番・同値 content の no-rebind・SwiftUI の状態変化による矢印の出し入れ）を検証する。
+// 安定 ID 採番・同値 content の no-rebind・SwiftUI の状態変化による矢印と content 内の View の出し入れ）を検証する。
 
 import XCTest
 import SwiftUI
@@ -227,20 +227,104 @@ final class CustomCellDSLTests: XCTestCase {
         }
     }
 
-    /// SwiftUI の状態を true → false → true → false → true と動かし、そのたびに行の矢印の領域に
-    /// 描かれたものの有無が状態に追随することを確かめる。
-    ///
-    /// SwiftUI の `updateUIViewController` から届く更新でだけ起きる描き漏らしを捉えるため、
-    /// `KsSettingsView` を `UIHostingController` + `UIWindow` に載せて実経路で動かす。矢印は
-    /// 場所を取ったまま描かれないことがあるので、content の幅ではなく描画された画素で判定する。
     @MainActor
     private func assertArrowFollowsState(
         file: StaticString = #filePath,
         line: UInt = #line,
         cell: @escaping (Bool) -> CustomCell
     ) throws {
-        let model = ArrowStateModel()
-        let host = UIHostingController(rootView: ArrowStateHarness(model: model, cell: cell))
+        try assertDrawingFollowsState(
+            "矢印",
+            expected: { $0 },
+            file: file,
+            line: line,
+            cell: cell,
+            actual: { self.drawsArrow($0) }
+        )
+    }
+
+    // MARK: - SwiftUI の状態変化による content 内の View の出し入れ
+
+    /// `if` で出し入れする View は、遷移を `.identity` にすると現れるたびに描かれる。
+    @MainActor
+    func test_contentのifで現れるViewは遷移をidentityにすると描かれる() throws {
+        try assertDrawingFollowsState(
+            "if の View",
+            expected: { $0 },
+            cell: { isOn in
+                CustomCell(content: isOn) { isOn in
+                    HStack(spacing: 0) {
+                        if isOn { SlotMark().transition(.identity) }
+                    }
+                    .padding(.leading, SlotMark.leadingInset)
+                    .frame(height: 44)
+                }
+            },
+            actual: { self.drawsMark($0, slot: 0) }
+        )
+    }
+
+    /// `if` / `else` で入れ替わる View は、両方の遷移を `.identity` にするとどちらも描かれる。
+    @MainActor
+    func test_contentのifとelseで入れ替わるViewは両方の遷移をidentityにすると描かれる() throws {
+        try assertDrawingFollowsState(
+            "[if の View, else の View]",
+            expected: { [$0, !$0] },
+            cell: { isOn in
+                CustomCell(content: isOn) { isOn in
+                    HStack(spacing: 0) {
+                        if isOn {
+                            SlotMark().transition(.identity)
+                        } else {
+                            SlotMark().padding(.leading, SlotMark.side).transition(.identity)
+                        }
+                    }
+                    .padding(.leading, SlotMark.leadingInset)
+                    .frame(height: 44)
+                }
+            },
+            actual: { [self.drawsMark($0, slot: 0), self.drawsMark($0, slot: 1)] }
+        )
+    }
+
+    /// `ForEach` に足した要素は、遷移を `.identity` にすると現れるたびに描かれる。
+    @MainActor
+    func test_contentのForEachに足した要素は遷移をidentityにすると描かれる() throws {
+        try assertDrawingFollowsState(
+            "[元からある要素, 足した要素]",
+            expected: { [true, $0] },
+            cell: { isOn in
+                CustomCell(content: isOn ? [0, 1] : [0]) { items in
+                    HStack(spacing: 0) {
+                        ForEach(items, id: \.self) { _ in SlotMark().transition(.identity) }
+                    }
+                    .padding(.leading, SlotMark.leadingInset)
+                    .frame(height: 44)
+                }
+            },
+            actual: { [self.drawsMark($0, slot: 0), self.drawsMark($0, slot: 1)] }
+        )
+    }
+
+    // MARK: - 状態変化と描画の照合
+
+    /// SwiftUI の状態を true → false → true → false → true と動かし、そのたびに行に描かれたものが
+    /// 状態に追随することを確かめる。
+    ///
+    /// SwiftUI の `updateUIViewController` から届く更新でだけ起きる描き漏らしを捉えるため、
+    /// `KsSettingsView` を `UIHostingController` + `UIWindow` に載せて実経路で動かす。現れた View は
+    /// 場所を取ったまま描かれないことがあるので、配置ではなく描画された画素で判定する。
+    @MainActor
+    private func assertDrawingFollowsState<Drawing: Equatable>(
+        _ subject: String,
+        expected: (Bool) -> Drawing,
+        file: StaticString = #filePath,
+        line: UInt = #line,
+        cell: @escaping (Bool) -> CustomCell,
+        actual: (CustomCellView) -> Drawing
+    ) throws {
+        let model = CellStateModel()
+        let host = UIHostingController(rootView: CellStateHarness(model: model, cell: cell))
         let window = UIWindow(frame: CGRect(x: 0, y: 0, width: 390, height: 600))
         window.rootViewController = host
         window.makeKeyAndVisible()
@@ -256,13 +340,13 @@ final class CustomCellDSLTests: XCTestCase {
             file: file,
             line: line
         )
-        awaitEqual("初期表示の矢印", expected: true, in: window, file: file, line: line) {
-            drawsArrow(row)
+        awaitEqual("初期表示の\(subject)", expected: expected(true), in: window, file: file, line: line) {
+            actual(row)
         }
         for isOn in [false, true, false, true] {
             model.isOn = isOn
-            awaitEqual("showArrow = \(isOn) の矢印", expected: isOn, in: window, file: file, line: line) {
-                drawsArrow(row)
+            awaitEqual("状態 \(isOn) の\(subject)", expected: expected(isOn), in: window, file: file, line: line) {
+                actual(row)
             }
             XCTAssertTrue(
                 findCustomCellView(in: window) === row,
@@ -291,6 +375,24 @@ final class CustomCellDSLTests: XCTestCase {
             width: 12,
             height: 16
         )
+        return drawsSomething(row, in: area)
+    }
+
+    /// 行の先頭から数えて `slot` 番目の `SlotMark` の位置に、印が描かれているか。
+    @MainActor
+    private func drawsMark(_ row: CustomCellView, slot: Int) -> Bool {
+        let area = CGRect(
+            x: row.bounds.minX + SlotMark.leadingInset + CGFloat(slot) * SlotMark.side,
+            y: row.bounds.midY - SlotMark.side / 2,
+            width: SlotMark.side,
+            height: SlotMark.side
+        )
+        return drawsSomething(row, in: area)
+    }
+
+    /// `area` の中に、隅の画素（行の背景）と違う色の画素があるか。
+    @MainActor
+    private func drawsSomething(_ row: CustomCellView, in area: CGRect) -> Bool {
         let width = Int(area.width)
         let height = Int(area.height)
         var pixels = [UInt8](repeating: 0, count: width * height * 4)
@@ -316,15 +418,28 @@ final class CustomCellDSLTests: XCTestCase {
     }
 }
 
+/// 行の中で出し入れする印。四方に余白を持ち、隅の画素には行の背景が見える。
+private struct SlotMark: View {
+    static let side: CGFloat = 32
+    /// 行の先頭から最初の印までの空き。箱の角丸を判定の領域に入れないために取る。
+    static let leadingInset: CGFloat = 40
+
+    var body: some View {
+        Color.red
+            .frame(width: 12, height: 12)
+            .frame(width: Self.side, height: Self.side)
+    }
+}
+
 /// 行の状態を SwiftUI の外から動かすためのモデル。
 @MainActor
-private final class ArrowStateModel: ObservableObject {
+private final class CellStateModel: ObservableObject {
     @Published var isOn = true
 }
 
-/// `ArrowStateModel` に追従して 1 行の一覧を組み直す View。
-private struct ArrowStateHarness: View {
-    @ObservedObject var model: ArrowStateModel
+/// `CellStateModel` に追従して 1 行の一覧を組み直す View。
+private struct CellStateHarness: View {
+    @ObservedObject var model: CellStateModel
     let cell: (Bool) -> CustomCell
 
     var body: some View {

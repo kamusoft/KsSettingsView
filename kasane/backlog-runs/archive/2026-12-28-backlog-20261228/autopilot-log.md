@@ -1,0 +1,72 @@
+# 自律判断ログ: backlog-20261228
+
+開始: 2026-12-28 / 起点 `develop` `b6e6a62`
+
+- 2026-12-28 — [点検] 事前点検 OK (レーン 2、iOS シミュレータ 27.3・26.0・18.6・17.5 と Android エミュレータ API 36 を各レーンに 1 台、統合確認 3 分 52 秒 / 上限 6 分。担当の worktree でも iOS 1314・Android 3408・MAUI 643 件が全件成功。見張りの知らせ・送信・ワーカーだけの停止も確かめた)。標準スクリプト `doc-structure-lint.py` を配布元に揃えた — 根拠: preflight.md 1〜8 / 覆すコスト: 低 (点検の記録) / 記録: —
+- 2026-12-28 — [点検] 統合確認の 3 本 (iOS・Android・MAUI) は、委任状と同じコマンドを並べて流す (互いに依存しないため。流すテストは同じ) — 根拠: 実行環境からの指示 (遅いコマンドを分けて同時に流す) / 覆すコスト: 低 / 記録: —
+- 2026-12-28 — [点検] iOS Simulator の操作ツールは担当の経路で許可されず使えない。画面の確認は mobile-mcp と `simctl` で行う (確認済み) — 根拠: preflight.md 7 / 覆すコスト: 低 / 記録: —
+- 2026-12-28 — [点検] MAUI の検証ホスト (iOS) は iOS 27.3 で起動直後に落ちる (既存の起票 `maui-ios-apps-crash-on-ios27-without-scene` と同じ症状。IntegrationHost も落ちると分かった)。ビルドには Xcode 27.0 の指定が要る。MAUI の iOS の確認は 26.0 で行う — 根拠: preflight.md 7 / 覆すコスト: 低 / 記録: —
+- 2026-12-28 — [点検] 起点で `doc-structure-lint.py` に既存の違反が 4 件ある (`kasane/concepts/core/styling/cell-row-layout.md` と `kasane/roadmaps/maui-support/`)。蒸留では自分が書いた文書の違反だけを見る — 根拠: preflight.md 7 / 覆すコスト: 低 / 記録: —
+- 2026-12-28 android-content-update-lost-on-successive-submit [起動] 担当を起動 (レーン 1) — 根拠: — / 覆すコスト: — / 記録: —
+- 2026-12-28 picker-action-text-override [起動] 担当を起動 (レーン 2) — 根拠: — / 覆すコスト: — / 記録: —
+- 2026-12-28 android-content-update-lost-on-successive-submit [決定] 表示中の Cell を削除してすぐ同じ id で入れ直すと古い中身が残る、同じ仕組みの穴も一緒に直した (起票には無かったが、テストと画面で再現した) — 根拠: 優先順の 4 (同じファイルの同じ仕組みの中で数行で閉じる) / 覆すコスト: 低 (1 change の中で閉じる) / 記録: exploration.md の決定事項
+- 2026-12-28 android-content-update-lost-on-successive-submit [決定] ためるのは表示中の Cell の id だけにした。挿入した直後に内容を更新した行には、今まで重ねて出ていた内容の通知が出なくなる (挿入のときに最新の内容で表示される) — 根拠: 優先順の 2 (android/ADR-0012) / 覆すコスト: 低 (1 change の中で閉じる) / 記録: exploration.md の決定事項
+- 2026-12-28 android-content-update-lost-on-successive-submit [決定] レビューの任意の指摘 (`ContentUpdatePayloadTest` のクラスの説明に、足したテストの範囲を 1 文足す) は入れていない — 根拠: 優先順の 4 (説明文だけで、動作に関わらない) / 覆すコスト: 低 (1 文) / 記録: review-001.md
+- 2026-12-28 android-content-update-lost-on-successive-submit [発見] メインスレッド以外から `SettingsRootStore.replaceCells` と `insertCell` を続けて呼ぶと、足した行が画面に二重に出る (以前からある問題。レビュアーが一時のテストで 1 回再現。メインスレッドからは起きない。別スレッドから呼んでよいかは公開の説明に書かれていない) `android/kssettingsview/src/main/kotlin/jp/kamusoft/kssettingsview/ui/KsSettingsView.kt:846` — 根拠: 完了報告 / 覆すコスト: 低 / 記録: review-001.md
+- 2026-12-28 android-content-update-lost-on-successive-submit [点検] 所要 18 分 (最長のワーカー: ksn-reviewer 6 分) — 根拠: 完了報告 / 覆すコスト: — / 記録: —
+- 2026-12-28 ios-description-clipped-after-safe-area-narrows-row [起動] 担当を起動 (レーン 1) — 根拠: — / 覆すコスト: — / 記録: —
+- 2026-12-28 android-content-update-lost-on-successive-submit [点検] 統合確認 OK cc0e92c (3 分 8 秒) — 根拠: — / 覆すコスト: 低 / 記録: —
+- 2026-12-28 android-content-update-lost-on-successive-submit [起動] 蒸留担当を起動 — 根拠: — / 覆すコスト: — / 記録: —
+- 2026-12-28 android-content-update-lost-on-successive-submit [見送り] ADR は起票しない (`android/ADR-0012` の範囲の中の、1 ファイルに閉じた可逆な修正)。`ContentUpdatePayloadTest` のクラスの説明への 1 文の追記は、蒸留ではコードを変えないため入れていない — 根拠: 蒸留報告 / 覆すコスト: 低 / 記録: 蒸留コミット 20e230f
+- 2026-12-28 android-content-update-lost-on-successive-submit [観測] 以前から昇格待ちの教訓: `out-of-repo-config-opened-during-investigation` (critical) が inbox に残っている — 根拠: 蒸留報告 / 覆すコスト: — / 記録: `kasane/lessons/inbox/`
+- 2026-12-28 ios-description-clipped-after-safe-area-narrows-row [決定] 比べる値を、主行の幅から「左右のセーフエリアを除いた行の幅」に替え、比率の指定に関わらず同じ判定にした — 根拠: 優先順の 1 (前倒しの判断「推奨どおり」)・4 / 覆すコスト: 低 (1 ファイルの内部の判定) / 記録: exploration.md
+- 2026-12-28 ios-description-clipped-after-safe-area-narrows-row [決定] 固定の高さの行は判定を分けない (測り直しても高さは変わらない) — 根拠: 優先順の 1・4 / 覆すコスト: 低 (条件を 1 つ足すだけ) / 記録: exploration.md
+- 2026-12-28 ios-description-clipped-after-safe-area-narrows-row [付随修正] iOS 17.5 で、横向きで末尾まで送ってから縦に戻すと、多くの行で title が見えず description も切れたまま残る不具合を直した — 根拠: 優先順の 4・change-scope.md の同梱条件 (原因は幅の違いとは別だが、症状と触るファイルが同じ) / 覆すコスト: 低 (補助の関数 1 つ) / 記録: deviation.md
+- 2026-12-28 ios-description-clipped-after-safe-area-narrows-row [観測] 起票の「横向きなどで起きる」は推測で、iPhone の横向きだけでは再現しなかった。実アプリで条件を探したことで、本当の発生画面 (iPad のサイドバーの開閉) と、別の原因の iOS 17.5 の不具合が見つかった — 根拠: 完了報告 / 覆すコスト: — / 記録: evidence/measurements.txt
+- 2026-12-28 ios-description-clipped-after-safe-area-narrows-row [点検] 所要 33 分 (最長のワーカー: ksn-reviewer 5 分) — 根拠: 完了報告 / 覆すコスト: — / 記録: —
+- 2026-12-28 ios-customcell-content-inserted-view-not-drawn [起動] 担当を起動 (レーン 1) — 根拠: — / 覆すコスト: — / 記録: —
+- 2026-12-28 ios-description-clipped-after-safe-area-narrows-row [点検] 統合確認 OK 3ae8857 (3 分 4 秒) — 根拠: — / 覆すコスト: 低 / 記録: —
+- 2026-12-28 ios-description-clipped-after-safe-area-narrows-row [起動] 蒸留担当を起動 — 根拠: — / 覆すコスト: — / 記録: —
+- 2026-12-28 ios-description-clipped-after-safe-area-narrows-row [見送り] ADR は起票しない (1 ファイルの内部の判定に閉じた可逆な修正)。`TitleWrappingTests.swift` の冒頭の説明への 1 文の追記は、蒸留ではコードを変えないため入れていない。`cell-row-layout.md` のこの change と関わらない節の用語と補足は直していない (ksn-concept の手入れの候補) — 根拠: 蒸留報告 / 覆すコスト: 低 / 記録: 蒸留コミット c0dacd0
+- 2026-12-28 ios-description-clipped-after-safe-area-narrows-row [申し送り] 宛先 —: 起票済みの `ios-footer-height-stays-after-width-grows` が、この change と「まとめて直せるか」を未決の論点に挙げている。この change が効くのは `KsListCellBase` を使う Cell の行だけで、Footer には効かない — 根拠: 蒸留報告 / 覆すコスト: 低 / 記録: 蒸留コミット c0dacd0
+- 2026-12-28 picker-action-text-override [決定] 級を M とした — 根拠: 委任状の推定級と、同じ形の前例 `picker-sheet-text-color` / 覆すコスト: 低 (1 change の中で閉じる) / 記録: proposal.md
+- 2026-12-28 picker-action-text-override [決定] iOS は、記号で描く OS では標準のボタンに読み上げの名前だけを付け、文字で描く OS では指定した文字のボタンに替える。作り分けは新しい `PickerActionBarButton.swift` 1 か所にまとめた — 根拠: 優先順の 1 (前倒しの判断) と、標準のボタンは文字の指定を無視するという iOS 18.6・26.0・27.3 での実測 / 覆すコスト: 低 (内部の作り) / 記録: exploration.md・deviation.md
+- 2026-12-28 picker-action-text-override [決定] 空文字は native の表示の直前で未指定とみなし、空白だけの文字は指定として扱う — 根拠: 優先順の 1 (前倒しの判断) / 覆すコスト: 低 / 記録: specs/cell-types-input/spec.md
+- 2026-12-28 picker-action-text-override [決定] 開いている選択面の文字は変えず、次に開いた選択面から効く。1 行に並ばない長い文字の表示は保証しない — 根拠: 優先順の 2 (今の Theme の扱いに揃えた) / 覆すコスト: 中 (公開の説明に書いた) / 記録: specs/cell-types-input/spec.md
+- 2026-12-28 picker-action-text-override [決定] Android の月の暦は、指定した文字だけを折り返さない 1 行にし、OS の文字の折り返しは今のままにした — 根拠: 優先順の 1 (未指定なら今の表示のまま) / 覆すコスト: 低 / 記録: second-opinion-code-001.md・002.md
+- 2026-12-28 picker-action-text-override [決定] 相方の提案レビューの指摘 6 件のうち、Side Effects の 1 件は採らなかった — 根拠: 突き合わせの採否規則 / 覆すコスト: 低 / 記録: second-opinion-spec-001.md
+- 2026-12-28 picker-action-text-override [決定] 画面を指定なしの表示と照合し、違いが取消と確定の文字とボタンの幅だけと確かめ、自動照合として記録した (オーナー未確認。暦の 1 行化は撮影の後に入れたので、その画像は撮り直していない) — 根拠: 委任状の自動承認 / 覆すコスト: 低 (確認のみ) / 記録: ui/brief.md の照合記録・ui/verification/ の画像 7 枚
+- 2026-12-28 picker-action-text-override [発見] 幅 320dp・文字の拡大率 2.0・「今日」つきの Android の月の暦では、「OK」の幅が日本語で 9dp、ドイツ語で 0dp になり、確定がほぼ見えない (以前からある問題。レビュアーが一時のテストで測った。端末では見ていない) `android/kssettingsview/src/main/kotlin/jp/kamusoft/kssettingsview/ui/DateCalendarDialog.kt:372` — 根拠: 完了報告 / 覆すコスト: 低 / 記録: 完了報告
+- 2026-12-28 picker-action-text-override [観測] Robolectric の既定の描画モードでは文字の折り返しが起きず、折り返しのテストが直す前から通った。`@GraphicsMode(NATIVE)` を付けると落ちた — 根拠: 完了報告 / 覆すコスト: — / 記録: 完了報告
+- 2026-12-28 picker-action-text-override [観測] 「指定したときだけ変わる」変更で、修正が未指定の側の表示も変えていた。ホスト側のレビューは見逃し、相方が見つけた — 根拠: 完了報告 / 覆すコスト: — / 記録: second-opinion-code-002.md
+- 2026-12-28 picker-action-text-override [観測] レビューのワーカーが、並列の担当と共用のスクラッチパッドの直下で `trash` にワイルドカードを使った。担当が記録を調べた範囲では自分のファイルだけで、メインの作業ファイルも残っている — 根拠: 完了報告・メインが直下を確かめた / 覆すコスト: — / 記録: 完了報告
+- 2026-12-28 picker-action-text-override [点検] 所要 72 分 (最長のワーカー: ksn-reviewer 7 分) — 根拠: 完了報告 / 覆すコスト: — / 記録: —
+- 2026-12-28 android-radiocell-selected-description-always [起動] 担当を起動 (レーン 2) — 根拠: — / 覆すコスト: — / 記録: —
+- 2026-12-28 ios-customcell-content-inserted-view-not-drawn [決定] 本体の動くコードは変えず、`CustomCell` の公開の doc コメントで避け方・付ける場所・フェードなどの演出が付かないことを案内する — 根拠: 優先順の 1 (前倒しの判断) / 覆すコスト: 低 (コメントだけ) / 記録: exploration.md の決定事項
+- 2026-12-28 ios-customcell-content-inserted-view-not-drawn [決定] 案内した書き方 (`if`、`if` / `else`、`ForEach` の追加) で描かれることを回帰テスト 3 件で押さえ、矢印のテストの足場を広げて使い回す — 根拠: 優先順の 4 / 覆すコスト: 低 (テスト 1 ファイル) / 記録: exploration.md の決定事項
+- 2026-12-28 ios-customcell-content-inserted-view-not-drawn [決定] 級を S にする (doc コメントとテストだけ) — 根拠: ksn-core の級の基準 / 覆すコスト: 低 / 記録: exploration.md の「変更級の推奨」
+- 2026-12-28 ios-customcell-content-inserted-view-not-drawn [観測] 担当が検出力を確かめる改変を一括置換で作り、`if` / `else` のテストの片側に置換が当たっていないのに気づかず、「3 件とも外すと 3 件が失敗」と証跡に書いた。review-001 が Major で見つけた。改変の diff を目で見て、意図した箇所がすべて変わったと確かめてから結果を書けば防げた — 根拠: 完了報告 / 覆すコスト: — / 記録: review-001.md
+- 2026-12-28 ios-customcell-content-inserted-view-not-drawn [点検] 所要 21 分 (最長のワーカー: ksn-reviewer 4 分) — 根拠: 完了報告 / 覆すコスト: — / 記録: —
+- 2026-12-28 picker-action-text-override [点検] 統合確認 OK cf84148 (2 分 34 秒) — 根拠: — / 覆すコスト: 低 / 記録: —
+- 2026-12-28 picker-action-text-override [起動] 蒸留担当を起動 — 根拠: — / 覆すコスト: — / 記録: —
+- 2026-12-28 picker-action-text-override [決定] core/ADR-0040 (選択面の取消と確定の文字は Theme だけでアプリに指定させ、OS が記号で描く操作は記号のまま読み上げに使う) を自動承認した — 根拠: 委任状の自動承認 / 覆すコスト: 高 (公開 API・ADR) / 記録: core/ADR-0040・蒸留コミット 3a2a602
+- 2026-12-28 picker-action-text-override [見送り] iOS のボタンの作り分け・空文字を未指定とみなす時点・開いている選択面の扱い・Android のカレンダー型の折り返しは ADR にせず concepts に残した。`handbook/cross/test-execution.md` の描画モードの表への文字の折り返しの 1 行、`style-resolution.md` (散文 14,779 字) の分割、取消の呼び名の揺れは提案だけ — 根拠: 蒸留報告 / 覆すコスト: 低 / 記録: 蒸留コミット 3a2a602
+- 2026-12-28 picker-action-text-override [観測] 昇格待ちの教訓: `worker-scratch-dir-shared-across-workers` (process、count 3 で閾値に達した) — 根拠: 蒸留報告 / 覆すコスト: — / 記録: `kasane/lessons/inbox/`
+- 2026-12-28 picker-action-text-override [申し送り] 宛先 —: `skills/` と README に 2 つの項目がまだ無い (docs-refresh、オーナーの依頼待ち) — 根拠: 蒸留報告 / 覆すコスト: 低 / 記録: 蒸留コミット 3a2a602
+- 2026-12-28 ios-customcell-content-inserted-view-not-drawn [点検] 統合確認 OK 8956d7f (2 分 53 秒) — 根拠: — / 覆すコスト: 低 / 記録: —
+- 2026-12-28 ios-customcell-content-inserted-view-not-drawn [起動] 蒸留担当を起動 — 根拠: — / 覆すコスト: — / 記録: —
+- 2026-12-28 ios-customcell-content-inserted-view-not-drawn [見送り] ADR は起票しない (OS の挙動の避け方の案内で、設計の選択を拘束しない)。初見可読性レビューは免除の条件に当たると判断して行っていない — 根拠: 蒸留報告 / 覆すコスト: 低 / 記録: 蒸留コミット 1e54220
+- 2026-12-28 ios-customcell-content-inserted-view-not-drawn [申し送り] 宛先 —: 避け方の案内は `skills/` と README にまだ無い (docs-refresh、オーナーの依頼待ち) — 根拠: 蒸留報告 / 覆すコスト: 低 / 記録: 蒸留コミット 1e54220
+- 2026-12-28 android-radiocell-selected-description-always [決定] `CheckboxCell` の行だけにチェックボックスの役割を持たせ、`RadioCell` と `SimpleCheckCell` には役割を付けない (変更前から「Check box」と読まれていたのは `CheckboxCell` だけで、印を外すだけだと失われるため) — 根拠: 優先順の 1・4 / 覆すコスト: 低 (内部の引数 1 つ) / 記録: deviation.md
+- 2026-12-28 android-radiocell-selected-description-always [決定] 手本の候補行が使う `isSelected` は使わず、状態の変化を行から直接知らせる (checked と selected の 2 つの状態が付くのを避けるため) — 根拠: 優先順の 1・2 / 覆すコスト: 低 (内部の 1 ファイルで閉じる) / 記録: exploration.md
+- 2026-12-28 android-radiocell-selected-description-always [決定] 無効の行も状態を伝えるよう、行を読み上げの対象に含めると明示する — 根拠: 優先順の 1 / 覆すコスト: 低 (1 行) / 記録: exploration.md
+- 2026-12-28 android-radiocell-selected-description-always [発見] Android: 右端の矢印の印に固定の英語の名前「Disclosure indicator」が付き、アプリの表示言語に合わない (コードで確認、発話は未確認) `android/kssettingsview/src/main/kotlin/jp/kamusoft/kssettingsview/ui/CommandCellViewHolder.kt:74`・`PickerCellViewHolder.kt:108`・`NumberPickerCellViewHolder.kt:95`・`TimePickerCellViewHolder.kt:95`・`DatePickerCellViewHolder.kt:176`・`CustomCellViewHolder.kt:393` — 根拠: 完了報告 / 覆すコスト: 低 / 記録: 完了報告
+- 2026-12-28 android-radiocell-selected-description-always [発見] iOS: `RadioCell` の行が、選択の状態を VoiceOver へ伝える指定を持たない。`SimpleCheckCell`・`CheckboxCell` にも見当たらない (コードの検索で確認、VoiceOver では未確認) `ios/Sources/KsSettingsViewUI/RadioCellView.swift`・`KsCheckmarkAccessoryView.swift` — 根拠: 完了報告 / 覆すコスト: 低 / 記録: 完了報告
+- 2026-12-28 android-radiocell-selected-description-always [発見] Android: キーボードの上キーで焦点を戻すと 1 行飛ばすことがある (Sample の「共通フィールド統合デモ」で確認。変更の前後で同じ動き。原因の箇所は未調査) — 根拠: 完了報告 / 覆すコスト: 低 / 記録: 完了報告
+- 2026-12-28 android-radiocell-selected-description-always [観測] 変化を知らせる処理を 3 種の Cell に入れたのに、テストが 1 種の 1 経路だけだったことをレビューで指摘された (同じ処理を複数の種別に入れたら、種別と経路ごとに外して落ちるかを確かめる) — 根拠: 完了報告 / 覆すコスト: — / 記録: review-001.md
+- 2026-12-28 android-radiocell-selected-description-always [観測] 担当が、割当のエミュレータの中の自分の一時ファイル 1 つを `adb shell rm` で消した (端末の中では `trash` が使えないため。リポジトリと Mac のファイルには及ばない) — 根拠: 完了報告 / 覆すコスト: — / 記録: 完了報告
+- 2026-12-28 android-radiocell-selected-description-always [点検] 所要 32 分 (最長のワーカー: ksn-reviewer 6 分) — 根拠: 完了報告 / 覆すコスト: — / 記録: —
+- 2026-12-28 android-radiocell-selected-description-always [点検] 統合確認 OK f6e3a0c (3 分 2 秒) — 根拠: — / 覆すコスト: 低 / 記録: —
+- 2026-12-28 android-radiocell-selected-description-always [起動] 蒸留担当を起動 — 根拠: — / 覆すコスト: — / 記録: —
+- 2026-12-28 android-radiocell-selected-description-always [見送り] ADR は起票しない (内部の 1 ファイルに閉じた可逆な修正)。端末の中の削除 (`adb shell rm`) は教訓にしていない (trash の決まりの対象外と明記するかはハーネス側の判断)。初見可読性レビューは免除の条件に当たると判断して行っていない — 根拠: 蒸留報告 / 覆すコスト: 低 / 記録: 蒸留コミット c72c3fe
+- 2026-12-28 — [点検] 受け入れ検証 OK dc16528 (iOS 1334・Android 3480・MAUI 648 件、失敗 0。3 分 20 秒 / 上限 6 分) — 根拠: 委任状の完了条件 / 覆すコスト: 低 / 記録: autopilot-report.md

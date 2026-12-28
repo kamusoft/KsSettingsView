@@ -188,6 +188,18 @@ class KsSettingsViewDefaultsTest {
     }
 
     @Test
+    fun `既定のセットは選択面の操作の文字を未指定にし 解決は指定した文字を落とさない`() {
+        for (darkTheme in listOf(false, true)) {
+            val defaults = KsSettingsViewDefaults.theme(darkTheme)
+            assertEquals(null, defaults.pickerCancelText)
+            assertEquals(null, defaults.pickerConfirmText)
+            val resolved = Theme(pickerCancelText = "やめる", pickerConfirmText = "決める").resolvedFor(darkTheme)
+            assertEquals("darkTheme=$darkTheme", "やめる", resolved.pickerCancelText)
+            assertEquals("darkTheme=$darkTheme", "決める", resolved.pickerConfirmText)
+        }
+    }
+
+    @Test
     fun `解決は明示した選択面の 3 色を外観で置き換えない`() {
         val explicit = Theme(
             pickerAccentTextColor = Color(0xFF8F6500),
