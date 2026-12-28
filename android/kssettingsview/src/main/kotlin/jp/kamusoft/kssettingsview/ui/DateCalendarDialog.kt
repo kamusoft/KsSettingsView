@@ -386,7 +386,7 @@ internal class DateCalendarDialog(
             }
             Spacer(modifier = Modifier.weight(1f))
             TextButton(onClick = { cancel() }, colors = actionColors) {
-                Text(cancelLabel)
+                ActionLabel(cancelLabel)
             }
             TextButton(
                 onClick = { confirmSelection() },
@@ -394,9 +394,15 @@ internal class DateCalendarDialog(
                 enabled = state.selectedDateMillis != null,
                 colors = actionColors,
             ) {
-                Text(confirmLabel)
+                ActionLabel(confirmLabel)
             }
         }
+    }
+
+    /** 取消と確定の文字。アプリが長い文字を渡しても、操作行が高くならないように折り返さず 1 行で描く。 */
+    @Composable
+    private fun ActionLabel(text: String) {
+        Text(text = text, softWrap = false, maxLines = 1)
     }
 
     /**

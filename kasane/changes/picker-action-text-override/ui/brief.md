@@ -34,6 +34,10 @@
 | `ui/verification/maui-android-ja-en-null.png` | MAUI の Android。左から日本語の指定・英語へ変えたあとの数とカレンダー・`null` に戻したあとの一覧 | 変えたあとに開いた選択面から新しい文字になり、`null` で OS の文字に戻る |
 | `ui/verification/maui-ios-18-ja-en.png` | MAUI の iOS 18.6。日本語の指定の一覧と、英語へ変えたあとのカレンダー | 同上 |
 
+Android の画像で、選択面の後ろの一覧が左端の細い幅にしか描かれていないのは、撮影用の一時の画面が `KsSettingsView` に幅を指定していなかったため。幅を指定した一時の画面では全幅で描かれることを確かめた。
+
+撮影のあとに、Android のカレンダー型の取消と確定の文字を折り返さない指定にした (review-001・second-opinion-code-001)。画像の文字は元から 1 行に収まっているので撮り直していない。
+
 読み上げの名前 (画面の要素の一覧の label)。TalkBack と VoiceOver の実際の発話は聞いていない。
 
 | 環境 | 指定なし | 指定あり |

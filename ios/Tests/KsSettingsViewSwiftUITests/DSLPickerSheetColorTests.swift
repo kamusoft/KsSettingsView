@@ -2,8 +2,9 @@
 // KsSettingsViewSwiftUITests
 //
 // 宣言 DSL の再評価で `Theme.pickerAccentTextColor` / `Theme.pickerConfirmButtonColor` だけを変えたときと、
-// 操作の文字 (`Theme.pickerCancelText` / `Theme.pickerConfirmText`) だけを変えたときに、次に開く PickerCell の選択面と、ホイール型のツールバーへ届くことを検証する。Store 方式と DSL 方式は
-// 同じ観測結果になることを両方で確かめる決まりになっている (core/ADR-0018)。
+// 操作の文字 (`Theme.pickerCancelText` / `Theme.pickerConfirmText`) だけを変えたときに、次に開く
+// PickerCell の選択面と、ホイール型のツールバーへ届くことを検証する。Store 方式と DSL 方式は同じ
+// 観測結果になることを両方で確かめる決まりになっている (core/ADR-0018)。
 //
 // Store 方式の同じ検証は `KsSettingsViewUITests.InputCellsTests` にある。DSL 方式は representable の
 // update から `Store.applyTheme(_:)` へ渡す別経路で、Theme は構造の差分を通らないため、片方だけでは

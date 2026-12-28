@@ -11,11 +11,14 @@ import androidx.core.os.BundleCompat
 import androidx.compose.material3.DisplayMode
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.junit4.createEmptyComposeRule
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performSemanticsAction
+import androidx.compose.ui.text.TextLayoutResult
 import androidx.recyclerview.widget.RecyclerView
 import androidx.test.core.app.ApplicationProvider
 import jp.kamusoft.kssettingsview.R
@@ -37,6 +40,7 @@ import org.robolectric.RobolectricTestRunner
 import org.robolectric.Shadows.shadowOf
 import org.robolectric.android.controller.ActivityController
 import org.robolectric.annotation.Config
+import org.robolectric.annotation.GraphicsMode
 import org.robolectric.shadows.ShadowDialog
 import java.time.LocalDate
 
@@ -323,7 +327,7 @@ class DateCalendarRecreationTest {
      */
     @Test
     fun `操作行の文字は Theme の指定で描かれ 再生成後は提示し直した時点の Theme の文字になる`() {
-        val notified = mutableListOf<LocalDate>()
+        val events = mutableListOf<String>()
         HostActivity.hostTheme = Theme(pickerCancelText = "やめる", pickerConfirmText = "決める")
         val ctrl = launch(rootOf(dateCell()))
         openDialog(HostActivity.settingsViews.single())
@@ -331,31 +335,60 @@ class DateCalendarRecreationTest {
         composeRule.onNodeWithText("決める").assertExists()
 
         HostActivity.hostTheme = Theme(pickerCancelText = "Dismiss", pickerConfirmText = "Apply")
-        recreate(ctrl, rootOf(dateCell(onValueChanged = { notified.add(it) })))
+        recreate(ctrl, rootOf(recordingCell(events)))
 
         val restored = requireNotNull(shownDialog()) { "再生成後に選択面が提示されていない" }
         composeRule.onAllNodesWithText("やめる").assertCountEquals(0)
         composeRule.onNodeWithText("Dismiss").assertExists()
         composeRule.onNodeWithText("Apply").performClick()
         composeRule.waitForIdle()
+        shadowOf(Looper.getMainLooper()).idle()
 
-        assertEquals("指定した文字の確定で値が 1 回だけ届く", 1, notified.size)
         assertFalse(restored.isShowing)
+        assertEquals(
+            "指定した文字の確定で、値と閉じ切りの通知がこの順に 1 回ずつ届く",
+            listOf("changed:$INITIAL_DATE", "completed:$INITIAL_DATE"),
+            events,
+        )
     }
 
     /** 指定した文字の取消は、値を届けずに選択面を閉じる。 */
     @Test
     fun `指定した文字の取消をタップすると通知せずに閉じる`() {
-        val notified = mutableListOf<LocalDate>()
+        val events = mutableListOf<String>()
         HostActivity.hostTheme = Theme(pickerCancelText = "やめる")
-        launch(rootOf(dateCell(onValueChanged = { notified.add(it) })))
+        launch(rootOf(recordingCell(events)))
         val dialog = openDialog(HostActivity.settingsViews.single())
 
         composeRule.onNodeWithText("やめる").performClick()
         composeRule.waitForIdle()
+        shadowOf(Looper.getMainLooper()).idle()
 
         assertFalse(dialog.isShowing)
-        assertTrue("取消で通知された: $notified", notified.isEmpty())
+        assertTrue("取消で通知された: $events", events.isEmpty())
+    }
+
+    /**
+     * 幅に収まらない文字を渡しても、操作行の文字は折り返さず 1 行で描く。
+     *
+     * 既定の描画モードは文字の幅を実際より小さく測り、折り返しが起きないので、実測のモードで描く。
+     */
+    @Test
+    @Config(qualifiers = "ja-w320dp-h640dp")
+    @GraphicsMode(GraphicsMode.Mode.NATIVE)
+    fun `幅に収まらない取消と確定の文字も 1 行で描く`() {
+        val cancelText = "Discard the changes and close"
+        val confirmText = "Use the selected date"
+        HostActivity.hostTheme = Theme(pickerCancelText = cancelText, pickerConfirmText = confirmText)
+        launch(rootOf(dateCell(todayText = "今日")))
+        openDialog(HostActivity.settingsViews.single())
+
+        listOf(cancelText, confirmText).forEach { text ->
+            val layouts = mutableListOf<TextLayoutResult>()
+            composeRule.onNodeWithText(text, useUnmergedTree = true)
+                .performSemanticsAction(SemanticsActions.GetTextLayoutResult) { it(layouts) }
+            assertEquals("「$text」が折り返された", 1, layouts.single().lineCount)
+        }
     }
 
     @Test
