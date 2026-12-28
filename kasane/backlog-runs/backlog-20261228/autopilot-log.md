@@ -57,3 +57,12 @@
 - 2026-12-28 ios-customcell-content-inserted-view-not-drawn [起動] 蒸留担当を起動 — 根拠: — / 覆すコスト: — / 記録: —
 - 2026-12-28 ios-customcell-content-inserted-view-not-drawn [見送り] ADR は起票しない (OS の挙動の避け方の案内で、設計の選択を拘束しない)。初見可読性レビューは免除の条件に当たると判断して行っていない — 根拠: 蒸留報告 / 覆すコスト: 低 / 記録: 蒸留コミット 1e54220
 - 2026-12-28 ios-customcell-content-inserted-view-not-drawn [申し送り] 宛先 —: 避け方の案内は `skills/` と README にまだ無い (docs-refresh、オーナーの依頼待ち) — 根拠: 蒸留報告 / 覆すコスト: 低 / 記録: 蒸留コミット 1e54220
+- 2026-12-28 android-radiocell-selected-description-always [決定] `CheckboxCell` の行だけにチェックボックスの役割を持たせ、`RadioCell` と `SimpleCheckCell` には役割を付けない (変更前から「Check box」と読まれていたのは `CheckboxCell` だけで、印を外すだけだと失われるため) — 根拠: 優先順の 1・4 / 覆すコスト: 低 (内部の引数 1 つ) / 記録: deviation.md
+- 2026-12-28 android-radiocell-selected-description-always [決定] 手本の候補行が使う `isSelected` は使わず、状態の変化を行から直接知らせる (checked と selected の 2 つの状態が付くのを避けるため) — 根拠: 優先順の 1・2 / 覆すコスト: 低 (内部の 1 ファイルで閉じる) / 記録: exploration.md
+- 2026-12-28 android-radiocell-selected-description-always [決定] 無効の行も状態を伝えるよう、行を読み上げの対象に含めると明示する — 根拠: 優先順の 1 / 覆すコスト: 低 (1 行) / 記録: exploration.md
+- 2026-12-28 android-radiocell-selected-description-always [発見] Android: 右端の矢印の印に固定の英語の名前「Disclosure indicator」が付き、アプリの表示言語に合わない (コードで確認、発話は未確認) `android/kssettingsview/src/main/kotlin/jp/kamusoft/kssettingsview/ui/CommandCellViewHolder.kt:74`・`PickerCellViewHolder.kt:108`・`NumberPickerCellViewHolder.kt:95`・`TimePickerCellViewHolder.kt:95`・`DatePickerCellViewHolder.kt:176`・`CustomCellViewHolder.kt:393` — 根拠: 完了報告 / 覆すコスト: 低 / 記録: 完了報告
+- 2026-12-28 android-radiocell-selected-description-always [発見] iOS: `RadioCell` の行が、選択の状態を VoiceOver へ伝える指定を持たない。`SimpleCheckCell`・`CheckboxCell` にも見当たらない (コードの検索で確認、VoiceOver では未確認) `ios/Sources/KsSettingsViewUI/RadioCellView.swift`・`KsCheckmarkAccessoryView.swift` — 根拠: 完了報告 / 覆すコスト: 低 / 記録: 完了報告
+- 2026-12-28 android-radiocell-selected-description-always [発見] Android: キーボードの上キーで焦点を戻すと 1 行飛ばすことがある (Sample の「共通フィールド統合デモ」で確認。変更の前後で同じ動き。原因の箇所は未調査) — 根拠: 完了報告 / 覆すコスト: 低 / 記録: 完了報告
+- 2026-12-28 android-radiocell-selected-description-always [観測] 変化を知らせる処理を 3 種の Cell に入れたのに、テストが 1 種の 1 経路だけだったことをレビューで指摘された (同じ処理を複数の種別に入れたら、種別と経路ごとに外して落ちるかを確かめる) — 根拠: 完了報告 / 覆すコスト: — / 記録: review-001.md
+- 2026-12-28 android-radiocell-selected-description-always [観測] 担当が、割当のエミュレータの中の自分の一時ファイル 1 つを `adb shell rm` で消した (端末の中では `trash` が使えないため。リポジトリと Mac のファイルには及ばない) — 根拠: 完了報告 / 覆すコスト: — / 記録: 完了報告
+- 2026-12-28 android-radiocell-selected-description-always [点検] 所要 32 分 (最長のワーカー: ksn-reviewer 6 分) — 根拠: 完了報告 / 覆すコスト: — / 記録: —
