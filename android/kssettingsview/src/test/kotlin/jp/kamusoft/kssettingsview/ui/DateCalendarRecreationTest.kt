@@ -11,7 +11,11 @@ import androidx.core.os.BundleCompat
 import androidx.compose.material3.DisplayMode
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.junit4.createEmptyComposeRule
+import androidx.compose.ui.test.onAllNodesWithText
+import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.performClick
 import androidx.recyclerview.widget.RecyclerView
 import androidx.test.core.app.ApplicationProvider
 import jp.kamusoft.kssettingsview.R
@@ -310,6 +314,48 @@ class DateCalendarRecreationTest {
         val restored = requireNotNull(shownDialog()) { "再生成後に選択面が提示されていない" }
         assertEquals("提示し直したカレンダーが新しい Theme の字の色でない", PICKER_TEXT_AFTER, restored.colors.actionText)
         assertEquals("強調色は字の色に引きずられない", THEME_ACCENT, restored.colors.accent)
+    }
+
+    /**
+     * 行のタップで開いたカレンダーも、再生成のあとに提示し直したカレンダーも、操作行に Theme の文字を描く。
+     *
+     * 提示し直した選択面は、組み直した View が受け取った Theme から文字を決め直す。
+     */
+    @Test
+    fun `操作行の文字は Theme の指定で描かれ 再生成後は提示し直した時点の Theme の文字になる`() {
+        val notified = mutableListOf<LocalDate>()
+        HostActivity.hostTheme = Theme(pickerCancelText = "やめる", pickerConfirmText = "決める")
+        val ctrl = launch(rootOf(dateCell()))
+        openDialog(HostActivity.settingsViews.single())
+        composeRule.onNodeWithText("やめる").assertExists()
+        composeRule.onNodeWithText("決める").assertExists()
+
+        HostActivity.hostTheme = Theme(pickerCancelText = "Dismiss", pickerConfirmText = "Apply")
+        recreate(ctrl, rootOf(dateCell(onValueChanged = { notified.add(it) })))
+
+        val restored = requireNotNull(shownDialog()) { "再生成後に選択面が提示されていない" }
+        composeRule.onAllNodesWithText("やめる").assertCountEquals(0)
+        composeRule.onNodeWithText("Dismiss").assertExists()
+        composeRule.onNodeWithText("Apply").performClick()
+        composeRule.waitForIdle()
+
+        assertEquals("指定した文字の確定で値が 1 回だけ届く", 1, notified.size)
+        assertFalse(restored.isShowing)
+    }
+
+    /** 指定した文字の取消は、値を届けずに選択面を閉じる。 */
+    @Test
+    fun `指定した文字の取消をタップすると通知せずに閉じる`() {
+        val notified = mutableListOf<LocalDate>()
+        HostActivity.hostTheme = Theme(pickerCancelText = "やめる")
+        launch(rootOf(dateCell(onValueChanged = { notified.add(it) })))
+        val dialog = openDialog(HostActivity.settingsViews.single())
+
+        composeRule.onNodeWithText("やめる").performClick()
+        composeRule.waitForIdle()
+
+        assertFalse(dialog.isShowing)
+        assertTrue("取消で通知された: $notified", notified.isEmpty())
     }
 
     @Test

@@ -156,6 +156,12 @@ class KsBridgeTheme {
     /** 選択面の塗りで描かれる確定ボタンの上に載る文字色（ARGB） */
     var pickerConfirmButtonTextColor: Int? = null
 
+    /** 選択面の取消の文字 */
+    var pickerCancelText: String? = null
+
+    /** 選択面の確定の文字 */
+    var pickerConfirmText: String? = null
+
     /**
      * DTO から Native の `Theme` を解決する。
      *
@@ -205,6 +211,8 @@ class KsBridgeTheme {
             pickerConfirmButtonColor = KsBridgeColor.color(pickerConfirmButtonColor),
             pickerConfirmButtonTextColor = KsBridgeColor.color(pickerConfirmButtonTextColor),
             cellTitleWrapRatio = cellTitleWrapRatio,
+            pickerCancelText = pickerCancelText,
+            pickerConfirmText = pickerConfirmText,
         )
     }
 

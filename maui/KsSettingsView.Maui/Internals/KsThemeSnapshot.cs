@@ -138,4 +138,12 @@ internal sealed record KsThemeSnapshot
     /// iOS の gateway は運ばない。
     /// </remarks>
     public int? AndroidPickerConfirmButtonTextColor { get; init; }
+
+    /// <summary>選択面の取消の文字。</summary>
+    /// <remarks>利用側が指定した値のまま運ぶ。空文字を未指定とみなすのは Native が決める。</remarks>
+    public string? PickerCancelText { get; init; }
+
+    /// <summary>選択面の確定の文字。</summary>
+    /// <remarks>利用側が指定した値のまま運ぶ。空文字を未指定とみなすのは Native が決める。</remarks>
+    public string? PickerConfirmText { get; init; }
 }

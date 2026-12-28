@@ -177,6 +177,25 @@ class KsBridgeThemeTest {
         assertEquals(Color(OPAQUE_BLUE), applied.pickerConfirmButtonTextColor)
     }
 
+    /** 選択面の操作の文字は空文字も含めてそのまま写され、未指定 (null) は Native の Theme の未指定になる。 */
+    @Test
+    fun `setTheme の選択面の操作の文字がそのまま Theme へ写り 未指定は未指定になる`() {
+        val fixture = KsBridgeFixture.standard()
+
+        fixture.bridge.setTheme(
+            KsBridgeTheme().apply {
+                pickerCancelText = "やめる"
+                pickerConfirmText = ""
+            },
+        )
+        assertEquals("やめる", fixture.bridge.store.theme.value.pickerCancelText)
+        assertEquals("", fixture.bridge.store.theme.value.pickerConfirmText)
+
+        fixture.bridge.setTheme(KsBridgeTheme())
+        assertEquals(null, fixture.bridge.store.theme.value.pickerCancelText)
+        assertEquals(null, fixture.bridge.store.theme.value.pickerConfirmText)
+    }
+
     /** 選択面の 3 色の未指定 (null) は、Native の Theme の未指定になる。 */
     @Test
     fun `setTheme の選択面の 3 色の未指定は Theme 側の未指定になる`() {

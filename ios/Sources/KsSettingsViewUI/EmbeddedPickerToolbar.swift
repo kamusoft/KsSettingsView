@@ -42,9 +42,11 @@ internal enum EmbeddedPickerToolbar {
     ///     （と文字だけで描かれる完了）へボタンごとの tint として付ける
     ///   - pickerConfirmButtonColor: `Theme.pickerConfirmButtonColor`。指定時だけ、塗りで描かれる完了へ
     ///     ボタンごとの tint として付ける
-    ///   - drawsFilledConfirmButton: 完了ボタンが塗りで描かれるか（既定は実行中のアプリでの描き分け
-    ///     `Theme.drawsFilledConfirmButton`。`UIDesignRequiresCompatibility` を `true` にしたアプリの
-    ///     iOS 26 では文字だけとして扱う）
+    ///   - cancelText: `Theme.pickerCancelText`。指定時だけ、取消の文字（記号で描かれるときは読み上げの名前）にする
+    ///   - confirmText: `Theme.pickerConfirmText`。指定時だけ、完了の文字（記号で描かれるときは読み上げの名前）にする
+    ///   - drawsFilledConfirmButton: 完了ボタンが塗りと記号で描かれるか。取消が記号で描かれるかも同じ
+    ///     （既定は実行中のアプリでの描き分け `Theme.drawsFilledConfirmButton`。
+    ///     `UIDesignRequiresCompatibility` を `true` にしたアプリの iOS 26 では文字だけとして扱う）
     ///   - cancelTarget / cancelAction: Cancel ボタンの target / action
     ///   - doneTarget / doneAction: Done ボタンの target / action
     ///   - todayTarget / todayAction: Today ボタンの target / action（`todayText` が non-nil/non-empty のときに反映）
@@ -54,6 +56,8 @@ internal enum EmbeddedPickerToolbar {
         accentColor: UIColor?,
         pickerAccentTextColor: UIColor?,
         pickerConfirmButtonColor: UIColor?,
+        cancelText: String?,
+        confirmText: String?,
         drawsFilledConfirmButton: Bool = Theme.drawsFilledConfirmButton,
         cancelTarget: AnyObject,
         cancelAction: Selector,
@@ -71,13 +75,17 @@ internal enum EmbeddedPickerToolbar {
             toolbar.tintColor = c
         }
 
-        let cancelButton = UIBarButtonItem(
-            barButtonSystemItem: .cancel,
+        let cancelButton = PickerActionBarButton.make(
+            role: .cancel,
+            text: cancelText,
+            drawsSymbol: drawsFilledConfirmButton,
             target: cancelTarget,
             action: cancelAction
         )
-        let doneButton = UIBarButtonItem(
-            barButtonSystemItem: .done,
+        let doneButton = PickerActionBarButton.make(
+            role: .done,
+            text: confirmText,
+            drawsSymbol: drawsFilledConfirmButton,
             target: doneTarget,
             action: doneAction
         )

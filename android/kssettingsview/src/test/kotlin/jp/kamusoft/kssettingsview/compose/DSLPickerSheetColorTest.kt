@@ -30,12 +30,13 @@ import jp.kamusoft.kssettingsview.ui.KsSettingsView as KsSettingsViewLayout
 
 /**
  * DSL 方式の入口を通しても、Theme の選択面の 3 色（`pickerAccentTextColor` / `pickerConfirmButtonColor` /
- * `pickerConfirmButtonTextColor`）の変更が次に開く選択面へ届くことの検証。Store 方式と DSL 方式は
+ * `pickerConfirmButtonTextColor`）と操作の文字（`pickerCancelText` / `pickerConfirmText`）の変更が
+ * 次に開く選択面へ届くことの検証。Store 方式と DSL 方式は
  * 同じ観測結果になることを両方で確かめる決まりになっている（core/ADR-0018）。
  *
  * Store 方式の同じ検証は `jp.kamusoft.kssettingsview.ui.ThemeAppearanceResolutionTest` にある。DSL 方式は
  * 宣言の再評価から Store へ流し込む経路が別なので、片方だけでは再評価で届かない回帰を拾えない。
- * 観測点は開いた選択面の実描画値（取消の文字色・確定の塗り・確定の文字色）とする。
+ * 観測点は開いた選択面の実描画値（取消の文字色・確定の塗り・確定の文字色と、取消・確定の文字）とする。
  */
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [33])
@@ -90,6 +91,44 @@ class DSLPickerSheetColorTest {
         assertEquals("DSL の再評価で取消の字の色が届く", TEXT_B.toArgb(), after.cancelView.currentTextColor)
         assertEquals("DSL の再評価で確定の塗りが届く", FILL_D.toArgb(), confirmPillColor(after))
         assertEquals("DSL の再評価で確定の字の色が届く", ON_FILL_E.toArgb(), after.confirmView.currentTextColor)
+    }
+
+    @Test
+    fun `DSL の再評価で操作の文字だけを変えた Theme が次に開く選択面へ届く`() {
+        var theme by mutableStateOf(Theme(pickerCancelText = "やめる", pickerConfirmText = "決める"))
+        composeRule.setContent {
+            KsSettingsView(theme = theme) {
+                Section(header = "見出し") {
+                    cell(
+                        PickerCell(
+                            id = "p1",
+                            title = "言語",
+                            items = listOf(PickerItem("A"), PickerItem("B")),
+                            selectionMode = PickerSelectionMode.Multiple,
+                        ),
+                    )
+                }
+            }
+        }
+        composeRule.waitForIdle()
+        val layout = requireNotNull(findLayout()) { "KsSettingsView が View ツリーから見つかりません" }
+        val before = openPickerSheet(layout)
+        assertEquals("やめる", before.cancelView.text.toString())
+        assertEquals("決める", before.confirmView.text.toString())
+        before.dismiss()
+        idle()
+
+        theme = theme.copy(pickerCancelText = "Dismiss", pickerConfirmText = "Apply")
+        composeRule.waitForIdle()
+        awaitConvergence(
+            layout,
+            extraDiagnostics = { "Theme: ${layout.internalTheme()}" },
+        ) { layout.internalTheme().pickerConfirmText == "Apply" }
+        layoutView(layout)
+
+        val after = openPickerSheet(layout)
+        assertEquals("Dismiss", after.cancelView.text.toString())
+        assertEquals("Apply", after.confirmView.text.toString())
     }
 
     /** 行をタップして選択面を提示し、提示されたシートを返す。 */

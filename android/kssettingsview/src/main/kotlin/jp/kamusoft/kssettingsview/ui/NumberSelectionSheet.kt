@@ -14,8 +14,9 @@ import com.google.android.material.bottomsheet.BottomSheetDialog
  *
  * 器は Material の `BottomSheetDialog`、中身は「ドラッグハンドル + ヘッダー + ホイール」で構成する
  * （android/ADR-0007。ヘッダーの意匠は [PickerSelectionSheet]（android/ADR-0005）と共有）。
- * ヘッダーは左に取消、中央に `pickerTitle ?: title`、右に確定を置き、操作ラベルは OS の公開
- * 文字列リソース（`android.R.string.ok` / `android.R.string.cancel`）から解決する。
+ * ヘッダーは左に取消、中央に `pickerTitle ?: title`、右に確定を置き、操作ラベルは Theme の指定
+ * （`pickerCancelText` / `pickerConfirmText`）を使い、未指定なら OS の公開文字列リソース
+ * （`android.R.string.cancel` / `android.R.string.ok`）から解決する。
  *
  * 確定経路は確定ボタンだけで、そのとき選択中の候補 index を [onConfirmed] へ1回渡して閉じる。
  * それ以外の閉じ方（取消ボタン・シート外側タップ・Back 操作・下方向スワイプ）では callback を

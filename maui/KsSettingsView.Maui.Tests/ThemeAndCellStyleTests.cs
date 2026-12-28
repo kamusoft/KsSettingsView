@@ -449,6 +449,49 @@ public class ThemeAndCellStyleTests
         Assert.That(scope.Gateway.Theme, Is.EqualTo(new KsThemeSnapshot()));
     }
 
+    // ---- 選択面の取消と確定の文字 ----
+
+    /// <summary>接続前に指定した文字は、空文字も含めて変えずに、接続時の Theme の写しとして届く。</summary>
+    [TestCase("やめる", "決める")]
+    [TestCase("", "")]
+    [TestCase("やめる", null)]
+    [TestCase(null, null)]
+    public void PickerActionTextsAreCarriedByThemeAsIs(string? cancel, string? confirm)
+    {
+        SettingsView view = new() { PickerCancelText = cancel, PickerConfirmText = confirm };
+
+        GatewayScope scope = GatewayScope.Connect(view);
+
+        Assert.That(
+            scope.All<GatewayCall.SetTheme>().Last().Theme,
+            Is.EqualTo(new KsThemeSnapshot { PickerCancelText = cancel, PickerConfirmText = confirm }));
+    }
+
+    /// <summary>
+    /// 表示中に文字を 1 つだけ変えると、変えた値だけが違う写しが届き、null に戻すと未指定の写しが届く。
+    /// </summary>
+    [Test]
+    public void PickerActionTextChangesWhileConnectedAreApplied()
+    {
+        SettingsView view = new() { PickerCancelText = "やめる", PickerConfirmText = "決める" };
+        GatewayScope scope = GatewayScope.Connect(view).Reset();
+
+        view.PickerCancelText = "Dismiss";
+        view.PickerConfirmText = "Apply";
+        view.PickerCancelText = null;
+        view.PickerConfirmText = null;
+
+        Assert.That(
+            scope.All<GatewayCall.SetTheme>().Select(static call => call.Theme),
+            Is.EqualTo(new[]
+            {
+                new KsThemeSnapshot { PickerCancelText = "Dismiss", PickerConfirmText = "決める" },
+                new KsThemeSnapshot { PickerCancelText = "Dismiss", PickerConfirmText = "Apply" },
+                new KsThemeSnapshot { PickerConfirmText = "Apply" },
+                new KsThemeSnapshot(),
+            }));
+    }
+
     // ---- Title と ValueText の折り返しの比率 ----
 
     /// <summary>

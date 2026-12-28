@@ -1071,6 +1071,16 @@ interface KsBridgeTheme
     [NullAllowed]
     [Export("pickerConfirmButtonColor", ArgumentSemantic.Strong)]
     NSNumber PickerConfirmButtonColor { get; set; }
+
+    /// <summary>選択面の取消の文字</summary>
+    [NullAllowed]
+    [Export("pickerCancelText")]
+    string PickerCancelText { get; set; }
+
+    /// <summary>選択面の確定の文字</summary>
+    [NullAllowed]
+    [Export("pickerConfirmText")]
+    string PickerConfirmText { get; set; }
 }
 
 /// <summary>
