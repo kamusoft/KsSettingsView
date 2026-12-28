@@ -2,6 +2,7 @@ package jp.kamusoft.kssettingsview.ui
 
 import android.content.res.ColorStateList
 import android.view.ViewGroup
+import android.widget.CheckBox
 import android.widget.FrameLayout
 import com.google.android.material.checkbox.MaterialCheckBox
 
@@ -17,6 +18,15 @@ internal class CheckboxCellViewHolder(
 ) : CellViewHolder<CheckboxCell>(views.root) {
 
     private var currentHandler: ((Boolean) -> Unit)? = null
+
+    init {
+        exposeCheckedStateOnRow(
+            row = views.root,
+            mark = checkBox,
+            // 印を読み上げの対象から外すと「チェックボックス」という役割も失われるので、行が引き継ぐ。
+            roleClassName = CheckBox::class.java.name,
+        ) { checkBox.isChecked }
+    }
 
     override fun bind(cell: CheckboxCell, theme: Theme) {
         val effective = EffectiveStyle.from(theme, cell.style, views.root.context.isKsDarkAppearance())
@@ -35,7 +45,10 @@ internal class CheckboxCellViewHolder(
         // チェック状態の初期表示。プログラム的 setChecked で古いリスナーが発火しないよう
         // 一度 listener を外してから設定する。
         checkBox.setOnCheckedChangeListener(null)
-        checkBox.isChecked = cell.isChecked
+        if (checkBox.isChecked != cell.isChecked) {
+            checkBox.isChecked = cell.isChecked
+            notifyCheckedStateChangedOnRow(views.root)
+        }
 
         val accent = cell.accentColor.toArgbOrElse(effective.accentColor)
         checkBox.buttonTintList = ColorStateList.valueOf(accent)
@@ -48,6 +61,7 @@ internal class CheckboxCellViewHolder(
             views.root.isClickable = true
             views.root.setOnClickListener {
                 checkBox.toggle()
+                notifyCheckedStateChangedOnRow(views.root)
             }
         } else {
             views.root.setOnClickListener(null)
@@ -97,7 +111,6 @@ internal class CheckboxCellViewHolder(
                 setPadding(0, 0, 0, 0)
                 isFocusable = false
                 isClickable = false
-                contentDescription = "Checked"
             }
             views.accessoryHolder.addView(checkBox)
             return CheckboxCellViewHolder(views = views, checkBox = checkBox)
