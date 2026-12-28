@@ -53,3 +53,5 @@
 - 2026-12-28 picker-action-text-override [見送り] iOS のボタンの作り分け・空文字を未指定とみなす時点・開いている選択面の扱い・Android のカレンダー型の折り返しは ADR にせず concepts に残した。`handbook/cross/test-execution.md` の描画モードの表への文字の折り返しの 1 行、`style-resolution.md` (散文 14,779 字) の分割、取消の呼び名の揺れは提案だけ — 根拠: 蒸留報告 / 覆すコスト: 低 / 記録: 蒸留コミット 3a2a602
 - 2026-12-28 picker-action-text-override [観測] 昇格待ちの教訓: `worker-scratch-dir-shared-across-workers` (process、count 3 で閾値に達した) — 根拠: 蒸留報告 / 覆すコスト: — / 記録: `kasane/lessons/inbox/`
 - 2026-12-28 picker-action-text-override [申し送り] 宛先 —: `skills/` と README に 2 つの項目がまだ無い (docs-refresh、オーナーの依頼待ち) — 根拠: 蒸留報告 / 覆すコスト: 低 / 記録: 蒸留コミット 3a2a602
+- 2026-12-28 ios-customcell-content-inserted-view-not-drawn [点検] 統合確認 OK 8956d7f (2 分 53 秒) — 根拠: — / 覆すコスト: 低 / 記録: —
+- 2026-12-28 ios-customcell-content-inserted-view-not-drawn [起動] 蒸留担当を起動 — 根拠: — / 覆すコスト: — / 記録: —
