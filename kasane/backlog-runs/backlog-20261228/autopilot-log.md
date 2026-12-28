@@ -27,3 +27,5 @@
 - 2026-12-28 ios-customcell-content-inserted-view-not-drawn [起動] 担当を起動 (レーン 1) — 根拠: — / 覆すコスト: — / 記録: —
 - 2026-12-28 ios-description-clipped-after-safe-area-narrows-row [点検] 統合確認 OK 3ae8857 (3 分 4 秒) — 根拠: — / 覆すコスト: 低 / 記録: —
 - 2026-12-28 ios-description-clipped-after-safe-area-narrows-row [起動] 蒸留担当を起動 — 根拠: — / 覆すコスト: — / 記録: —
+- 2026-12-28 ios-description-clipped-after-safe-area-narrows-row [見送り] ADR は起票しない (1 ファイルの内部の判定に閉じた可逆な修正)。`TitleWrappingTests.swift` の冒頭の説明への 1 文の追記は、蒸留ではコードを変えないため入れていない。`cell-row-layout.md` のこの change と関わらない節の用語と補足は直していない (ksn-concept の手入れの候補) — 根拠: 蒸留報告 / 覆すコスト: 低 / 記録: 蒸留コミット c0dacd0
+- 2026-12-28 ios-description-clipped-after-safe-area-narrows-row [申し送り] 宛先 —: 起票済みの `ios-footer-height-stays-after-width-grows` が、この change と「まとめて直せるか」を未決の論点に挙げている。この change が効くのは `KsListCellBase` を使う Cell の行だけで、Footer には効かない — 根拠: 蒸留報告 / 覆すコスト: 低 / 記録: 蒸留コミット c0dacd0
