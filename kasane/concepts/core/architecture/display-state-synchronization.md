@@ -61,6 +61,10 @@ Android の `replaceCells` は RadioCell など連動する複数 Cell を一回
 
 full 更新でも同一 ID の Cell の内容変化は取りこぼさない。Android の full 更新の共通出口 `applyRootDirect` は、構造を DiffUtil で反映した後、旧・新 visible projection の双方に存在し値が変わった Cell へ payload 付き内容通知を一括発行して完結する (`android/ADR-0012`)。新規挿入・削除・hidden の Cell へ内容通知は重ねず、内容通知の対象が空でも構造の反映は必ず実行される。
 
+Android では、更新が続けて届いても先の内容を取りこぼさない。`submitList` の差分計算が終わる前に次の `submitList` が来ると、`AsyncListDiffer` は先の提出を捨て、反映完了の callback も呼ばない。CellRow の内容差は差分に現れないので、通知の対象を提出ごとに持つと、捨てられた提出の Cell が古い内容のまま残る。このため `KsSettingsListAdapter` は、反映済みの一覧にあってまだ通知していない Cell の ID を提出をまたいでためておき、反映に至った提出の完了時にまとめて通知する。次の更新が別の Cell の内容・行の追加・Footer の変更のどれでも同じに働く。
+
+反映済みの Cell を削除した直後に同じ ID で入れ直したときも、その行は最新の内容になる。削除だけの提出が捨てられると、差分には削除も挿入も現れないため、一覧から消えた Cell の ID もためておき、同じ ID が戻っていれば内容通知を出す。ためた通知は、一覧の反映を待っているスクロール命令 ([スクロール制御](scroll-control.md)) の再開より前に済ませる。
+
 iOS の full 更新も同じ規律で補う。`applyFullSnapshot` は旧・新 visible projection の双方に存在し値が変わった同一 ID の Cell を純粋 helper `FullSnapshotContentTargets` で選び、snapshot 適用時に `reconfigureItems` で内容を再適用する (行 identity は維持される)。同一 ID のまま具象型が変わった Cell は reconfigure では Native cell を維持できないため `reloadItems` の cell 交換で反映し、`reloadSections` で再構成される Section の Cell は reload 側が内容ごと再構成するため対象から除外する。Android と同様、新規挿入・削除・hidden へ内容再適用は重ねず、対象が空でも構造の反映は必ず実行される。
 
 ## Section accessory の内容更新
