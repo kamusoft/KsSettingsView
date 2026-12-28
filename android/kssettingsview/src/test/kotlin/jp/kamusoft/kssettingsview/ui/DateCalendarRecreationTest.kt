@@ -342,7 +342,8 @@ class DateCalendarRecreationTest {
         composeRule.onNodeWithText("Dismiss").assertExists()
         composeRule.onNodeWithText("Apply").performClick()
         composeRule.waitForIdle()
-        shadowOf(Looper.getMainLooper()).idle()
+        awaitMainLooperCondition(diagnostics = { "受け取った通知: $events" }) { events.size == 2 }
+        drainMainLooperForUnchangedCheck()
 
         assertFalse(restored.isShowing)
         assertEquals(
@@ -362,7 +363,7 @@ class DateCalendarRecreationTest {
 
         composeRule.onNodeWithText("やめる").performClick()
         composeRule.waitForIdle()
-        shadowOf(Looper.getMainLooper()).idle()
+        drainMainLooperForUnchangedCheck()
 
         assertFalse(dialog.isShowing)
         assertTrue("取消で通知された: $events", events.isEmpty())
@@ -384,11 +385,30 @@ class DateCalendarRecreationTest {
         openDialog(HostActivity.settingsViews.single())
 
         listOf(cancelText, confirmText).forEach { text ->
-            val layouts = mutableListOf<TextLayoutResult>()
-            composeRule.onNodeWithText(text, useUnmergedTree = true)
-                .performSemanticsAction(SemanticsActions.GetTextLayoutResult) { it(layouts) }
-            assertEquals("「$text」が折り返された", 1, layouts.single().lineCount)
+            assertEquals("「$text」が折り返された", 1, textLayoutOf(text).lineCount)
         }
+    }
+
+    /** 指定の無い操作 (未指定と空文字) は OS の文字を出し、1 行に保つ指定を持たない。もう片方の指定にも影響されない。 */
+    @Test
+    fun `指定の無い操作の文字は折り返しの決まりを変えない`() {
+        val context = ApplicationProvider.getApplicationContext<android.content.Context>()
+        HostActivity.hostTheme = Theme(pickerCancelText = "やめる", pickerConfirmText = "")
+        launch(rootOf(dateCell()))
+        openDialog(HostActivity.settingsViews.single())
+
+        assertFalse("指定した文字が折り返しうる", textLayoutOf("やめる").layoutInput.softWrap)
+        val standard = textLayoutOf(context.getString(android.R.string.ok)).layoutInput
+        assertTrue("OS の文字が折り返さなくなった", standard.softWrap)
+        assertEquals("OS の文字の行数が制限された", Int.MAX_VALUE, standard.maxLines)
+    }
+
+    /** 表示中の選択面で [text] を描いているノードのレイアウト結果。 */
+    private fun textLayoutOf(text: String): TextLayoutResult {
+        val layouts = mutableListOf<TextLayoutResult>()
+        composeRule.onNodeWithText(text, useUnmergedTree = true)
+            .performSemanticsAction(SemanticsActions.GetTextLayoutResult) { it(layouts) }
+        return layouts.single()
     }
 
     @Test

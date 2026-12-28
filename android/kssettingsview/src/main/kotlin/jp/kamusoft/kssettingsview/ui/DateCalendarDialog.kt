@@ -200,8 +200,8 @@ internal class DateCalendarDialog(
     internal val todayText: String?,
     private val today: () -> LocalDate,
     internal val colors: PickerDialogColors,
-    cancelText: String?,
-    confirmText: String?,
+    private val cancelText: String?,
+    private val confirmText: String?,
     restoredState: DateCalendarDisplayState? = null,
     private val onConfirmed: (LocalDate) -> Unit,
 ) : ComponentDialog(hostContext.ksThemedContext()) {
@@ -386,7 +386,7 @@ internal class DateCalendarDialog(
             }
             Spacer(modifier = Modifier.weight(1f))
             TextButton(onClick = { cancel() }, colors = actionColors) {
-                ActionLabel(cancelLabel)
+                ActionLabel(cancelLabel, isSpecified = !cancelText.isNullOrEmpty())
             }
             TextButton(
                 onClick = { confirmSelection() },
@@ -394,15 +394,24 @@ internal class DateCalendarDialog(
                 enabled = state.selectedDateMillis != null,
                 colors = actionColors,
             ) {
-                ActionLabel(confirmLabel)
+                ActionLabel(confirmLabel, isSpecified = !confirmText.isNullOrEmpty())
             }
         }
     }
 
-    /** 取消と確定の文字。アプリが長い文字を渡しても、操作行が高くならないように折り返さず 1 行で描く。 */
+    /**
+     * 取消と確定の文字。
+     *
+     * アプリが指定した文字（[isSpecified]）は、長くても操作行が高くならないように折り返さず 1 行で描く。
+     * OS の文字は折り返しを許す。幅が足りない端末で文字の途中が切れるのを避けるため。
+     */
     @Composable
-    private fun ActionLabel(text: String) {
-        Text(text = text, softWrap = false, maxLines = 1)
+    private fun ActionLabel(text: String, isSpecified: Boolean) {
+        Text(
+            text = text,
+            softWrap = !isSpecified,
+            maxLines = if (isSpecified) 1 else Int.MAX_VALUE,
+        )
     }
 
     /**
