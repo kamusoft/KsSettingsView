@@ -42,3 +42,10 @@
 - 2026-12-28 picker-action-text-override [観測] レビューのワーカーが、並列の担当と共用のスクラッチパッドの直下で `trash` にワイルドカードを使った。担当が記録を調べた範囲では自分のファイルだけで、メインの作業ファイルも残っている — 根拠: 完了報告・メインが直下を確かめた / 覆すコスト: — / 記録: 完了報告
 - 2026-12-28 picker-action-text-override [点検] 所要 72 分 (最長のワーカー: ksn-reviewer 7 分) — 根拠: 完了報告 / 覆すコスト: — / 記録: —
 - 2026-12-28 android-radiocell-selected-description-always [起動] 担当を起動 (レーン 2) — 根拠: — / 覆すコスト: — / 記録: —
+- 2026-12-28 ios-customcell-content-inserted-view-not-drawn [決定] 本体の動くコードは変えず、`CustomCell` の公開の doc コメントで避け方・付ける場所・フェードなどの演出が付かないことを案内する — 根拠: 優先順の 1 (前倒しの判断) / 覆すコスト: 低 (コメントだけ) / 記録: exploration.md の決定事項
+- 2026-12-28 ios-customcell-content-inserted-view-not-drawn [決定] 案内した書き方 (`if`、`if` / `else`、`ForEach` の追加) で描かれることを回帰テスト 3 件で押さえ、矢印のテストの足場を広げて使い回す — 根拠: 優先順の 4 / 覆すコスト: 低 (テスト 1 ファイル) / 記録: exploration.md の決定事項
+- 2026-12-28 ios-customcell-content-inserted-view-not-drawn [決定] 級を S にする (doc コメントとテストだけ) — 根拠: ksn-core の級の基準 / 覆すコスト: 低 / 記録: exploration.md の「変更級の推奨」
+- 2026-12-28 ios-customcell-content-inserted-view-not-drawn [観測] 担当が検出力を確かめる改変を一括置換で作り、`if` / `else` のテストの片側に置換が当たっていないのに気づかず、「3 件とも外すと 3 件が失敗」と証跡に書いた。review-001 が Major で見つけた。改変の diff を目で見て、意図した箇所がすべて変わったと確かめてから結果を書けば防げた — 根拠: 完了報告 / 覆すコスト: — / 記録: review-001.md
+- 2026-12-28 ios-customcell-content-inserted-view-not-drawn [点検] 所要 21 分 (最長のワーカー: ksn-reviewer 4 分) — 根拠: 完了報告 / 覆すコスト: — / 記録: —
+- 2026-12-28 picker-action-text-override [点検] 統合確認 OK cf84148 (3 分 10 秒) — 根拠: — / 覆すコスト: 低 / 記録: —
+- 2026-12-28 picker-action-text-override [起動] 蒸留担当を起動 — 根拠: — / 覆すコスト: — / 記録: —
