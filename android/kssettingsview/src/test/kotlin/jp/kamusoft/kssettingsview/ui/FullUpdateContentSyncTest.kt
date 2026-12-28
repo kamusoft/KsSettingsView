@@ -1,6 +1,7 @@
 package jp.kamusoft.kssettingsview.ui
 
 import android.content.Context
+import android.view.View
 import android.view.ViewGroup
 import android.widget.FrameLayout
 import android.widget.TextView
@@ -23,12 +24,13 @@ import org.robolectric.annotation.Config
 /**
  * `submitList` を通る全経路で内容の取りこぼしが起きないことを検証する（android/ADR-0012）。
  *
- * 検証対象は 2 系統ある。
+ * 検証対象は 3 系統ある。
  *
  * - Section H/F の accessory の内容更新（`updateAccessory` / `replaceSection`）が
  *   payload 付き変更通知として表示に届くこと。accessory の null ↔ 非 null は行の挿入・削除になること
  * - full 更新経路（`replaceSection` / `SettingsRootDiff.Full` / root の再設定）で、更新をまたいで残る
  *   同一 id の Cell の内容が表示に届くこと。新規・削除される Cell へは内容通知を発行しないこと
+ * - 先の更新が commit される前に次の更新が届いても、先の更新の内容が表示に届くこと
  */
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [33])
@@ -801,6 +803,103 @@ class FullUpdateContentSyncTest {
 
         assertTrue("全行が挿入の構造通知で表示される", recorder.inserted.isNotEmpty())
         assertEquals(emptyList<ChangeRecord>(), recorder.changed)
+    }
+
+    // MARK: - 続けて届いた更新
+
+    /** 行を生成・再 bind させ、画面に並ぶ行のテキストを上から順に返す。 */
+    private fun displayedRows(view: KsSettingsView): List<String> {
+        view.measure(
+            View.MeasureSpec.makeMeasureSpec(1080, View.MeasureSpec.EXACTLY),
+            View.MeasureSpec.makeMeasureSpec(1920, View.MeasureSpec.EXACTLY),
+        )
+        view.layout(0, 0, 1080, 1920)
+        return visibleRowTexts(view)
+    }
+
+    /** 「状態」「件数」の 2 行と footer を表示済みの View を作る。 */
+    private fun makeStatusView(): KsSettingsView {
+        val view = makeView(
+            listOf(
+                Section(
+                    id = "s1",
+                    cells = listOf(
+                        LabelCell(id = "c1", title = "状態", valueText = "なし"),
+                        LabelCell(id = "c2", title = "件数", valueText = "0 件"),
+                    ),
+                    footer = SectionAccessory.Text("停止中"),
+                ),
+            ),
+        )
+        assertEquals("前提: 初期表示", listOf("状態/なし", "件数/0 件", "停止中"), displayedRows(view))
+        return view
+    }
+
+    /** [diffs] を間にメインループを流さずに続けて適用し、反映後の行のテキストを返す。 */
+    private fun displayedRowsAfter(view: KsSettingsView, vararg diffs: SettingsRootDiff): List<String> {
+        diffs.forEach(view::applyDiff)
+        val adapter = view.internalMainListAdapter()
+        awaitDifferCommit({ committedSummary(adapter) }) { adapter.hasCommittedLatestSubmission }
+        return displayedRows(view)
+    }
+
+    @Test
+    fun `別々の Cell の内容更新が続けて届いてもすべて表示へ反映される`() {
+        assertEquals(
+            listOf("状態/同期中", "件数/3 件", "停止中"),
+            displayedRowsAfter(
+                makeStatusView(),
+                SettingsRootDiff.ReplaceCell("c1", LabelCell(id = "c1", title = "状態", valueText = "同期中")),
+                SettingsRootDiff.ReplaceCell("c2", LabelCell(id = "c2", title = "件数", valueText = "3 件")),
+            ),
+        )
+    }
+
+    @Test
+    fun `内容更新の直後に footer が変わっても先の内容が表示へ反映される`() {
+        assertEquals(
+            listOf("状態/同期中", "件数/0 件", "動作中"),
+            displayedRowsAfter(
+                makeStatusView(),
+                SettingsRootDiff.ReplaceCell("c1", LabelCell(id = "c1", title = "状態", valueText = "同期中")),
+                SettingsRootDiff.UpdateAccessory(
+                    target = AccessoryTarget.SectionFooter("s1"),
+                    accessory = sectionAccessory(SectionAccessory.Text("動作中")),
+                ),
+            ),
+        )
+    }
+
+    @Test
+    fun `内容更新の直後に別の Cell が増えても先の内容が表示へ反映される`() {
+        assertEquals(
+            listOf("対象/すべて", "状態/同期中", "件数/0 件", "停止中"),
+            displayedRowsAfter(
+                makeStatusView(),
+                SettingsRootDiff.ReplaceCell("c1", LabelCell(id = "c1", title = "状態", valueText = "同期中")),
+                SettingsRootDiff.InsertCell(
+                    sectionId = "s1",
+                    index = 0,
+                    cell = LabelCell(id = "c0", title = "対象", valueText = "すべて"),
+                ),
+            ),
+        )
+    }
+
+    @Test
+    fun `削除の直後に同じ id で入れ直した Cell の内容が表示へ反映される`() {
+        assertEquals(
+            listOf("状態/同期中", "件数/0 件", "停止中"),
+            displayedRowsAfter(
+                makeStatusView(),
+                SettingsRootDiff.RemoveCell("c1"),
+                SettingsRootDiff.InsertCell(
+                    sectionId = "s1",
+                    index = 0,
+                    cell = LabelCell(id = "c1", title = "状態", valueText = "同期中"),
+                ),
+            ),
+        )
     }
 
     // MARK: - 内容通知対象の算出

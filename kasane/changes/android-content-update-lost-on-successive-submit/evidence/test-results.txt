@@ -1,0 +1,8 @@
+# テストの結果 (2026-12-28)
+
+- Android の全件 (`./gradlew test --rerun-tasks`、debug + release): 3430 tests / 0 failures (3 分 36 秒)
+- `./gradlew lint`: BUILD SUCCESSFUL
+- 対象の 2 クラス (40 件) を、改変した Adapter で流した結果:
+  - 直す前の Adapter: 9 件が失敗
+  - 通知を commit 待ちの処理の再開より後へ動かす: 1 件が失敗
+  - 通知した後に id を消さない: 2 件が失敗

@@ -85,6 +85,121 @@ class ContentUpdatePayloadTest {
         )
     }
 
+    // MARK: - commit より前に続けて提出したとき
+
+    /*
+     * 差分計算の結果はメインスレッドへ post されて届くため、間に idle() を挟まずに続けて提出すると、
+     * 先の提出の結果は必ず捨てられて最後の提出だけが commit される。
+     */
+
+    private fun rowsOf(vararg cells: Pair<String, String>): List<CellListItem> =
+        cells.map { (id, text) ->
+            CellListItem.CellRow(sectionId = "s1", cell = EntryCell(id = id, title = id, text = text))
+        }
+
+    /** [initial] を表示済みにした Adapter と、それ以降の通知を記録する Observer を作る。 */
+    private fun adapterShowing(
+        initial: List<CellListItem>,
+    ): Pair<KsSettingsListAdapter, ChangeRecordingObserver> {
+        val adapter = KsSettingsListAdapter()
+        adapter.submitList(initial)
+        idle()
+        val observer = ChangeRecordingObserver()
+        adapter.registerAdapterDataObserver(observer)
+        return adapter to observer
+    }
+
+    private fun awaitLatestCommit(adapter: KsSettingsListAdapter) {
+        awaitDifferCommit({ committedSummary(adapter) }) { adapter.hasCommittedLatestSubmission }
+    }
+
+    private fun changed(position: Int) = "changed($position,1,payload=${KsSettingsView.PAYLOAD_CONTENT})"
+
+    @Test
+    fun `続けて提出した内容更新は先の対象にも通知する`() {
+        val (adapter, observer) = adapterShowing(rowsOf("c1" to "", "c2" to "", "c3" to ""))
+
+        adapter.submitContentUpdate(rowsOf("c1" to "山", "c2" to "", "c3" to ""), "c1")
+        adapter.submitContentUpdate(rowsOf("c1" to "山", "c2" to "", "c3" to "川"), "c3")
+        awaitLatestCommit(adapter)
+
+        assertEquals(listOf(changed(0), changed(2)), observer.notifications)
+    }
+
+    @Test
+    fun `内容更新の直後に構造だけを提出しても先の対象へ通知する`() {
+        val (adapter, observer) = adapterShowing(rowsOf("c1" to "", "c2" to ""))
+
+        adapter.submitContentUpdate(rowsOf("c1" to "山", "c2" to ""), "c1")
+        adapter.submitList(rowsOf("c0" to "", "c1" to "山", "c2" to ""))
+        awaitLatestCommit(adapter)
+
+        // 通知の位置は、挿入を反映した後の並びで決まる。
+        assertEquals(listOf("inserted(0,1)", changed(1)), observer.notifications)
+    }
+
+    @Test
+    fun `full 更新の直後に別の Cell を内容更新しても full 更新の対象へ通知する`() {
+        val (adapter, observer) = adapterShowing(rowsOf("c1" to "", "c2" to ""))
+
+        adapter.submitFullUpdate(rowsOf("c1" to "山", "c2" to ""), listOf("c1"))
+        adapter.submitContentUpdate(rowsOf("c1" to "山", "c2" to "川"), "c2")
+        awaitLatestCommit(adapter)
+
+        assertEquals(listOf(changed(0), changed(1)), observer.notifications)
+    }
+
+    @Test
+    fun `通知を済ませた対象は次の提出へ持ち越さない`() {
+        val (adapter, observer) = adapterShowing(rowsOf("c1" to "", "c2" to ""))
+        adapter.submitContentUpdate(rowsOf("c1" to "山", "c2" to ""), "c1")
+        awaitLatestCommit(adapter)
+        observer.notifications.clear()
+
+        adapter.submitContentUpdate(rowsOf("c1" to "山", "c2" to "川"), "c2")
+        awaitLatestCommit(adapter)
+
+        assertEquals(listOf(changed(1)), observer.notifications)
+    }
+
+    @Test
+    fun `内容更新の直後に消えた Cell へは通知せず後で同じ id が現れても持ち越さない`() {
+        val (adapter, observer) = adapterShowing(rowsOf("c1" to "", "c2" to ""))
+
+        adapter.submitContentUpdate(rowsOf("c1" to "山", "c2" to ""), "c1")
+        adapter.submitList(rowsOf("c2" to ""))
+        awaitLatestCommit(adapter)
+        adapter.submitList(rowsOf("c1" to "海", "c2" to ""))
+        awaitLatestCommit(adapter)
+
+        assertEquals(listOf("removed(0,1)", "inserted(0,1)"), observer.notifications)
+    }
+
+    @Test
+    fun `挿入の直後に内容を更新した Cell へは内容通知を重ねない`() {
+        val (adapter, observer) = adapterShowing(rowsOf("c1" to ""))
+
+        adapter.submitList(rowsOf("c1" to "", "c2" to ""))
+        adapter.submitContentUpdate(rowsOf("c1" to "", "c2" to "川"), "c2")
+        awaitLatestCommit(adapter)
+
+        // 新しい行は挿入の通知で最新の内容が bind される。
+        assertEquals(listOf("inserted(1,1)"), observer.notifications)
+    }
+
+    @Test
+    fun `内容通知は commit を待つ処理の再開より前に済む`() {
+        val (adapter, observer) = adapterShowing(rowsOf("c1" to "", "c2" to ""))
+        val notificationsAtResume = mutableListOf<List<String>>()
+        adapter.onListCommitted = { notificationsAtResume += observer.notifications.toList() }
+
+        adapter.submitContentUpdate(rowsOf("c1" to "山", "c2" to ""), "c1")
+        adapter.submitList(rowsOf("c1" to "山"))
+        awaitLatestCommit(adapter)
+
+        assertEquals(listOf(listOf("removed(1,1)", changed(0))), notificationsAtResume)
+    }
+
     @Test
     fun `payload 付き再 bind でも Cell の内容が反映される`() {
         val adapter = KsSettingsListAdapter()
